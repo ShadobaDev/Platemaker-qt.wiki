@@ -23,6 +23,7 @@ Platemaker/
 
 ## Prerequisites at a glance
 
+|Module|Description|
 |---|---|
 | Qt | 6.5+ |
 | CMake | 3.21+ |

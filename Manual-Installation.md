@@ -6,6 +6,7 @@ How to get Platemaker running on your machine.
 
 <!-- TODO: fill in as a table — OS versions, disk space, anything about GPU/RAM for large chapters -->
 
+|OS|Description|
 |---|---|
 | Windows | <!-- TODO: 10/11, 64-bit --> |
 | Linux | <!-- TODO: tested on Ubuntu 22.04 --> |
