@@ -6,11 +6,10 @@ How to get Platemaker running on your machine.
 
 <!-- TODO: fill in as a table — OS versions, disk space, anything about GPU/RAM for large chapters -->
 
-| | |
 |---|---|
 | Windows | <!-- TODO: 10/11, 64-bit --> |
 | Linux | <!-- TODO: tested on Ubuntu 22.04 --> |
-| macOS | Not supported — see [[Troubleshooting|Manual-Troubleshooting]] |
+| macOS | Not supported — see [Troubleshooting](Manual-Troubleshooting) |
 
 Everything the application needs, including `libplatemaker` and the libvips runtime, ships
 inside the installer. There is no separate dependency to install.

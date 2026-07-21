@@ -12,10 +12,10 @@ scales and slices your finished pages into upload-ready panels.
 
 | If you want to… | Start at |
 |---|---|
-| Install the app and learn what every control does | [[Manual|Manual]] |
-| See how the author actually makes a chapter, end to end | [[Comic production|Comic-Production]] |
-| Build Platemaker from source or contribute | [[Development|Development]] |
-| Understand what Platemaker is and how it relates to `libplatemaker` | [[About|About]] |
+| Install the app and learn what every control does | [Manual](Manual) |
+| See how the author actually makes a chapter, end to end | [Comic production](Comic-Production) |
+| Build Platemaker from source or contribute | [Development](Development) |
+| Understand what Platemaker is and how it relates to `libplatemaker` | [About](About) |
 
 ## New here?
 
