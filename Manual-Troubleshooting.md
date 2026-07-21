@@ -1,0 +1,67 @@
+# Troubleshooting
+
+Symptoms, causes and fixes. If nothing here matches, open an
+[issue](https://github.com/ShadobaDev/Platemaker-qt/issues).
+
+## The application will not start
+
+<!-- TODO: missing runtime DLLs on Windows; what the error dialog looks like; that a proper install should never hit this, so it usually means a copied or partially extracted folder -->
+
+## A workspace saves but will not reopen
+
+<!-- TODO: fixed in libplatemaker 0.2.1. Caused by non-ASCII characters in the path. Tell the user to check their version via About → Version and upgrade if older. -->
+
+> This looked like a Google Drive restriction, because Drive creates a localised folder
+> name — "Mój dysk" in Polish, for example. The cause was path encoding, not Drive.
+
+## Inputs stay amber after a successful render
+
+<!-- TODO: same 0.2.1 fix — statuses failed to update, so every render redid all the work and overwrote the output. Upgrade. -->
+
+## Non-ASCII characters in paths
+
+<!-- TODO: state the current situation plainly: supported since 0.2.1. Note what to do if problems persist on an older build. -->
+
+## Duplicate profile identifiers
+
+<!-- TODO: profiles created together in one pass of the manage dialog could share an internal identifier. 1.1.0 detects this on load and repairs it, showing the workspace repair notice. Explain what the user should check afterwards. -->
+
+→ [[Workspaces|Manual-Workspaces]]
+
+## A canvas profile will not assign to a project
+
+<!-- TODO: two causes. Either the conflict guard is refusing a profile whose dimensions match one already assigned, or the workspace has duplicate identifiers and needs the repair above. -->
+
+→ [[Canvas profiles|Manual-Canvas-Profiles]]
+
+## A render produces no output
+
+<!-- TODO: checklist — no output directory set, no output profile selected, no inputs, or every input already up to date -->
+
+## Output looks stale after changing the format
+
+<!-- TODO: the old files still exist and still hash-match, so nothing looks wrong. Press Refresh; still-Done outputs are flagged out of sync. Then re-render. -->
+
+→ [[File statuses|Manual-File-Statuses]]
+
+## Files changed outside the application
+
+<!-- TODO: press Refresh to re-scan; explain how Modified and Missing arise -->
+
+## Cloud-sync problems
+
+<!-- TODO: files not downloaded yet appear missing; a render started mid-sync reads incomplete files; two machines editing one workspace produces conflict copies -->
+
+→ [[Workspace on Drive|Comic-Production-Workspace-On-Drive]]
+
+## macOS
+
+Not supported and not tested. Building from source may work but nothing is verified.
+
+## Reporting a bug
+
+<!-- TODO: what to include — the version from About → Version, your OS, the contents of the log panel, and the steps that reproduce it -->
+
+---
+
+**See also:** [[File statuses|Manual-File-Statuses]] · [[Rendering|Manual-Rendering]] · [[Installation|Manual-Installation]] · [[About|About]]

@@ -1,0 +1,1 @@
+Platemaker GUI 1.1.0 · GPL-3.0 · [Application repository](https://github.com/ShadobaDev/Platemaker-qt) · [libplatemaker](https://github.com/ShadobaDev/PlateMaker) · [Report an issue](https://github.com/ShadobaDev/Platemaker-qt/issues)

@@ -1,0 +1,39 @@
+**Overview**
+
+- [[Home]]
+- [[About Platemaker|About]]
+
+**Manual**
+
+- [[Manual overview|Manual]]
+- [[Installation|Manual-Installation]]
+- [[Quick start|Manual-Quick-Start]]
+- [[Concepts|Manual-Concepts]]
+- [[Main window|Manual-Main-Window]]
+- [[Workspaces|Manual-Workspaces]]
+- [[Projects|Manual-Projects]]
+- [[Canvas profiles|Manual-Canvas-Profiles]]
+- [[Templates|Manual-Templates]]
+- [[Output profiles|Manual-Output-Profiles]]
+- [[Rendering|Manual-Rendering]]
+- [[File statuses|Manual-File-Statuses]]
+- [[Menu reference|Manual-Menu-Reference]]
+- [[Troubleshooting|Manual-Troubleshooting]]
+
+**Comic production**
+
+- [[Overview|Comic-Production]]
+- [[Procreate export|Comic-Production-Procreate-Export]]
+- [[Google Drive setup|Comic-Production-Google-Drive-Setup]]
+- [[Workspace on Drive|Comic-Production-Workspace-On-Drive]]
+- [[Chapter checklist|Comic-Production-Chapter-Checklist]]
+- [[Publishing|Comic-Production-Publishing]]
+
+**Development**
+
+- [[Overview|Development]]
+- [[Environment|Development-Environment]]
+- [[Building|Development-Building]]
+- [[Architecture|Development-Architecture]]
+- [[Releasing|Development-Releasing]]
+- [[Contributing|Development-Contributing]]
