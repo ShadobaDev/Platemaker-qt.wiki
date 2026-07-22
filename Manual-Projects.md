@@ -7,11 +7,29 @@ where its output goes.
 
 ## Creating a project
 
-<!-- TODO: Platemaker → New project (chapter); naming conventions worth suggesting -->
+Projects are created from the **Workspace** panel, not the menu bar. Right-click an empty
+part of the project list and choose **New**.
 
-## Renaming and removing
+![Right-clicking empty space in the Workspace panel](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_New_Project.png)
 
-<!-- TODO: both actions live in the Platemaker menu and act on the selected project; removing a project does not delete files on disk -->
+<!-- TODO: naming conventions worth suggesting; confirm whether New prompts for a name -->
+
+## Renaming and deleting
+
+Right-click an **existing** project in the Workspace panel. The menu offers **Rename** and
+**Delete** for the project you clicked, plus **New**.
+
+![The context menu on an existing project](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_New_Project_On_Existing.png)
+
+**Rename** opens a small dialog with the current name filled in. Type the new one and press
+**OK**.
+
+![The Rename Project dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_Rename_Project.png)
+
+**Delete** asks you to confirm, then drops the project from the workspace only — nothing on
+disk is removed. Your input images and any rendered output stay where they are.
+
+![The Delete Project confirmation](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_Delete_Project.png)
 
 ## The Input tab
 

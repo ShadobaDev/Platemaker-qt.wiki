@@ -65,9 +65,13 @@ Conventions to keep:
 - **Links inside a table use `[Display text](Page-Name)` instead.** The `|` in a wiki link
   collides with the table's own column separator, so table cells take ordinary Markdown
   links
-- Images live in `images/<page-slug>/` and are referenced by their full
-  `raw.githubusercontent.com/wiki/…` URL, not a relative path
-- Image filenames are kebab-case with no spaces, so no URL needs `%20`
+- Images live under `images/`, grouped by page slug **as a default, not a rule** — one
+  screenshot that serves several pages (a window shot reused across Main window and Menu
+  reference, say) stays in one place and is referenced from each page. Do not duplicate a
+  file just to satisfy the folder layout
+- Images are referenced by their full `raw.githubusercontent.com/wiki/…` URL, not a relative
+  path, which is why a cross-folder reference works fine
+- Image filenames have no spaces, so no URL needs `%20`
 - Every new page is added to `_Sidebar.md`, otherwise nothing links to it
 - Every page ends with a **See also** line, so readers arriving from a search engine can
   still navigate

@@ -4,44 +4,77 @@ A tour of the application shell — what each panel is for and how to rearrange 
 
 ## Layout overview
 
-<!-- TODO: name the four regions and what each is responsible for -->
+The window has three regions plus the menu bar across the top.
 
-<!-- IMAGE: images/manual-main-window/layout.png — the full window with all panels visible, ideally annotated with callouts -->
+<!-- IMAGE: images/manual-main-window/layout.png — the full window with a project open, all panels populated, ideally annotated with callouts -->
 
 | Region | Contains |
 |---|---|
-| Left dock | The workspace panel — the list of projects |
+| Menu bar | Workspace · Canvas Profiles · Output · Process · Templates · About |
+| Left dock | The **Workspace** panel — the list of projects |
 | Centre | The open project, with its Input and Output tabs |
-| Bottom dock | Action status, progress bar, log, and the Stop button |
-| Status bar | Current workspace and whether it has unsaved changes |
+| Right dock | The **Action** panel and the **Project Status** panel |
+
+The workspace's filename sits in the window title bar, with a trailing `*` while there are
+unsaved changes.
+
+<!-- IMAGE: images/manual-main-window/Workspace_Dirty.png — the title bar showing the unsaved-changes asterisk -->
 
 ## Workspace panel
 
-<!-- TODO: the project list; double-click to open; how the current project is indicated; that this is where you create, rename and remove chapters -->
+The left dock, titled **Workspace**, lists the projects in the open workspace. Double-click a
+project to open it in the centre.
+
+This is also where projects are managed — there is no project menu on the menu bar.
+Right-click empty space for **New**; right-click a project for **Rename**, **Delete** and
+**New**. See [[Projects|Manual-Projects]].
+
+<!-- TODO: confirm how the currently open project is indicated in the list -->
 
 → [[Workspaces|Manual-Workspaces]], [[Projects|Manual-Projects]]
 
 ## Project area
 
-<!-- TODO: the Input and Output tabs, and that switching projects switches what this area shows -->
+The centre shows the open project as **Input** and **Output** tabs. Switching projects in the
+workspace panel switches what this area shows.
 
 → [[Projects|Manual-Projects]]
 
-## Action and log panel
+## Action and Project Status panels
 
-<!-- TODO: describe the three parts — the action status line, the progress bar, and the scrolling log; what gets logged; when the Stop button is enabled -->
+The right dock holds two groups:
 
-<!-- IMAGE: images/manual-main-window/log-panel.png — the bottom dock during a render, log lines visible -->
+- **Action** — a status line ("No job is currently done" when idle), a progress bar showing
+  percent complete, and a scrolling log that fills with per-slice detail and any warnings
+  during a render.
+- **Project Status** — a one-line status for the open project ("No project is loaded" when
+  none is), and the **Stop** button, which is enabled only while a render is running.
+
+<!-- IMAGE: images/manual-main-window/log-panel.png — the Action panel during a render, log lines visible -->
 
 → [[Rendering|Manual-Rendering]]
 
-## Status bar
+## Unsaved changes
 
-<!-- TODO: the workspace path and the unsaved-changes marker; what actions mark a workspace dirty -->
+There is no status bar. The only unsaved-changes indicator is the `*` after the filename in
+the title bar.
 
-## Showing and hiding panels
+<!-- TODO: confirm the full list of actions that mark a workspace dirty — profile edits,
+     reordering inputs, a completed render. See temp/04. -->
 
-<!-- TODO: the Show workspace panel action; that docks can be dragged, floated and re-docked; how to get a panel back after closing it -->
+## Panels and session state
+
+**Show workspace panel** in the Workspace menu brings the left dock back if you have closed
+it.
+
+Platemaker always opens with its default layout. Opening a workspace does **not** reopen the
+project tabs you had open last time — you open each project again from the workspace panel.
+
+<!-- TODO: confirm whether dock positions and window size persist, or are also reset to
+     default on launch -->
+
+<!-- TODO: docks can be dragged, floated and re-docked (standard Qt behaviour) — confirm this
+     is left at defaults and worth mentioning -->
 
 ---
 

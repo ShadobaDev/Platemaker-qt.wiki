@@ -19,15 +19,29 @@ Running the pipeline: turning your ordered input images into upload-ready slices
 
 <!-- TODO: describe what gets locked during a render — output profile, output directory and image options are disabled until it finishes -->
 
-## Rendering several chapters
+## Render all projects (F6)
 
-There is no render-everything action. Each project is rendered on its own.
+**Process → Refresh all projects**, or `F6`, renders every project in the workspace in one
+sweep. The name says "refresh" but it renders — it is the closest thing to a render-all
+button.
 
-> **`F6` is not "render all".** Despite its position in the Process menu, **Refresh all
-> projects** (`F6`) only re-scans every project against disk and updates its statuses. It
-> starts no render. See [[Menu reference|Manual-Menu-Reference]].
+It is incremental, which is what makes it safe to run often:
 
-<!-- TODO: describe the practical routine for a batch — open each chapter, check statuses, render, move on -->
+- A project that is already up to date is **skipped**.
+- A project where only some slices are affected re-renders **only those slices**.
+- A project where a shared change touches everything — a title page added to the front, say —
+  is re-rendered in full.
+
+So the typical use is exactly that shared-change case: change something across every chapter,
+press `F6` once, and Platemaker works out per project how much actually has to be redone.
+
+You are asked to confirm any configuration change **once** for the whole sweep rather than
+per project. The run is sequential — one project at a time, never in parallel — and finishes
+with a summary: *N rendered, M skipped, K failed*.
+
+> Do not confuse this with the per-project **Refresh** button on the Output tab. That one
+> only re-scans files and repaints statuses; it renders nothing. See
+> [[File statuses|Manual-File-Statuses]].
 
 ## Progress and the log
 
@@ -47,7 +61,23 @@ There is no render-everything action. Each project is rendered on its own.
 
 ## Re-rendering only what changed
 
-<!-- TODO: Platemaker can restrict a run to specific slices rather than redoing everything. Explain when this happens and what triggers a full render instead. -->
+Platemaker does not blindly redo everything. When you render a project that has been rendered
+before, it works out how little it can get away with:
+
+- **Nothing changed** — the project is up to date, and the render is skipped with "nothing to
+  render".
+- **Some inputs changed, configuration did not** — only the slices affected by those inputs
+  are re-rendered. Add a page near the end and just the last few output files are rewritten.
+- **The configuration changed** — output format, size or quality — every slice has to be
+  redone, so the whole project re-renders. This is also when the
+  [out-of-sync warning](#the-out-of-sync-warning) appears.
+
+This is what makes [Render all projects (F6)](#render-all-projects-f6) cheap to run: most
+projects in a sweep either skip or touch only a handful of slices.
+
+<!-- TODO: confirm the exact trigger boundary — this is drawn from render.cpp:186 (skip when
+     up to date) and :270-289 (partial-slice filter when inputs all processed and config
+     unchanged). Verify against real runs before treating it as settled. -->
 
 ## The out-of-sync warning
 
