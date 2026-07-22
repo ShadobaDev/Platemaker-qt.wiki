@@ -4,45 +4,59 @@ How to get Platemaker running on your machine.
 
 ## System requirements
 
-<!-- TODO: fill in as a table — OS versions, disk space, anything about GPU/RAM for large chapters -->
-
-|OS|Description|
+| | |
 |---|---|
-| Windows | <!-- TODO: 10/11, 64-bit --> |
-| Linux | <!-- TODO: tested on Ubuntu 22.04 --> |
-| macOS | Not supported — see [Troubleshooting](Manual-Troubleshooting) |
+| Windows | 10 or 11, 64-bit |
+| Linux | No package yet — build from source |
+| macOS | Not supported |
 
-Everything the application needs, including `libplatemaker` and the libvips runtime, ships
-inside the installer. There is no separate dependency to install.
+Everything the application needs is inside the installer — `libplatemaker`, the libvips
+runtime, Qt and its plugins. There is nothing to install separately and no `PATH` to
+configure.
 
-## Windows — installer
+## Windows
 
-<!-- TODO: step-by-step. Download the .exe from Releases, run it, SmartScreen warning (unsigned build) and how to get past it, install location, Start menu entry. -->
+Download the latest `Platemaker-<version>-Setup.exe` from the
+[Releases page](https://github.com/ShadobaDev/Platemaker-qt/releases) and run it.
+
+The installer asks for administrator rights, because it installs into Program Files, and
+offers an optional desktop shortcut. Beyond accepting the Windows prompt there is nothing to
+decide.
 
 <!-- IMAGE: images/manual-installation/installer.png — the Inno Setup installer welcome page -->
 
-## Windows — portable
+### "Windows protected your PC"
 
-<!-- TODO: if a ZIP build is published, describe unpacking it and running the .exe directly. Delete this section if only the installer is shipped. -->
+Windows will show a blue SmartScreen warning the first time you run the installer. To get
+past it: **More info → Run anyway**.
+
+The warning appears because the installer is not code-signed. Signing certificates cost
+money, and Platemaker does not earn any, so it stays unsigned for now. If that gives you
+pause, the better reassurance is that the source is public: you can read exactly what the
+application does, and build it yourself if you would rather not trust a binary. Platemaker
+makes no network connections; the only links it contains point at GitHub.
 
 ## Linux
 
-<!-- TODO: no package is published yet — point at Development-Environment and Development-Building for a source build, and note the libvips dependency -->
-
-Until a Linux package is published, build from source — see
+There is no Linux package. Building from source works — see
 [[Development environment|Development-Environment]] and [[Building|Development-Building]].
-
-## Verifying the installation
-
-<!-- TODO: launch the app, check Help → Version shows the expected GUI and library versions, create a scratch workspace -->
 
 ## Updating
 
-<!-- TODO: does the installer upgrade in place? Are workspaces forward-compatible? Note anything about the workspace repair notice appearing after an upgrade. -->
+Run the new installer. It replaces the existing installation in place and closes Platemaker
+first if it is running; there is no need to uninstall anything beforehand.
+
+<!-- TODO: revisit once there is a second release and upgrade behaviour has actually been
+     exercised. The intent is that workspaces from older versions keep working and preserve
+     as much as possible; where something cannot be carried over, Platemaker says so and the
+     affected projects may need a Refresh (F6). -->
 
 ## Uninstalling
 
-<!-- TODO: Windows Apps & Features entry; note that workspaces, templates and rendered output are never removed -->
+Uninstall from **Settings → Apps** like any other Windows application.
+
+Your workspaces, templates and rendered output are never touched — they live wherever you
+put them, not in the installation directory.
 
 ---
 

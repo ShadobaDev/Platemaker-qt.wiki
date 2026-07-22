@@ -7,16 +7,21 @@ What Platemaker is, who it is for, and how its pieces fit together.
 Platemaker is a desktop tool for the technical half of publishing a vertical-scroll comic —
 everything that happens after the drawing is finished and before the episode goes live.
 
-You start by describing the page sizes you work at as **canvas profiles** — an absolute
-canvas size, and optionally the margins to be cropped off it. From then on Platemaker takes
-your exported pages, matches each one to a profile by its exact pixel dimensions, crops the
-margins away, joins everything into a single continuous strip and cuts that strip into
-fixed-height panels ready to upload.
+At its simplest it takes your exported pages in the order you put them in, joins them into a
+single continuous strip, scales that strip to the output width and cuts it into fixed-height
+panels ready to upload. That much needs no configuration beyond choosing where the output
+goes.
 
-For profiles that use margins there is a second, optional step: Platemaker generates a
-**template** from the profile — a transparent PNG at the canvas's absolute size with the
-margins filled in semi-transparently. Import it into your drawing canvas and you can see
-where the margins begin, so nothing you care about ends up inside the crop.
+**Canvas profiles** are the layer above. You describe each page size you work at — an
+absolute canvas size, and optionally margins to be cropped off it — and from then on every
+incoming page is matched to a profile by its exact pixel dimensions and trimmed before it
+joins the strip. They are optional, but they are what makes the result deterministic and
+what tells you which canvas size to set up in your drawing app.
+
+For profiles that use margins there is one more piece: Platemaker generates a **template**
+from the profile — a transparent PNG at the canvas's absolute size with the margins filled in
+semi-transparently. Import it into your drawing canvas and you can see where the margins
+begin, so nothing you care about ends up inside the crop.
 
 ## Who it is for
 

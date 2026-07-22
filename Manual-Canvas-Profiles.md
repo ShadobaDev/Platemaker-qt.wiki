@@ -5,6 +5,60 @@ should crop away.
 
 ![The canvas profile dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/canvas-profile.png)
 
+## Do you need one at all?
+
+No. A render works with no canvas profiles defined — each page is simply scaled to the
+output width as it is read.
+
+You want one when you need either of these:
+
+- **Margins.** A profile is the only way to tell Platemaker that a border should be cropped
+  off each page before it joins the strip.
+- **Determinism.** With profiles defined, every page is matched by its exact pixel size and
+  treated identically on every run, and the profile is what tells you the canvas size to set
+  up in your drawing app.
+
+## What happens when a page matches no profile
+
+This depends entirely on whether the workspace has **any** canvas profiles, and the two
+cases behave very differently.
+
+| Workspace | A page whose size matches no profile |
+|---|---|
+| No canvas profiles at all | Matching is never attempted. Every page is scaled to the output width and included. |
+| One or more canvas profiles | The page is **skipped** — left out of the strip entirely. |
+
+A skipped page is not a silent failure, but it is not an error either. The render runs to
+completion, the log records `Skipping (no matching canvas profile for W×H)`, and the project
+finishes in the **Require action** state with a "Finished with N skipped page(s)" message.
+Your output is complete-looking and numbered continuously — it is simply missing a page.
+
+> **Adding your first canvas profile changes how every page is treated.** Until a workspace
+> has one, everything is accepted. From the moment it has one, any page that does not match a
+> profile is dropped. If you introduce profiles to an existing project, check the render
+> summary rather than assuming it behaved as before.
+
+There is a second way to hit this. A profile of exactly the right size can exist in the
+workspace and still not match, if it has not been **assigned to this project**. Assigned
+profiles are searched first and are final; an unassigned one of the right dimensions does not
+rescue the page. If a page is being skipped and you are certain a profile matches its size,
+check the assignment before anything else.
+
+### Planned change
+
+Dropping the page is being reconsidered, because a chapter published with a page missing is a
+worse outcome than a page published without its margins cropped.
+
+| | Today | Intended |
+|---|---|---|
+| Unmatched page | Skipped — left out of the strip | Rendered *implicitly*: scaled to the output width, no margin crop |
+| How you find out | A count in the render summary, and a line in the log | The input tile itself is flagged, so it is visible in the grid |
+| Profile exists but is unassigned | Skipped, same as any other miss | Likely to stay prominent — it is a one-click fix, and worth telling you about plainly |
+
+Until that lands, the behaviour described above is what you get. Tracked in the library's
+`docs/TODO.md`; the change also amends the specification, which currently defines skipping as
+the intended outcome.
+
 ## What a canvas profile defines
 
 <!-- TODO: name, canvas width and height, margins per side, and the safe-area hint -->

@@ -34,6 +34,25 @@ Symptoms, causes and fixes. If nothing here matches, open an
 
 → [[Canvas profiles|Manual-Canvas-Profiles]]
 
+## A page is missing from the finished chapter
+
+The render reported **Require action** and "Finished with N skipped page(s)".
+
+A page is skipped when the workspace has at least one canvas profile and that page's pixel
+dimensions match none of the profiles available to the project. The log line reads
+`Skipping (no matching canvas profile for W×H)` and names the file.
+
+Three things to check, in order:
+
+1. **Is the page the size you think it is?** The match is exact — a canvas a few pixels off
+   will not match.
+2. **Is the matching profile assigned to this project?** A profile of the right size that is
+   not assigned does not count.
+3. **Did you recently add your first canvas profile?** Before that, every page was accepted
+   regardless of size.
+
+→ [[Canvas profiles|Manual-Canvas-Profiles]]
+
 ## A render produces no output
 
 <!-- TODO: checklist — no output directory set, no output profile selected, no inputs, or every input already up to date -->

@@ -57,6 +57,24 @@ There is no render-everything action. Each project is rendered on its own.
 
 → [[File statuses|Manual-File-Statuses]]
 
+## Skipped pages
+
+A render can finish successfully and still have left pages out. When that happens the project
+ends in the **Require action** state with "Finished with N skipped page(s)", and each skipped
+file is named in the log.
+
+The usual cause is a page whose dimensions match no canvas profile —
+see [[Canvas profiles|Manual-Canvas-Profiles]] for why, and
+[[Troubleshooting|Manual-Troubleshooting]] for what to do. Pages are also skipped when the
+file cannot be found or cannot be read.
+
+> Check the summary line, not just the progress bar. Output numbering is continuous, so a
+> chapter that is missing a page looks perfectly ordinary in the output folder.
+
+This is the behaviour today. It is due to change — unmatched pages are intended to be
+rendered rather than dropped, and flagged on the tile instead. See
+[[Canvas profiles|Manual-Canvas-Profiles]].
+
 ## After the render
 
 <!-- TODO: where files land, how they are named and numbered, and that the workspace is now modified and should be saved -->
