@@ -1,8 +1,14 @@
 # Platemaker
 
 Platemaker prepares and slices artwork for vertical-scroll comics — the format commonly
-called a webtoon. It generates drawing templates with margin guides before you start, then
-scales and slices your finished pages into upload-ready panels.
+called a webtoon.
+
+You describe the page sizes you draw at as canvas profiles. Platemaker then matches each
+exported page to a profile by its pixel size, crops the margins away, joins the pages into
+one continuous strip and slices that into upload-ready panels.
+
+If you draw with margins, it will also generate a transparent template from a profile so you
+can see, in your drawing app, exactly where those margins begin.
 
 <!-- IMAGE: images/home/hero.png — the main window with a project open, tiles visible, ideally mid-render -->
 
@@ -31,7 +37,7 @@ Three pages, in order, and you will have rendered your first chapter:
 
 <!-- TODO: keep this block in step with docs/CHANGELOG.md on every release -->
 
-||Description|
+| Item | Value |
 |---|---|
 | Application | Platemaker GUI **1.1.0** |
 | Requires | libplatemaker **0.2.1** or newer |

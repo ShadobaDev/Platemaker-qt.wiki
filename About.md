@@ -4,15 +4,79 @@ What Platemaker is, who it is for, and how its pieces fit together.
 
 ## What Platemaker is
 
-<!-- TODO: two or three paragraphs. A desktop tool that handles both ends of the vertical-scroll comic workflow: canvas templates with margin guides before drawing, and scaling + slicing after. -->
+Platemaker is a desktop tool for the technical half of publishing a vertical-scroll comic —
+everything that happens after the drawing is finished and before the episode goes live.
+
+You start by describing the page sizes you work at as **canvas profiles** — an absolute
+canvas size, and optionally the margins to be cropped off it. From then on Platemaker takes
+your exported pages, matches each one to a profile by its exact pixel dimensions, crops the
+margins away, joins everything into a single continuous strip and cuts that strip into
+fixed-height panels ready to upload.
+
+For profiles that use margins there is a second, optional step: Platemaker generates a
+**template** from the profile — a transparent PNG at the canvas's absolute size with the
+margins filled in semi-transparently. Import it into your drawing canvas and you can see
+where the margins begin, so nothing you care about ends up inside the crop.
 
 ## Who it is for
 
-<!-- TODO: comic artists publishing in the vertical-scroll format, working solo or in a small team -->
+Independent artists publishing their own work, and anyone making a comic without technical
+support behind them.
+
+Platemaker started as a personal tool and grew past that, so it is now maintained as a
+public one. Studios generally have their own pipelines already; this is aimed at the person
+who is doing the drawing, the lettering, the exporting and the uploading themselves.
 
 ## The problem it solves
 
-<!-- TODO: describe the manual alternative — exporting pages, resizing by hand, slicing in an image editor, renaming files so they upload in order — and what Platemaker replaces -->
+If you work in Clip Studio Paint there is a route already: build one very long project and
+export it as slices at a set size. Everywhere else — Procreate included — there is not.
+
+The usual workaround is a chain of manual steps. Draw several long pages. Resize each one by
+hand in something like GIMP so its height divides cleanly. Feed them one at a time to an
+online slicer. And because each page is sliced on its own, plan its length *in advance* so
+that after resizing it yields a whole number of equal panels. Get the arithmetic wrong and
+you are back at the start.
+
+Platemaker asks for one thing instead: a canvas profile for each page size you work at.
+After that the routine is keep to those sizes while drawing, check the input order is what
+you expect, and render. There is no arithmetic, no manual resizing and no slicer, because
+the pages are joined before they are cut — a panel is free to span the boundary between two
+pages, which is exactly what the manual route cannot do.
+
+Changing your mind afterwards is cheap. Swap a page for a newer version, or insert a new one
+in the middle or at the very front, and Platemaker detects the change and re-renders what it
+has to; at worst it redoes the whole chapter.
+
+> **One constraint follows from how matching works.** Two canvas profiles cannot share the
+> same absolute size. This is most likely to bite when you create one profile with margins
+> and one without at the same canvas size — nothing in the image itself tells Platemaker
+> whether the margins are present, so it would simply take the first profile that fits.
+> See [[Canvas profiles|Manual-Canvas-Profiles]].
+
+## What Platemaker does not do
+
+<!-- TODO: confirm you want this section — it was a suggestion, not something you asked for.
+     Delete it if it reads as defensive rather than helpful. -->
+
+It does not draw, letter, colour, or manage your script, and it does not upload anything for
+you. It is not an image editor: your source files are read and never modified.
+
+## Where it came from
+
+I am a programmer and an illustrator, so when I finally started making my own comic I was
+not short of either skill. What I had not budgeted for was how long **publishing** a chapter
+takes. The drawing was finished and the work was not — resizing, slicing, renaming, checking
+each file against the platform's size limits. It turned out to be a second craft with
+nothing to do with making art.
+
+The first answer was [Clip2l](https://github.com/ShadobaDev/Clip2l), a Python script that
+eventually grew a GUI. It did roughly what Platemaker does, only worse: it knew nothing about
+which files had changed since the last run, it handled large chapters badly, and every
+chapter started again from zero.
+
+Platemaker is the rebuild — a tool that manages the whole project rather than performing one
+batch conversion.
 
 ## How the pieces fit
 
@@ -24,7 +88,9 @@ Platemaker is split across two repositories:
 | `libplatemaker` | [PlateMaker](https://github.com/ShadobaDev/PlateMaker) | The processing library: pipeline, data models, serialisation |
 | `platemaker-cli` | [PlateMaker](https://github.com/ShadobaDev/PlateMaker) | Command-line front end to the same library |
 
-<!-- TODO: one paragraph on the split — the GUI holds no domain logic, everything happens in the library, which is why the two can be versioned separately -->
+The application holds no domain logic of its own. Everything that decides what an image
+becomes — matching, cropping, scaling, slicing, encoding — lives in the library, which is why
+the GUI and the CLI cannot drift apart and why the two can be versioned separately.
 
 > The library and the CLI have their own documentation in the
 > [PlateMaker](https://github.com/ShadobaDev/PlateMaker) repository. This wiki covers the
@@ -32,13 +98,18 @@ Platemaker is split across two repositories:
 
 ## Licensing
 
-<!-- TODO: expand into a short table -->
+Platemaker is free software, released under the **GPL-3.0**.
 
-- **Platemaker GUI** — GPL-3.0
-- **libplatemaker** — LGPL-3.0-or-later, dynamically linked
-- **Qt 6** — LGPL-3.0, dynamically linked
-- **libvips** — LGPL-2.1-or-later, dynamically linked via libplatemaker
-- **nlohmann/json** — MIT, compiled into libplatemaker
+| Component | Licence | Linkage |
+|---|---|---|
+| Platemaker GUI | GPL-3.0 | — |
+| `libplatemaker` | LGPL-3.0-or-later | Dynamic |
+| Qt 6 | LGPL-3.0 | Dynamic |
+| libvips | LGPL-2.1-or-later | Dynamic, via libplatemaker |
+| nlohmann/json | MIT | Compiled into libplatemaker |
+
+The same table, with the exact versions you are running, is in the application under
+**About → Version**.
 
 ## Trademarks
 
@@ -51,13 +122,21 @@ output profile is named that way because it encodes the dimensions that platform
 it is a statement of intended purpose, not a claim of association. Platemaker does not
 guarantee that any platform will accept a given file.
 
-<!-- TODO: if presets for further platforms are ever added, list them here too -->
-
 ## Reporting a bug
 
-<!-- TODO: what to include — version from Help → Version, OS, the log panel contents, a workspace file if shareable -->
-
 Issues go to the [issue tracker](https://github.com/ShadobaDev/Platemaker-qt/issues).
+Please include:
+
+- The versions from **About → Version**
+- Your operating system
+- Your workspace file — it is plain JSON and holds no image data
+- The pixel dimensions of the input images involved
+
+Source artwork is not needed and should not be attached; the dimensions alone are usually
+enough to reproduce a problem.
+
+<!-- TODO: revisit once debug logging and crash dumps land — they will replace the manual
+     "copy the log panel" step. -->
 
 ---
 

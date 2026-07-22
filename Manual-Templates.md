@@ -1,13 +1,36 @@
 # Templates
 
-A template is a PNG generated from a canvas profile, showing the canvas at full size with
-its margin guides drawn on. Import it into your drawing app and draw on top.
+A template is a transparent PNG generated from a canvas profile, at that profile's full
+absolute size, with the margins filled in semi-transparently.
+
+It is a margin overlay, nothing more. You import it into a canvas you have already created
+at the profile's absolute size, and it shows you where the margins begin.
 
 ![The template manager](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-templates/template-manager.png)
 
-## Why generate one
+## When you need one
 
-<!-- TODO: it guarantees you draw at exactly the dimensions the canvas profile expects, and shows where the margins are so nothing important lands in the crop -->
+**Only if your canvas profile defines margins.** A template generated from a profile with no
+margins is an empty transparent image the size of the canvas — correct, but of no use to
+anybody.
+
+If you do draw with margins, the template is what tells you where they are. Without it you
+would be guessing at the boundary of the area that survives the render, and anything you
+place inside a margin is cropped away.
+
+The usual sequence:
+
+1. Define the canvas profile in Platemaker, with its margins
+2. Generate its template
+3. In your drawing app, create a canvas at the profile's **absolute size**
+4. Import the template into that canvas and keep it on its own layer
+5. Draw underneath it, keeping anything that matters clear of the shaded margins
+
+<!-- TODO: add the practical note about hiding or deleting the template layer before export -->
+
+> Templates play no part in matching. Platemaker matches your exported page to a canvas
+> profile by the page's own pixel dimensions — whether or not a template was ever generated.
+> See [[Canvas profiles|Manual-Canvas-Profiles]].
 
 ## The template manager
 
