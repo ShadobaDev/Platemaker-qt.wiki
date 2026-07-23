@@ -24,17 +24,29 @@ numbers — see *Targeting a different platform* below.
 
 <!-- TODO: explain why fewer, taller slices are usually better: fewer files to upload and reorder -->
 
-## Last-slice policy
+## The profile dialog
+
+**Output → Manage output profiles → Edit…** opens the profile itself, where everything above
+lives in one place:
+
+![The Output Profile dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit_Profile.png)
+
+**Slicing** holds Target width, Slice height and Start index; **Output format** holds the format
+and its options; **Last slice** is the tail policy below.
+
+## Last slice — if shorter than slice height
 
 The final slice is rarely exactly the full height. This setting decides what happens to it.
 
 | Policy | Result |
 |---|---|
-| **Keep as is** | Saved at its natural, shorter height |
-| **Pad white** | Extended to the full slice height with white |
-| **Crop** | Discarded entirely |
+| **Keep as-is** | Saved at its natural, shorter height |
+| **Pad with white** | Extended to the full slice height with white |
+| **Crop** | The tail is discarded entirely |
 
-<!-- TODO: recommend one and say why -->
+**Use Keep as-is.** It publishes the tail at its real height, which is what you almost always
+want. Pad with white only adds blank space at the end of your chapter, and Crop silently throws
+away the last piece of artwork — there is no known case where that is the right answer.
 
 ## Output format and its options
 
@@ -58,24 +70,63 @@ edits whichever profile the project has selected.
 
 <!-- TODO: startIndex sets the first number, e.g. 1 gives output_001; useful when a chapter continues a numbering scheme -->
 
+## Managing output profiles
+
+**Output → Manage output profiles** opens the workspace-wide list, with the same
+New / Edit / Duplicate / Set active / Delete controls as canvas profiles, and a ★ marking the
+active profile.
+
+![The Output Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit.png)
+
 ## Presets
 
-<!-- TODO: what a preset is — shipped with the app, shared by every workspace, marked "(preset)" in the manage dialog, with Edit and Delete disabled -->
+Some profiles ship with the application rather than belonging to your workspace. **Webtoon
+Standard** is one — 800 px wide, 1280 px slices, PNG. A preset is listed with a `(preset)`
+marker, and its **Edit** and **Delete** buttons are disabled; hovering either explains why.
 
-> A preset means the same thing in every workspace, so it cannot be edited. To change its
-> settings, duplicate it first.
+> **The preset produces PNG, which is often too heavy to publish.** Platforms cap file size —
+> commonly around 2 MB per slice and 20 MB per chapter — and a chapter can run to eighty slices
+> or more. PNG artwork will usually blow past that. If you hit the cap, **Duplicate** the preset
+> and switch the copy to JPEG; that is what the first chapter published from this project did.
+> See *File size is not checked* below.
 
-## Duplicating a preset
+> A preset is shared by every workspace, so it has to mean the same thing everywhere. That is
+> why it cannot be edited.
 
-<!-- TODO: Duplicate makes an ordinary, fully editable copy -->
+The same guard applies to the other way in: **Output → Edit active output profile** on a preset
+tells you it is built-in and cannot be edited, rather than opening the dialog.
+
+To get a version you can change, select the preset and press **Duplicate**. The copy is an
+ordinary profile — fully editable, belonging to your workspace, and free to diverge.
+
+### Two profiles with the same name
+
+You may find your list holding **two** entries called *Webtoon Standard* — one marked
+`(preset)`, one not.
+
+That is expected rather than broken. If your workspace already had a profile of that name whose
+settings differ from the preset's — a different format, say — Platemaker deliberately leaves it
+alone rather than promoting it, on the principle that a profile you changed is yours. It then
+adds the real preset alongside it, so the built-in is available too.
+
+The `(preset)` marker is the only thing telling them apart in the list, so check which one your
+project actually selects, and rename your own copy if the ambiguity bothers you.
 
 ## Targeting a different platform
 
 <!-- TODO: how to build a profile for another platform from its published specs — set width, slice height, format and a size ceiling. Note that Platemaker cannot guarantee acceptance; always check the platform's current requirements. -->
 
-## Managing output profiles
+## File size is not checked
 
-<!-- TODO: Output Settings → Manage output profiles; add, edit, duplicate, delete -->
+Platemaker cares that the files exist and match the profile's settings. It does **not** check
+how much they weigh.
+
+That matters because publishing platforms cap file size — the first chapter behind this project
+was shipped as JPEG specifically to stay under a 20 MB per-chapter limit. Until size reporting
+exists, check the output folder yourself before uploading, and if it is too heavy, lower the
+JPEG quality or switch format and re-render.
+
+→ [[Publishing|Comic-Production-Publishing]]
 
 ## Setting the output directory
 

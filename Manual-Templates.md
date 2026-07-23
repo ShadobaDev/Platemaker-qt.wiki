@@ -51,11 +51,18 @@ The usual sequence:
 | **Outdated** | The profile's canvas changed after the template was made | Regenerate |
 | **File missing** | The template was recorded but the file is gone from disk | Regenerate |
 
-<!-- TODO: note that the status tracks canvas dimensions and margins only — cosmetic slice-guide lines come from the output profile and do not make a template outdated -->
+Status tracks the **canvas only** — its dimensions and margins. Nothing in your output profile
+affects it, because a template contains nothing derived from the output profile.
 
 ## Generating a template
 
-<!-- TODO: select a row, press Generate; where the file is written; the confirmation message -->
+Select a row and press **Generate**. There is a second way in that skips this dialog
+entirely: **Generate template from selected…** in **Canvas Profiles → Manage profiles**.
+
+<!-- TODO: confirm the exact button label in the template manager and the confirmation message -->
+
+> A template shows your margins and nothing else. It carries no slice guides — that was an
+> early idea that was dropped, so where the strip gets cut is not represented on the template.
 
 ## Generating all
 

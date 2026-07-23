@@ -61,9 +61,51 @@ the intended outcome.
 
 ## What a canvas profile defines
 
-<!-- TODO: name, canvas width and height, margins per side, and the safe-area hint -->
+![The Canvas Profile dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/Canvas_Profile_2S.png)
 
-<!-- TODO: explain the matching model — Platemaker looks at each input image's pixel dimensions and finds the profile with those dimensions. This is how it knows what to crop. -->
+| Field | Meaning |
+|---|---|
+| **Profile name** | A label; it also becomes the template's filename |
+| **Canvas size** — Width / Height | The page size in pixels (see *Safe area mode* below) |
+| **Margins** — Top / Bottom / Left / Right | The border cropped off before the page joins the strip |
+| **Visual / margin colour** | The colour the margins are drawn in on a generated template |
+| **Background colour** | The template's background; leave it empty for transparent |
+
+The **Preview** on the right shows the shape and the resulting absolute pixel size.
+
+A profile stores exactly two things that matter to the render: an **absolute canvas size** and
+**margins**. Everything else is presentation.
+
+Platemaker matches each incoming page to a profile by that absolute size — the page's own pixel
+dimensions, exactly — and then crops the margins away. That is why two profiles cannot share an
+absolute size, and why a canvas that is a few pixels off will not match.
+
+## Safe area mode
+
+The same two numbers can mean two different things, and this toggle decides which.
+
+| Safe area mode | The Width/Height you type is… | The dialog tells you… |
+|---|---|---|
+| **Off** | the **absolute** canvas | the resulting **work area** (margins subtracted) |
+| **On** | the **work area** you want to draw in | the resulting **absolute size** (margins added) |
+
+The profile itself always stores the absolute size — the toggle only changes how your input is
+interpreted, which is why it is a convenience rather than a stored property.
+
+The pair below is the same profile with the same numbers typed (1600 × 7680) and 300 px margins,
+differing only in the toggle:
+
+**Safe area mode on** — you want to draw in 1600 × 7680, so the canvas must be 2200 × 8280:
+
+![Safe area mode enabled](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/Canvas_Profile_3S_margin.png)
+
+**Safe area mode off** — the canvas is 1600 × 7680, leaving 1000 × 7080 to draw in:
+
+![Safe area mode disabled](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/Canvas_Profile_3S_margin_AbsoluteArea.png)
+
+> Use safe area mode when you know the size you want to *draw at*. If you have been working at
+> 1600 × 7680 because it scales and slices cleanly, turn it on, type those numbers, add your
+> margins, and Platemaker tells you the canvas to create in your drawing app.
 
 ## Creating a profile
 
@@ -73,11 +115,30 @@ the intended outcome.
 
 <!-- TODO: enter the size you actually draw at; must match the exported image exactly, so describe how to check an export's dimensions -->
 
-## Margins and the safe area
+## Why draw with margins at all
 
-<!-- TODO: what the four margin values do — the border cropped off before the page joins the strip; why you draw with margins (bleed, guides, notes outside the live area) -->
+Margins are the part of the canvas that gets cropped away, so the obvious question is why draw
+on a canvas bigger than what you publish. Two reasons, both practical.
 
-![Margin guides on a canvas profile](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/canvas-profile-margins.png)
+**Room for pasted artwork.** If you paste images in to trace over, or compose a page from panels
+drawn in a separate file, Procreate rasterises the moment you paste. Scaling that up afterwards
+blurs it; scaling it down usually works but can glitch, particularly on hatching and
+cross-hatching. Extra canvas means more of the pasted image survives intact and stays editable —
+you can still nudge it later instead of having painted yourself into the corner.
+
+**Room to overshoot the panel edge.** The panel has to end somewhere, but a raw sketch is
+usually a little wider than the final frame. Drawing the *edge* of a panel is hard without
+running past it, and if the panel is flush against the wall of the project it becomes
+impossible. Margins give you that overshoot.
+
+A worked example — the profile behind the screenshots above: a work area of 1600 × 7680 with
+300 px on every side, giving an absolute canvas of 2200 × 8280.
+
+![A canvas profile with margins](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/canvas-profile-margins.png)
+
+Everything inside the margin is discarded at render time, so keep anything that must survive
+within the work area. A generated template shows you exactly where that boundary falls — see
+[[Templates|Manual-Templates]].
 
 ## Editing a profile
 
@@ -109,11 +170,29 @@ and some at another, assign both profiles, and render once.
 
 ## Managing profiles
 
-<!-- TODO: Canvas Profile → Manage profiles — the workspace-wide list, add / edit / delete -->
+**Canvas Profiles → Manage profiles** opens the workspace-wide list.
+
+![The Canvas Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/Canvas_Profile_Edit.png)
+
+| Button | Does |
+|---|---|
+| **New…** | Creates a profile |
+| **Edit…** | Opens the selected profile in the Canvas Profile dialog |
+| **Duplicate** | Makes an independent copy, named `… (copy)` |
+| **Set active** | Marks the selected profile as active (★) |
+| **Delete** | Removes the selected profile |
+| **Generate template from selected…** | Generates a template for the selected profile without going through the template manager |
+
+### The active profile
+
+One profile in the workspace is the **active** one, shown with a ★ and named under the list.
+This is what **Canvas Profiles → Edit active profile** acts on, so it is a shortcut rather than
+a setting that affects rendering — matching is always by size, never by which profile is active.
 
 ## Deleting a profile
 
-<!-- TODO: confirmation; what happens to projects that had it assigned; what happens to its generated template -->
+<!-- TODO: confirm the confirmation wording, what happens to projects that had the profile
+     assigned, and whether the generated template file is removed or left behind -->
 
 ---
 
