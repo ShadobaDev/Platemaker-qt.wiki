@@ -88,7 +88,20 @@ the intended outcome.
 
 ## Assigning profiles to a project
 
-<!-- TODO: the Assign canvas profiles button; a project may use several; leaving none assigned means all workspace profiles are considered -->
+Use the **Assign Canvas Profiles** button on the Input tab. A project may have several
+assigned, and each assigned profile appears in the list with an × to unassign it.
+
+Because a project can hold more than one profile, a single chapter can mix page sizes freely:
+as long as every page matches an assigned profile, their different sizes and margins are all
+handled in one render. This is a supported, intended workflow — draw some pages at one size
+and some at another, assign both profiles, and render once.
+
+<!-- TODO: confirm what "leaving none assigned" does in the current build — see the "Do you
+     need one at all?" section above; with no profiles in the workspace, matching is skipped
+     entirely -->
+
+<!-- IMAGE: images/manual-canvas-profiles/assign.png — the Assign Canvas Profiles button and
+     the assigned-profile list with its × remove control -->
 
 ## Why two profiles cannot share dimensions
 
