@@ -20,10 +20,11 @@ Download the latest `Platemaker-<version>-Setup.exe` from the
 [Releases page](https://github.com/ShadobaDev/Platemaker-qt/releases) and run it.
 
 The installer asks for administrator rights, because it installs into Program Files, and
-offers an optional desktop shortcut. Beyond accepting the Windows prompt there is nothing to
-decide.
+offers an optional desktop shortcut. It shows the licence — Platemaker is GPL-3.0 — which you
+accept to continue. Beyond that and the Windows prompt there is nothing to decide. The
+download is around 60 MB.
 
-<!-- IMAGE: images/manual-installation/installer.png — the Inno Setup installer welcome page -->
+![The installer's licence step](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-installation/Installer.png)
 
 ### "Windows protected your PC"
 
