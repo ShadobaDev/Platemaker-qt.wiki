@@ -3,14 +3,16 @@
 An output profile describes what comes out of a render — how wide, how tall each slice,
 in what file format, and with what encoding settings.
 
-![The Output tab](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/output-tab.png)
+![The Output tab](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Output.png)
 
 ## What an output profile defines
 
-<!-- TODO: overview sentence, then the sections below cover each setting -->
-
 Output profiles live in the workspace and are shared by every project in it. Each project
-selects one.
+picks one from the **Output Profile** dropdown on its Output tab.
+
+The profile controls the target width, the slice height, the file format and its encoding
+options. The output *directory* is set per project, not stored in the profile — see
+*Setting the output directory* below.
 
 ## Target width and slice height
 
@@ -34,21 +36,23 @@ The final slice is rarely exactly the full height. This setting decides what hap
 
 <!-- TODO: recommend one and say why -->
 
-## Output format
+## Output format and its options
 
-<!-- TODO: PNG, JPEG, WebP — when each makes sense for line art versus painted work, and the file-size trade-off -->
+The **Image format** dropdown in the Output tab's **Image options** box chooses the container,
+and the controls beneath it change to match:
 
-## Format options
+| Format | Options |
+|---|---|
+| **JPEG** | Quality (1–95), Subsampling (4:4:4 / 4:2:2 / 4:2:0), Optimize, Progressive |
+| **PNG** | Compression (0–9), Interlaced |
+| **WebP** | Quality (0–100), Lossless, Effort (0–6) |
 
-<!-- TODO: these controls change with the selected format; document each group -->
+<!-- TODO (temp/05): which format you actually ship and why (JPEG for painted work vs PNG for
+     flat line art), the quality value you settle on, and a one-line explanation of subsampling
+     — 4:4:4 keeps full colour detail and is safer for line art. -->
 
-**JPEG** — quality (1–95), chroma subsampling (4:4:4, 4:2:2, 4:2:0), optimise, progressive.
-
-<!-- TODO: explain subsampling in one line: 4:4:4 preserves colour detail and is safer for line art -->
-
-**PNG** — compression level (0–9), interlaced.
-
-**WebP** — quality (0–100), lossless, effort (0–6).
+The same options are also editable through **Manage output profiles** — the Output tab's box
+edits whichever profile the project has selected.
 
 ## Output file numbering
 
@@ -75,7 +79,23 @@ The final slice is rarely exactly the full height. This setting decides what hap
 
 ## Setting the output directory
 
-<!-- TODO: per project, on the Output tab — Select, Clear and Open buttons; the last used directory is remembered as the starting point -->
+The output directory is set per project, in the **Output directory** box on the Output tab:
+
+- **Select directory** — pick where this project's slices are written; the chosen path is
+  shown below the button
+- **Open in explorer** — open that folder in the file manager
+- **Clear** — forget the directory
+
+<!-- TODO: confirm the last-used directory is remembered as the starting point for the next
+     Select (the code reads a "lastOutputDir" setting) -->
+
+## The rest of the Output tab
+
+Below Image options the Toolbox has three buttons:
+
+- **Go to input settings** — switch back to the Input tab
+- **Refresh files** — re-scan and repaint statuses (see [[Projects|Manual-Projects]])
+- **Render** — render this project (see [[Rendering|Manual-Rendering]])
 
 ---
 

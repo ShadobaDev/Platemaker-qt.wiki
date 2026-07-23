@@ -40,7 +40,7 @@ The render reported **Require action** and "Finished with N skipped page(s)".
 
 A page is skipped when the workspace has at least one canvas profile and that page's pixel
 dimensions match none of the profiles available to the project. The log line reads
-`Skipping (no matching canvas profile for W×H)` and names the file.
+`[warn] Skipping (no matching canvas profile for W×H): …` and names the file.
 
 Three things to check, in order:
 

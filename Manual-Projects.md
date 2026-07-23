@@ -70,9 +70,13 @@ rewrites the order to match. Name sorting is numeric-aware, so `page2` comes bef
 
 > Sorting is a one-shot helper, not a rule. Once applied, dragging still overrides it.
 
-<!-- TODO: the "Auto-sort rules" box (file-name convention / prepended / appended) is present
-     in the UI but not yet implemented — see the GUI TODO "Auto-sort rules". Decide whether to
-     mention it as upcoming or omit until it works. Omitted for now. -->
+### Auto-sort rules
+
+The Toolbox also has an **Auto-sort rules** box — a file-name convention, plus prepended and
+appended file lists. It is **not implemented yet**: the controls are visible but do nothing
+when applied. Order your pages with **Sort By** and drag-and-drop for now.
+
+<!-- TODO: replace this with real usage once the feature lands (GUI TODO → "Auto-sort rules"). -->
 
 ### Reordering by hand
 
@@ -103,24 +107,28 @@ becomes out of sync.
 The **Clear** button empties the whole list after a confirmation. As with removing, nothing on
 disk is deleted and existing output goes out of sync.
 
-## Refresh
+## Refresh files
 
-<!-- TODO: locate the per-project Refresh button in the UI (Output tab?) and confirm placement.
-     Behaviour is known from the code: re-scans inputs and outputs against disk and repaints
-     the badges; use it after editing images outside the app or changing output settings; it
-     does not mark the workspace modified and does not render. -->
+The **Refresh files** button lives on the **Output** tab. It re-scans the project against disk
+and repaints the status badges — use it after editing images outside the app, or after
+changing output settings.
 
-The per-project **Refresh** button re-scans inputs and outputs against disk and repaints the
-status badges. Use it after editing images outside the app, or after changing output settings.
 It does not mark the workspace as modified, and — unlike **Refresh all projects** (`F6`) — it
 does **not** render anything.
 
-→ [[File statuses|Manual-File-Statuses]], [[Rendering|Manual-Rendering]]
+> Today this button is on the Output tab and is aimed at output statuses; there is no separate
+> refresh on the Input tab yet.
 
-## Moving to the Output tab
+→ [[File statuses|Manual-File-Statuses]], [[Output profiles|Manual-Output-Profiles]], [[Rendering|Manual-Rendering]]
 
-The **Go to rendering** button at the bottom of the Toolbox switches to the project's
-**Output** tab. See [[Output profiles|Manual-Output-Profiles]] and [[Rendering|Manual-Rendering]].
+## Moving between the tabs
+
+Two buttons cross between the project's tabs:
+
+- **Go to rendering** — at the bottom of the Input Toolbox, switches to the **Output** tab.
+- **Go to input settings** — at the bottom of the Output Toolbox, switches back to **Input**.
+
+See [[Output profiles|Manual-Output-Profiles]] and [[Rendering|Manual-Rendering]].
 
 ---
 

@@ -90,8 +90,17 @@ projects in a sweep either skip or touch only a handful of slices.
 ## Skipped pages
 
 A render can finish successfully and still have left pages out. When that happens the project
-ends in the **Require action** state with "Finished with N skipped page(s)", and each skipped
-file is named in the log.
+ends in the **Require action** state with "Finished with N skipped page(s)", and the log names
+each one:
+
+```
+[warn] Skipping (no matching canvas profile for 1600x5120): …/001_2.png
+```
+
+![The Action panel after a render with skipped pages](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/Action_Dock.png)
+
+Here four pages were skipped for want of a matching profile; the render still saved every
+other page and finished in the **Require action** state.
 
 The usual cause is a page whose dimensions match no canvas profile —
 see [[Canvas profiles|Manual-Canvas-Profiles]] for why, and

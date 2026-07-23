@@ -50,7 +50,7 @@ The right dock holds two groups:
 - **Project Status** — a one-line status for the open project ("No project is loaded" when
   none is), and the **Stop** button, which is enabled only while a render is running.
 
-<!-- IMAGE: images/manual-main-window/log-panel.png — the Action panel during a render, log lines visible -->
+![The Action and Project Status panels after a render](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/Action_Dock.png)
 
 → [[Rendering|Manual-Rendering]]
 
