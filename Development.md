@@ -44,7 +44,21 @@ Full setup: [[Environment|Development-Environment]].
 
 ## Where the library documentation lives
 
-<!-- TODO: point at the specific PlateMaker docs — SPECIFICATION.md for the domain model, CHEATSHEET.md for build commands, CODING_STYLE.md for conventions shared by both repos -->
+These pages cover the GUI. For the library itself, the
+[PlateMaker](https://github.com/ShadobaDev/PlateMaker) repository has:
+
+| Document | Covers |
+|---|---|
+| `docs/SPECIFICATION.md` | The domain model, the pipeline, profile matching and its error semantics |
+| `docs/CHEATSHEET.md` | Copy-paste build commands for every preset |
+| `docs/CODING_STYLE.md` | Naming, Doxygen format and file layout — shared by both projects |
+| `docs/TODO.md` | Planned library work, including anything the GUI is waiting on |
+
+## Status of this project
+
+There is **no CI** and the GUI has **no automated tests**; verification is manual. The project
+is also not currently seeking contributors — see [[Contributing|Development-Contributing]] before
+starting work you would like merged.
 
 ---
 

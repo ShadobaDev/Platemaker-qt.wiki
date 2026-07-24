@@ -12,6 +12,8 @@ This is the step that actually costs time, and it is worth setting expectations.
 | ~2 MB per slice | Rarely a problem with JPEG |
 | ~20 MB per chapter | **The real constraint** |
 
+*Figures last checked: July 2026.*
+
 A chapter that runs to eighty-odd slices can sit above the per-chapter budget even when no
 individual file is close to its own cap. Getting under it usually means rendering, checking the
 folder size, lowering JPEG quality, and rendering again — possibly more than once.
@@ -34,7 +36,7 @@ Upload appears to be asynchronous, so smaller files can finish first and land ou
 is not a problem: the upload form lets you rearrange pages afterwards. Check the order before
 publishing rather than assuming it followed the filenames.
 
-<!-- TODO: confirm current upload behaviour — this has not been re-checked recently. -->
+*Upload behaviour last checked: before July 2026 — treat the ordering detail as unconfirmed.*
 
 ## Cover and thumbnail
 

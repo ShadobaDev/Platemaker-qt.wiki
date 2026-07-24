@@ -4,7 +4,9 @@ Configuring and building the Qt GUI, and pointing it at `libplatemaker`.
 
 ## Opening the project
 
-<!-- TODO: open CMakeLists.txt in Qt Creator, pick the kit, configure -->
+Open `CMakeLists.txt` in Qt Creator as a project, select the kit, and let it configure. That is
+the supported path — the Windows runtime DLL handling below is wired into the build, so running
+from Qt Creator needs no further setup.
 
 Command line, if you prefer:
 
@@ -27,7 +29,11 @@ cmake --build build/<kit-name>
 
 ## Setting `LIBPLATEMAKER_DIR` in Qt Creator
 
-<!-- TODO: Projects → kit → CMake tab → Add → String; name LIBPLATEMAKER_DIR; value is the path to an installed dev package; Apply Configuration Changes, then build -->
+1. **Projects** in the left sidebar → select your kit → the **CMake** tab
+2. **Add → String**
+3. Name `LIBPLATEMAKER_DIR`, value the path to an installed dev package, e.g.
+   `D:/…/PlateMaker/install/mingw-release`
+4. **Apply Configuration Changes**, then build
 
 The value is cached in the build directory's `CMakeCache.txt` and survives reconfigures.
 
@@ -45,29 +51,43 @@ cmake --install build/mingw-release
 
 ## Windows runtime DLLs
 
-<!-- TODO: a post-build step copies platemaker.dll and the libvips runtime next to the executable, so running from Qt Creator or the build tree needs no PATH setup -->
+A post-build step copies `platemaker.dll` and the whole libvips runtime next to the executable,
+so running from Qt Creator or straight out of the build directory works without any `PATH`
+setup. Nothing to configure.
 
 ## Building the installer
-
-<!-- TODO: the installer target and what it produces; requires Inno Setup -->
 
 ```bash
 cmake --build build/<kit-name> --target installer
 ```
 
+Requires Inno Setup, and produces `Platemaker-<version>-Setup.exe` in `installer-output/`.
+
 → [[Releasing|Development-Releasing]]
 
 ## Keeping up with library API changes
 
-<!-- TODO: when libplatemaker changes its public API — repoint LIBPLATEMAKER_DIR at the fresh dev package, Apply Configuration Changes, rebuild, and let the compiler surface the breaks -->
+When `libplatemaker` changes its public API — new model fields, renamed methods — repoint
+`LIBPLATEMAKER_DIR` at the freshly installed dev package, press **Apply Configuration Changes**,
+and rebuild. The compiler surfaces every break at once, which is the intended workflow rather
+than an inconvenience.
+
+Since 1.1.0 the GUI also enforces a **minimum** library version at configure time, so an
+out-of-date package fails early with a clear message instead of failing later as a wall of
+compile errors.
 
 ## Common build failures
 
-<!-- TODO: table of symptom → cause → fix. Candidates: mixed MSVC/MinGW toolchains, stale LIBPLATEMAKER_DIR pointing at an old package, missing PKG_CONFIG_PATH, libvips not found. -->
-
 | Symptom | Cause | Fix |
 |---|---|---|
-| <!-- TODO --> | | |
+| Link errors full of mangled names | Library and GUI built with different toolchains | Rebuild the library with the same compiler as the GUI |
+| `pkg-config` cannot find vips | `PKG_CONFIG_PATH` not set | See [Environment](Development-Environment) |
+| `gcc` / `ninja` not found | MSYS2 `bin` missing from `PATH` | See [Environment](Development-Environment) |
+| Configure downloads a library you did not expect | `LIBPLATEMAKER_DIR` unset or wrong, so the FetchContent fallback ran | Set the cache variable and reconfigure |
+| Compile errors after a library update | Stale `LIBPLATEMAKER_DIR` pointing at the old package | Repoint it, apply, rebuild |
+
+<!-- TODO: add real symptoms as they come up; the table above is reasoned from the build
+     configuration rather than collected from actual failures. -->
 
 ---
 

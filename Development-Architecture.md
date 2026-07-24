@@ -34,44 +34,63 @@ libplatemaker  (shared library)
 | `mainwindow/profiles.cpp` | Canvas and output profile actions |
 | `mainwindow/templates.cpp` | Template generation actions |
 
-## Widget catalogue
+## Widgets
 
-<!-- TODO: one line per folder under widgets/ — what it is and when it is shown -->
+Each folder under `widgets/` holds one widget or dialog, with its `.h`, `.cpp` and `.ui`
+together. The names say what they are; `project/` is the only one large enough to be split, into
+`input.cpp` and `output.cpp` for its two tabs.
 
-| Widget | Role |
-|---|---|
-| `project/` | The per-chapter view; split into `input.cpp` and `output.cpp` |
-| `imagetile/` | One image card in the grid |
-| `canvasprofiledialog/` | Add / edit a canvas profile |
-| `managecanvasprofilesdialog/` | Workspace-wide canvas profile list |
-| `outputprofiledialog/` | Add / edit an output profile |
-| `manageoutputprofilesdialog/` | Workspace-wide output profile list |
-| `outputformatoptionswidget/` | Format-specific encoding controls, shared between views |
-| `templatesdialog/` | The template manager |
-| `renderworker/` | Runs the pipeline off the main thread |
-| `aboutdialog/` | Version and credits |
+<!-- TODO: this section deliberately does not enumerate every widget. A file-by-file catalogue
+     is the first thing to rot, and the folder listing already answers the question. Add
+     specifics only where a widget's role is genuinely non-obvious from its name. -->
 
 ## Application state
 
-<!-- TODO: there is one Workspace, held by MainWindow, and widgets read it live by index rather than keeping copies. Explain why Project holds an index and not a reference to a ProjectItem, and what setProjectIndex is for. -->
+There is exactly **one** `Workspace`, held by `MainWindow`. Widgets do not keep copies — they
+read it live.
+
+`Project` therefore stores a **project index**, not a reference or pointer to a `ProjectItem`.
+That is deliberate: the workspace holds projects in a vector, so removing a lower-indexed project
+shifts everything after it and would leave any stored reference dangling. An index can be
+corrected instead, which is what `setProjectIndex()` exists for.
+
+The corollary is that no widget may cache workspace data across an operation that could
+reallocate the vector.
 
 ## Dirty tracking
 
-<!-- TODO: what sets the modified flag, how it reaches the title bar, and what clears it -->
+Anything that changes workspace data marks the workspace modified, which surfaces as a `*` after
+the filename in the title bar and is cleared by saving.
+
+Widgets do not set that flag directly — `Project` emits `projectModified()` and `MainWindow` owns
+the consequence. Any new code path that mutates workspace data has to emit it too, or the change
+will be silently lost on exit.
 
 ## Background threads
 
 | Operation | Mechanism | Notes |
 |---|---|---|
-| Render | `RenderWorker` on its own thread | Owns copies of its inputs; never touches the live workspace |
+| Render | `RenderWorker` on its own thread | Owns **copies** of its inputs; never touches the live workspace |
 | Thumbnails | Per-tile background load | `ThumbnailCache` is thread-safe |
-| Cancellation | `CancellationToken` | Atomic; checked between slices |
+| Cancellation | `CancellationToken` | Atomic; checked between slices, so cancelling is cooperative rather than immediate |
 
-<!-- TODO: state the rule — worker threads never touch widgets; everything crosses back via queued signals -->
+Two rules hold the threading model together:
+
+- **A worker never touches a widget.** Everything crosses back to the GUI thread as a queued
+  signal.
+- **A worker never touches the live workspace.** `RenderWorker` is constructed with copies of
+  everything it needs — inputs, profiles, output directory — so a render cannot race against the
+  user editing the project underneath it. Its result is read back on the main thread when it
+  finishes.
 
 ## Signals and slots
 
-<!-- TODO: naming conventions for signals and slots, and the rule about emitting projectModified whenever workspace data changes -->
+Slots that respond to a control are named for the event: `onAddFiles()`, `onRenderClicked()`,
+`onOutputProfileChanged()`. Signals are named for what happened, in the past tense:
+`projectModified()`, `sliceSaved()`, `renderToggleRequested()`.
+
+Connections use the pointer-to-member form (`&Class::signal`), never the string-based `SIGNAL`/
+`SLOT` macros, so that a mismatch is a compile error rather than a silent runtime no-op.
 
 ---
 

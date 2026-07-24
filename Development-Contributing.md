@@ -1,60 +1,96 @@
 # Contributing
 
-Contributions are welcome. This page covers the conventions that are easy to get wrong.
+## Before you start
+
+Platemaker is open source and the licence lets you do what open source licences let you do —
+fork it, change it, build it, ship your own version.
+
+What it is **not**, right now, is a project looking for collaborators. There is no roadmap
+seeking hands, no triage of incoming work, and no undertaking that a pull request will be read
+promptly or at all. That is a statement of capacity rather than of principle, and it may change.
+
+So: if something here is useful to you, take it. If you want to send a change back, the rest of
+this page tells you how to make it easy to accept — but please open an issue first and ask
+whether it is wanted before doing significant work.
+
+By opening a pull request you agree to the
+[Contributor License Agreement](https://github.com/ShadobaDev/Platemaker-qt/blob/main/CLA.md).
 
 ## Branching
 
+Fork from `main`, and branch with a `feature/` or `fix/` prefix:
+
 ```
-main          stable, matches the latest release tag
-dev           active development — the default target for feature branches
+main            stable, matches the latest release tag
 feature/<name>
 fix/<name>
 ```
 
-<!-- TODO: state where pull requests should point and what gets merged into main -->
+<!-- TODO: the README also describes a `dev` branch as the integration target. It is not in use
+     — it was written down in case only tested work should reach main, and that has not been
+     decided. Either adopt it or drop it from the README so the two agree. -->
+
+## No CI
+
+Nothing runs on push — no build, no tests, no packaging. Whatever you change, build it and run
+it yourself before proposing it.
+
+The library has GoogleTest and pytest suites; **the GUI has no automated tests at all**.
+Verification here is manual.
 
 ## Editing `.ui` files
 
 > **`.ui` files are edited in Qt Designer, never by hand.**
 
-<!-- TODO: explain why — Qt Creator regenerates ui_*.h from them at build time, and hand edits are silently overwritten. Also note that a file open in Designer will clobber on-disk changes when it saves. -->
+Two separate hazards, and the second catches people who know about the first:
 
-Adding a widget to a dialog or window:
+1. Qt Creator regenerates `ui_*.h` from the `.ui` at build time, so hand-edited XML is
+   overwritten by the build.
+2. A `.ui` file **open in Qt Designer** will write its own in-memory version over your on-disk
+   changes when it saves — so editing a file that is open elsewhere silently loses the edit.
 
-1. Open the `.ui` file in Qt Designer inside Qt Creator
+Adding a widget:
+
+1. Open the `.ui` in Qt Designer inside Qt Creator
 2. Drag the widget in
 3. Set its object name and properties
 4. Build — the header is regenerated
 5. Reference it as `ui->objectName` from the `.cpp`
 
-<!-- TODO: note the object-name convention actually used, e.g. pushButtonRender, comboBoxOutputProfile -->
-
-## Coding style
-
-<!-- TODO: link to PlateMaker's docs/CODING_STYLE.md rather than restating it, then list anything specific to the GUI repository -->
-
-Shared conventions live in
-[`docs/CODING_STYLE.md`](https://github.com/ShadobaDev/PlateMaker/blob/main/docs/CODING_STYLE.md)
-in the library repository.
-
-## Doxygen comments
-
-<!-- TODO: the house format. Short members use //!< on the declaration line; anything with parameters or a return value gets a /** @brief ... @param ... @return ... */ block. Public API is documented in the header, not the .cpp. -->
+Object names follow the widget type, then the role: `pushButtonRender`, `comboBoxOutputProfile`,
+`listInputImageTile`.
 
 ## Commit messages
 
-<!-- TODO: the format actually used, e.g. type(scope): summary -->
+```
+<type>(<component|scope>): brief message
 
-## Pull requests
+- 1st detail
+- 2nd detail
+- Nth detail
+```
 
-<!-- TODO: what a good PR contains; that CI must pass; that the CLA applies -->
+**Type** is one of `feat`, `fix`, `docs`, `chore`, `style`, `refactor`.
 
-By opening a pull request you agree to the
-[Contributor License Agreement](https://github.com/ShadobaDev/Platemaker-qt/blob/main/CLA.md).
+**Component or scope** is either something concrete — a class, file or namespace — or a broader
+abstract area such as the build system.
+
+**Details** describe the significant changes, one or two lines each. Leave out anything obvious
+from the diff: a typo fix does not need a bullet explaining that documentation was touched.
+
+## Coding style
+
+Shared conventions live in
+[`docs/CODING_STYLE.md`](https://github.com/ShadobaDev/PlateMaker/blob/main/docs/CODING_STYLE.md)
+in the library repository, and apply to both projects.
+
+Doxygen: short members are documented with `//!<` on the declaration line; anything with
+parameters or a return value gets a `/** @brief … @param … @return … */` block. Public API is
+documented in the header, not the `.cpp`.
 
 ## Updating this wiki
 
-<!-- TODO: the wiki is a separate git repository — clone Platemaker-qt.wiki.git, edit, push to master -->
+The wiki is its own git repository — clone `Platemaker-qt.wiki.git`, edit, push to `master`.
 
 Conventions to keep:
 
@@ -75,6 +111,15 @@ Conventions to keep:
 - Every new page is added to `_Sidebar.md`, otherwise nothing links to it
 - Every page ends with a **See also** line, so readers arriving from a search engine can
   still navigate
+- Document **current behaviour** by default. Anything not yet working, or due to change, is
+  marked as such and points at the relevant `TODO.md` rather than being quietly omitted
+- Facts that originate **outside** Platemaker — a publishing platform's size caps or upload
+  behaviour, for instance — carry the date they were last verified (*"Figures last checked:
+  July 2026"*). They go stale without anyone editing the wiki, and an undated claim gives a
+  reader no way to judge how much to trust it
+- Second person for the Manual and Comic production pages ("press **Render**"); impersonal for
+  Development
+- British spelling, matching the codebase — *colour*, *organised*, *licence*
 
 ---
 
