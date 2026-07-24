@@ -1,46 +1,53 @@
 # Google Drive setup
 
-Configuring Google Drive for desktop on Windows so Platemaker can work on synced files
-without surprises.
+Using Google Drive as the bridge between the iPad you draw on and the PC you render on.
 
-## Install and sign in
+## Drive for desktop behaves like a mounted disk
 
-<!-- TODO: Google Drive for desktop, not the old Backup and Sync; where to download; signing in with the account that holds the comic folders -->
+Install [Google Drive for desktop](https://www.google.com/drive/download/) on Windows and sign
+in. It appears in Explorer as its own drive letter — as if you had plugged in a very large USB
+stick — and everything under it behaves like ordinary files.
 
-<!-- IMAGE: images/comic-production-google-drive-setup/drive-preferences.png — the Drive for desktop preferences window -->
+That is what makes the whole arrangement work: Platemaker needs no cloud integration of any
+kind. It opens paths on a drive letter, and Drive takes care of the rest.
 
-## Mirror or stream
+## The drive letter matters
 
-This is the setting that matters most for Platemaker.
+> **A change of drive letter invalidates the entire workspace.**
 
-| Mode | Files are | Consequence |
-|---|---|---|
-| **Stream** | Kept in the cloud, downloaded on demand | <!-- TODO --> |
-| **Mirror** | Kept as real local files, synced up | <!-- TODO --> |
+A workspace stores **absolute paths** to every input and output file. If Drive mounts as `G:`
+today and something else tomorrow, every one of those paths breaks at once and the whole project
+shows as missing.
 
-<!-- TODO: state which one is used and why. Platemaker reads image data and computes hashes, so a file that has not been materialised locally behaves differently from one that has. -->
+Pin the letter in Drive's settings and leave it alone. If it does change, the fix is to point
+the project at the files again rather than to repair the file by hand.
 
-## The drive letter and the localised folder name
+→ [[File statuses|Manual-File-Statuses]], [[Workspace on Drive|Comic-Production-Workspace-On-Drive]]
 
-<!-- TODO: Drive mounts as a drive letter; the "My Drive" folder is localised by account language, so on a Polish account it is "Mój dysk" -->
+## Localised folder names
 
-> Paths containing non-ASCII characters — including `Mój dysk` — needed libplatemaker
-> 0.2.1. On older builds this looked like a Drive restriction but was really path
-> encoding. See [[Troubleshooting|Manual-Troubleshooting]].
+On a non-English account the top-level folder is localised — `Mój dysk` rather than *My Drive*
+on a Polish account. This is fine: non-ASCII paths are fully supported.
 
-<!-- TODO: note whether the drive letter is pinned, and what breaks if it changes between sessions -->
+It is worth knowing only because it used to break things. Before libplatemaker 0.2.1 a workspace
+under such a path could be saved but not reopened, which looked like a Drive restriction and was
+really path encoding. See [[Troubleshooting|Manual-Troubleshooting]].
 
 ## Folder structure
 
-<!-- TODO: the actual layout inside Drive — series, chapters, inputs, outputs -->
+Your choice entirely. Platemaker imposes no layout — it stores full paths to whatever files you
+point it at, wherever they are, and nothing needs to sit in any particular relationship to
+anything else.
 
-```
-<!-- TODO: paste the real structure -->
-```
+Pick a convention that suits how you work and stay consistent with it, so that the paths stored
+in the workspace stay valid.
 
 ## What to keep out of Drive
 
-<!-- TODO: anything that should not be synced — scratch renders, caches, large intermediates — and why -->
+Nothing in particular. There is no category of file that causes trouble by being synced.
+
+The one thing worth deciding is whether **rendered output** belongs in the cloud at all — see
+[[Workspace on Drive|Comic-Production-Workspace-On-Drive]].
 
 ---
 

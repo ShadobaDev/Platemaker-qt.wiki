@@ -7,24 +7,26 @@ Symptoms, causes and fixes. If nothing here matches, open an
 
 <!-- TODO: missing runtime DLLs on Windows; what the error dialog looks like; that a proper install should never hit this, so it usually means a copied or partially extracted folder -->
 
-## A workspace saves but will not reopen
+## If you are running an older version
 
-<!-- TODO: fixed in libplatemaker 0.2.1. Caused by non-ASCII characters in the path. Tell the user to check their version via About → Version and upgrade if older. -->
+These three are fixed. They are listed because an older build still shows them — check
+**About → Version** first, and upgrade if you are behind.
 
-> This looked like a Google Drive restriction, because Drive creates a localised folder
-> name — "Mój dysk" in Polish, for example. The cause was path encoding, not Drive.
+**A workspace saves but will not reopen** *(fixed in libplatemaker 0.2.1)* — caused by
+non-ASCII characters in the path.
 
-## Inputs stay amber after a successful render
+> This looked like a Google Drive restriction, because Drive gives the folder a localised name —
+> "Mój dysk" on a Polish account, for example. The cause was path encoding, not Drive.
+> Non-ASCII paths have been supported since 0.2.1.
 
-<!-- TODO: same 0.2.1 fix — statuses failed to update, so every render redid all the work and overwrote the output. Upgrade. -->
+**Inputs stay amber after a successful render** *(fixed in libplatemaker 0.2.1)* — the same
+cause. Statuses failed to update, so every render redid all the work and overwrote the output,
+indefinitely.
 
-## Non-ASCII characters in paths
-
-<!-- TODO: state the current situation plainly: supported since 0.2.1. Note what to do if problems persist on an older build. -->
-
-## Duplicate profile identifiers
-
-<!-- TODO: profiles created together in one pass of the manage dialog could share an internal identifier. 1.1.0 detects this on load and repairs it, showing the workspace repair notice. Explain what the user should check afterwards. -->
+**Duplicate profile identifiers** *(handled since 1.1.0)* — profiles created together in one
+pass of the manage dialog could end up sharing an internal identifier. Platemaker now detects
+this when loading a workspace, repairs it, and explains what changed. Afterwards some projects
+may show as out of sync; render them or press `F6` to settle it.
 
 → [[Workspaces|Manual-Workspaces]]
 

@@ -45,45 +45,79 @@ with a summary: *N rendered, M skipped, K failed*.
 
 ## Progress and the log
 
-<!-- TODO: the progress bar counts output slices; the log records per-slice detail and any warnings from the library; output tiles appear live as each slice is written -->
+The **Action** panel tracks the run. The progress bar counts **slices**: how many have been
+written against how many the run plans to write, as a percentage. The log records each slice as
+it is saved, along with any warnings from the library, and output tiles appear in the Panels
+list live rather than all at once at the end.
+
+> The bar measures slices, not total work. Building the strip — loading, cropping and scaling
+> every page — happens **before** the first slice exists, so a large chapter can sit at 0% for a
+> while at the start. That is not a hang.
 
 → [[Main window|Manual-Main-Window]]
 
 ## Stopping a render
 
-<!-- TODO: the Stop button (the Render button becomes Stop), or Process → Stop (Esc) -->
+While a render runs, the **Render** button becomes **Stop**; **Process → Stop** and `Esc` do the
+same thing.
 
-<!-- TODO: describe cancellation behaviour — the run stops between slices rather than instantly -->
+Cancellation is cooperative — the run checks between slices rather than aborting mid-write — so
+Stop takes effect at the next slice boundary rather than instantly. No file is left half-written.
 
 ## Partial output
 
-<!-- TODO: what remains on disk after a cancelled render, what status those slices carry, and what to do next -->
+Slices already written stay on disk; the run reports *Cancelled (partial output kept)*.
+
+Nothing is wasted. Press **Render** again and Platemaker works out what is still missing, the
+same way it does for any other re-render — see *Re-rendering only what changed* below.
 
 ## Re-rendering only what changed
 
 Platemaker does not blindly redo everything. When you render a project that has been rendered
 before, it works out how little it can get away with:
 
-- **Nothing changed** — the project is up to date, and the render is skipped with "nothing to
-  render".
-- **Some inputs changed, configuration did not** — only the slices affected by those inputs
-  are re-rendered. Add a page near the end and just the last few output files are rewritten.
-- **The configuration changed** — output format, size or quality — every slice has to be
-  redone, so the whole project re-renders. This is also when the
-  [out-of-sync warning](#the-out-of-sync-warning) appears.
+| What changed | What gets re-rendered |
+|---|---|
+| Nothing | Nothing — see below |
+| An input's **content**, same pixel size | Only the slices that page feeds into |
+| An input's **pixel size** | Everything downstream of it |
+| Inputs added, removed or reordered | Everything downstream of the first change |
+| The **configuration** — format, size, quality | Every slice |
+
+The size rule is the one worth understanding: pages are joined into one strip before it is cut,
+so changing a page's height shifts every slice after it. Redrawing a page at the same size only
+disturbs the slices that page touches.
 
 This is what makes [Render all projects (F6)](#render-all-projects-f6) cheap to run: most
-projects in a sweep either skip or touch only a handful of slices.
+projects in a sweep either skip entirely or rewrite a handful of files.
 
-<!-- TODO: confirm the exact trigger boundary — this is drawn from render.cpp:186 (skip when
-     up to date) and :270-289 (partial-slice filter when inputs all processed and config
-     unchanged). Verify against real runs before treating it as settled. -->
+### Nothing to render
 
-## The out-of-sync warning
+If nothing has changed, Platemaker says so and stops rather than redoing the work:
 
-![The out-of-sync warning before a render](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/out-of-sync-warning.png)
+![Pressing Render on an up-to-date project](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/Action_Dock_Click_Render_After_Render.png)
 
-<!-- TODO: when this dialog appears, what it is telling you, and what each button does -->
+> **Project is up to date — nothing to render.**
+
+## Settings changed since the last render
+
+When the configuration has moved on from what the existing output was rendered with,
+Platemaker asks before doing the work, because the work is destructive:
+
+![The settings-changed warning](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/out-of-sync-warning.png)
+
+The dialog is titled **Settings changed since the last render** and tells you which project no
+longer matches, plus what will happen to the files already in the output directory:
+
+- **After a format or size change** — all slices are regenerated, **and previous output files
+  that the new settings no longer produce are deleted**. Changing PNG to JPEG leaves the old
+  `.png` files orphaned under names the new run never writes, so they are cleaned up.
+- **After a canvas-only change** — all slices are regenerated in place; the filenames are the
+  same, so nothing is deleted.
+
+Answer **Yes** to proceed or **No** to leave the output alone; declining reports
+*Render cancelled*. During a `F6` sweep you are asked **once**, and that answer applies to every
+project in the run.
 
 → [[File statuses|Manual-File-Statuses]]
 
@@ -116,7 +150,17 @@ rendered rather than dropped, and flagged on the tile instead. See
 
 ## After the render
 
-<!-- TODO: where files land, how they are named and numbered, and that the workspace is now modified and should be saved -->
+Slices are written to the project's output directory, named `output_001`, `output_002` and so
+on, with the extension of the chosen format. The stem is fixed and cannot be changed; only the
+**Start index** in the output profile moves the first number.
+
+The numbering exists so that sorting the folder by filename gives you the upload order.
+
+A completed render updates what the workspace records about your files, so **save** afterwards.
+
+<!-- TODO: mention checking output against the target platform's size limits before uploading -->
+
+→ [[Output profiles|Manual-Output-Profiles]], [[Publishing|Comic-Production-Publishing]]
 
 <!-- TODO: mention checking output against the target platform's size limits before uploading -->
 

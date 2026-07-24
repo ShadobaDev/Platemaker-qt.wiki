@@ -1,42 +1,62 @@
 # Procreate export
 
-Drawing pages on the iPad so they land in Platemaker at exactly the right size and in the
-right order.
+Drawing pages on the iPad so they land in Platemaker at the right size.
 
-## Canvas setup from a Platemaker template
+## Canvas setup
 
-<!-- TODO: generate the template first (Manual-Templates), get the PNG onto the iPad, import it as a Procreate canvas or as a bottom layer, and lock it -->
+Create the canvas at the canvas profile's **absolute size** — the full figure including margins,
+not the area you draw in. If you defined the profile in safe area mode, that is the "Absolute
+size" the dialog reports back to you.
+
+Then import the generated template into that canvas and draw underneath it. The template shows
+where the margins begin, so you can see what will survive the crop.
+
+→ [[Canvas profiles|Manual-Canvas-Profiles]], [[Templates|Manual-Templates]]
 
 <!-- IMAGE: images/comic-production-procreate-export/canvas-setup.png — the template imported in Procreate with margin guides visible -->
 
-→ [[Templates|Manual-Templates]], [[Canvas profiles|Manual-Canvas-Profiles]]
+> The canvas and the profile must agree exactly. Platemaker matches pages by their pixel
+> dimensions, so a canvas that is off by a few pixels will not match its profile.
 
-> The canvas profile and the drawing canvas must match pixel for pixel. If they drift,
-> Platemaker will not be able to match the image to a profile.
+## Layers
 
-## Working conventions
+There are no rules to follow here. In particular, **you do not need to hide or delete the
+template layer before exporting** — the template is empty inside the safe area, so even if you
+leave it in, the only part of it that exists sits in the margins, and the margins are cropped
+away at render time.
 
-<!-- TODO: layer structure, what goes inside versus outside the margins, anything kept on a guide layer that must not be exported -->
+No naming scheme, no fixed layer order, nothing to remember.
 
 ## Export settings
 
-<!-- TODO: the exact format, colour profile and any flattening step; state the reasoning for the format choice given what Platemaker does next -->
+| Setting | Value |
+|---|---|
+| Format | PNG |
+| Colour profile | sRGB (IEC 61966-2-1) |
+| Size | Must match the canvas profile exactly |
 
-| Setting | Value | Why |
-|---|---|---|
-| <!-- TODO --> | | |
+Export each finished page to Google Drive as you go — there is no need to wait for the chapter
+to be complete.
 
-<!-- TODO: remember to hide or delete the template guide layer before exporting -->
+<!-- TODO: Procreate's colour handling on iPad is a known weak point (P3 versus sRGB). Worth a
+     note here once colour correction exists in Platemaker, or if you settle on a workaround. -->
 
 ## File naming
 
-<!-- TODO: the naming scheme and why. Platemaker's name sort is numeric-aware, so zero-padding is not strictly required — but state what is actually used. -->
+Name files so they sort the way you want to read them — any alphanumeric convention works, and
+Platemaker's name sort is numeric-aware, so `page2` still comes before `page10`.
 
-→ [[Projects|Manual-Projects]]
+This matters less than it looks. Whatever the filenames do, you can reorder pages by hand after
+importing them — see [[Projects|Manual-Projects]].
 
-## Getting files off the iPad
+## Getting files to the desktop
 
-<!-- TODO: the actual route into Google Drive, and how long to wait before the desktop sees them -->
+The iPad integrates with cloud drives directly, so the simple route is to export straight into
+Google Drive from Procreate's share sheet. With Google Drive for desktop running on the PC, the
+files appear within seconds.
+
+If you would rather move a whole chapter at once, put the exports in one Drive folder, download
+that folder as a ZIP, and unpack it on the PC.
 
 → [[Google Drive setup|Comic-Production-Google-Drive-Setup]]
 

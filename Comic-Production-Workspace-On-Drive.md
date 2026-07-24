@@ -1,45 +1,67 @@
 # Workspace on Drive
 
-Keeping the Platemaker workspace inside a synced folder — what works, and the rules that
-keep it from breaking.
+Keeping the Platemaker workspace itself inside a synced folder.
 
-## Where the workspace file lives
+## It works
 
-<!-- TODO: the exact location of the .platemaker.json and why it sits there -->
+A workspace can live in the cloud. This has been tested rather than assumed: put the
+`.platemaker.json` on a synced drive, open it from there, render from there.
 
-Remember that the folder holding the workspace file also becomes the home for generated
-templates — see [[Templates|Manual-Templates]].
+Nothing about it is special to Platemaker — the file sits on a drive letter like any other, and
+Drive syncs it like any other file.
 
-## Where inputs and outputs live
+## Where to put it
 
-<!-- TODO: relative to the workspace file; whether outputs are synced or kept local, and the reasoning -->
+Anywhere. The workspace stores **full absolute paths** to every input and output, so it does not
+need to sit above, beside or anywhere near the files it refers to.
 
-## Keeping paths stable
+The one placement consequence worth knowing: generated **templates** are written to a
+`templates` folder next to the workspace file. If you want the templates somewhere the iPad can
+reach, put the workspace somewhere synced.
 
-<!-- TODO: the workspace stores absolute paths to input images. Anything that changes those paths — a different drive letter, a renamed folder, a second machine with a different account language — makes inputs show as missing. -->
+→ [[Templates|Manual-Templates]], [[Workspaces|Manual-Workspaces]]
 
-→ [[File statuses|Manual-File-Statuses]]
+## Keeping paths valid
 
-## One machine at a time
+Because those paths are absolute, anything that changes them breaks the project at once:
 
-<!-- TODO: state the rule plainly. The workspace is a single JSON file; two machines editing it produces a conflict copy rather than a merge. -->
+- **The drive letter changing** — the big one. See
+  [[Google Drive setup|Comic-Production-Google-Drive-Setup]].
+- Moving or renaming a folder of source images
+- Opening the same workspace on a machine where the same files sit somewhere else
 
-## Waiting for sync
+Any of these turns inputs to *Missing*. See [[File statuses|Manual-File-Statuses]].
 
-<!-- TODO: before a render, confirm the inputs are fully downloaded; after a render, confirm the outputs finished uploading before touching them elsewhere. Note how to tell from Drive's status icons. -->
+## Should outputs be synced?
 
-<!-- IMAGE: images/comic-production-workspace-on-drive/sync-status.png — Explorer showing Drive's per-file sync status icons on a chapter folder -->
+Your call, and it depends on whether you regard rendered slices as worth archiving.
 
-> A render started while files are still syncing can read an incomplete image. If a chapter
-> renders oddly, check sync status first, then press **Refresh**.
+They are reproducible: given the same inputs and the same output profile, a render regenerates
+them exactly. Treating them as disposable is a defensible position — write them locally, upload
+them, delete them. That is what the author does.
 
-## Recovering from a conflict
+If you would rather keep them, nothing stops you putting the output directory on Drive too.
 
-<!-- TODO: what a Drive conflict copy of the workspace looks like, how to tell which one is current, and how to recover without losing chapter records -->
+## Working from more than one machine
 
-## Backups and version history
+The typical split is one machine per job — drawing on the iPad, rendering on the PC — and in
+that arrangement nothing contends, because only one of them ever touches the workspace.
 
-<!-- TODO: Drive keeps file versions — how far back, and how to restore a previous workspace. Note that the workspace is plain JSON, so it is also a good candidate for git. -->
+If you did render from two PCs against the same synced workspace, the usual cloud-storage rules
+apply: it is a single JSON file, so two machines editing it produce a conflict copy rather than
+a merge. Work on one at a time.
+
+## Sync completeness
+
+No sync-conflict problem has actually been hit in practice, so this is a precaution rather than
+a war story.
+
+Before rendering, make sure Drive has finished — that the pages exported from the iPad have
+fully arrived, not just appeared. A file that is still transferring is a file Platemaker may
+read incomplete. If a chapter renders oddly, check sync state first, then press
+**Refresh files**.
+
+→ [[Projects|Manual-Projects]]
 
 ---
 

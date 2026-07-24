@@ -1,18 +1,16 @@
 # Comic production
 
-How the author actually makes a chapter — the real setup, from iPad to published episode.
+How a chapter actually gets made, from the iPad to the published episode.
 
-> These pages describe **one specific way of working**, not the only way. The
-> [[Manual|Manual]] documents what the application can do; this section documents the
-> routine built around it.
+> These pages describe **one way of working** — the author's. Platemaker imposes very little of
+> it: folder layout, naming and where things live are your choice. What is written down here is
+> the reasoning behind the choices, and the few places where the tool genuinely does care.
 
 ## The short version
 
-<!-- TODO: one paragraph summarising the loop before the diagram -->
-
 ```
 Procreate (iPad)
-    │  export pages
+    │  export pages as PNG
     ▼
 Google Drive  ──sync──►  Google Drive for desktop (Windows)
     │
@@ -20,32 +18,56 @@ Google Drive  ──sync──►  Google Drive for desktop (Windows)
 Platemaker  ──render──►  output slices
     │
     ▼
-Publishing platform
+Webtoon
 ```
 
-## Why this setup
+## Why pages, not one long roll
 
-<!-- TODO: the reasoning. Drawing happens on the iPad, processing needs a desktop, and Drive is what bridges them without cables or manual copying. Note the trade-offs accepted. -->
+The obvious question for a vertical-scroll comic is why draw separate pages at all instead of
+one continuous strip — Platemaker joins them anyway.
 
-## Folder layout
+Because the drawing app will not let you. Procreate caps a canvas at 16 384 px, so a
+chapter-length roll is not possible even in principle. Layer count is the tighter limit in
+practice: on an iPad Pro 5th generation, a 1600 × 7680 canvas allows about 53 layers, and at the
+maximum 1600 × 16 384 that drops to roughly 36.
 
-<!-- TODO: the actual tree — where the series lives, where chapters go, where inputs and outputs sit relative to the workspace file -->
+So you draw in page-sized chunks and let Platemaker do the joining. That is the whole reason the
+virtual strip exists — see [[Concepts|Manual-Concepts]].
 
-```
-<!-- TODO: paste the real structure here -->
-```
+## The loop
 
-## The per-chapter loop
+1. Define your **canvas profiles** — one per page size you intend to draw at
+2. **Generate templates** from them, once per workspace
+3. Put the templates where the iPad can reach them
+4. In Procreate, create a canvas at the profile's **absolute size** and import the template
+5. Draw; export each finished page as PNG to Drive
+6. Import into Platemaker whenever you like — the chapter does not have to be finished
+7. Render, and look at the result
+8. When the chapter is complete, render it one more time and upload
 
-<!-- TODO: summarise the cycle in five or six steps, each linking to the detailed page below -->
+Steps 6 and 7 are worth repeating early and often. A render is cheap once the first one is done
+— only what changed is redone — so there is no reason to wait until the end to find out that
+pages are slicing badly.
+
+## Where the effort actually goes
+
+The recurring fight is **file size**, not layout. Individual JPEG slices rarely trouble the
+2 MB per-slice cap, but the ~20 MB per-chapter budget can take several passes at different
+compression settings before a chapter fits.
+
+Platemaker does not measure this for you — see
+[[Output profiles|Manual-Output-Profiles]] — so it is a render, check the folder, adjust,
+render again loop.
+
+<!-- TODO: add rough timings once you have run enough chapters to be confident in them. -->
 
 ## Pages in this section
 
 | Page | Covers |
 |---|---|
-| [Procreate export](Comic-Production-Procreate-Export) | Canvas setup, drawing conventions, export settings, naming |
-| [Google Drive setup](Comic-Production-Google-Drive-Setup) | Drive for desktop, mirror vs stream, folder structure |
-| [Workspace on Drive](Comic-Production-Workspace-On-Drive) | Keeping the workspace file in a synced folder safely |
+| [Procreate export](Comic-Production-Procreate-Export) | Canvas setup, layers, export settings, naming |
+| [Google Drive setup](Comic-Production-Google-Drive-Setup) | Drive for desktop, and the drive-letter trap |
+| [Workspace on Drive](Comic-Production-Workspace-On-Drive) | Keeping the workspace in a synced folder |
 | [Chapter checklist](Comic-Production-Chapter-Checklist) | The routine, start to finish |
 | [Publishing](Comic-Production-Publishing) | Getting slices onto the platform |
 

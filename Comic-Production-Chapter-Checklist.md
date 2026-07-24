@@ -1,59 +1,63 @@
 # Chapter checklist
 
-The routine for one chapter, start to finish. Follow it top to bottom.
+The routine for one chapter, condensed. Detail lives on the other pages in this section.
 
-<!-- TODO: keep this page terse — it is meant to be scanned while working, not read. Detail belongs on the other pages. -->
+## Once per workspace
+
+- [ ] Define a **canvas profile** for each page size you draw at
+- [ ] **Generate a template** for each profile that uses margins
+- [ ] Put the templates somewhere the iPad can reach
+
+→ [[Canvas profiles|Manual-Canvas-Profiles]], [[Templates|Manual-Templates]]
 
 ## Start of chapter
 
-- [ ] <!-- TODO: create the chapter folder in Drive -->
-- [ ] <!-- TODO: confirm the canvas profile is current and its template is up to date -->
-- [ ] <!-- TODO: create the project in Platemaker -->
+- [ ] Create the project in Platemaker
+- [ ] Decide where its output will go
 
-→ [[Templates|Manual-Templates]], [[Projects|Manual-Projects]]
+→ [[Projects|Manual-Projects]]
 
 ## While drawing
 
-- [ ] <!-- TODO: naming as you go -->
-- [ ] <!-- TODO: keep guide layers off the export -->
+- [ ] Create each canvas at the profile's **absolute size**
+- [ ] Import the template; draw underneath it
+- [ ] Keep anything that matters inside the safe area
+- [ ] Export finished pages as **PNG, sRGB** to Drive as you go
 
 → [[Procreate export|Comic-Production-Procreate-Export]]
 
-## Export and hand-off
+## Whenever you feel like it
 
-- [ ] <!-- TODO: export settings applied -->
-- [ ] <!-- TODO: files landed in the chapter folder -->
-- [ ] <!-- TODO: Drive finished syncing to the desktop -->
+You do not have to wait for the chapter to be finished.
 
-→ [[Google Drive setup|Comic-Production-Google-Drive-Setup]]
+- [ ] Add the pages exported so far to the project
+- [ ] Check the order
+- [ ] Render, and look at the slices — do the pages cut where you expected? Has detail survived
+      the scale-down?
 
-## Import into Platemaker
-
-- [ ] <!-- TODO: add inputs from the chapter folder -->
-- [ ] <!-- TODO: verify the order -->
-- [ ] <!-- TODO: check every tile matched a canvas profile -->
-
-→ [[Projects|Manual-Projects]], [[File statuses|Manual-File-Statuses]]
-
-## Render and review
-
-- [ ] <!-- TODO: output profile and output directory set -->
-- [ ] <!-- TODO: render -->
-- [ ] <!-- TODO: review the slices, especially the first and the last -->
-- [ ] <!-- TODO: check file sizes against the platform limit -->
-- [ ] <!-- TODO: save the workspace -->
+Re-rendering later is cheap; only what changed is redone.
 
 → [[Rendering|Manual-Rendering]]
 
+## When the chapter is complete
+
+- [ ] Add the cover as the **first input**
+- [ ] Confirm the order once more
+- [ ] Check every tile is matched and none is being skipped
+- [ ] Render
+- [ ] **Check the total size of the output folder** against the platform's per-chapter cap —
+      expect to adjust compression and render again
+- [ ] Save the workspace
+
+→ [[File statuses|Manual-File-Statuses]], [[Output profiles|Manual-Output-Profiles]]
+
 ## Publish
 
-- [ ] <!-- TODO -->
+- [ ] Upload the slices
+- [ ] Confirm the order on the platform
+- [ ] Add the thumbnail
 
 → [[Publishing|Comic-Production-Publishing]]
-
-## Archive
-
-- [ ] <!-- TODO: what gets kept, what gets deleted, where the source files end up -->
 
 ---
 
