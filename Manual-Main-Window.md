@@ -18,7 +18,7 @@ The window has three regions plus the menu bar across the top.
 The workspace's filename sits in the window title bar, with a trailing `*` while there are
 unsaved changes.
 
-<!-- IMAGE: images/manual-main-window/Workspace_Dirty.png — the title bar showing the unsaved-changes asterisk -->
+![The title bar with the unsaved-changes asterisk](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_Dirty.png)
 
 ## Workspace panel
 
