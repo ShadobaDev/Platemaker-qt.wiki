@@ -7,45 +7,81 @@ what it implies for your next render.
 
 ## How statuses are computed
 
-<!-- TODO: explain that statuses are derived, not stored decisions — Platemaker compares what is on disk against what it recorded at the last render, using content hashes rather than timestamps -->
+Statuses are derived, not stored decisions. Platemaker compares what is on disk against what it
+recorded at the last render, using content **hashes** rather than timestamps, so touching a file
+without changing its contents does not mark it modified.
 
-<!-- TODO: note that they are recalculated on opening a project and on Refresh -->
+Input statuses are owned by the **last render** and updated **live** during one — a page's tile
+changes the moment the page is processed, not only when the run finishes. Output statuses are
+re-derived from disk on opening a project and on **Refresh files**.
 
 ## Input statuses
 
-| Status | Meaning | What it implies |
-|---|---|---|
-| **Pending** | Added but never processed | Will be included in the next render |
-| **Processed** | Rendered, and the file is unchanged since | Nothing to do |
-| **Modified** | The file exists but its content changed since the last render | Re-render to pick up the change |
-| **Missing** | Recorded, but not found on disk | Restore the file or remove it from the list |
+| Status | Colour | Meaning | What it implies |
+|---|---|---|---|
+| **Pending** | grey | Added but never processed | Will be included in the next render |
+| **Processed** | green | Rendered against a matching canvas profile, unchanged since | Nothing to do |
+| **Processed (no canvas profile)** | cyan | Rendered, but without a matching/linked profile — so no margin crop | Fine as-is; assign a profile and re-render if you wanted it cropped |
+| **Modified** | orange | The file changed since the last render | Re-render to pick up the change |
+| **Missing** | red | Recorded, but not found on disk | Restore the file, or remove it from the list |
+| **Skipped** | violet | The last render could not include it — the file is missing or failed to load | Find or fix the file, then re-render |
 
-<!-- TODO: for Missing, cross-reference the common causes: moved folders, cloud sync not finished, renamed files -->
+Two of these are new in 1.2.0 and easy to confuse:
+
+- **Cyan "Processed (no canvas profile)"** means the page *did* render — it just went through
+  without margins because nothing matched its size. See [[Canvas profiles|Manual-Canvas-Profiles]].
+- **Violet "Skipped"** means the page did *not* render, and only ever because the file itself
+  could not be used. A size mismatch is no longer a skip. Skipped is sticky — it survives a
+  reopen and a Refresh rather than quietly reverting.
+
+Common causes of **Missing** / **Skipped**: a moved or renamed folder, a cloud sync that has not
+finished, or a changed drive letter — see
+[[Workspace on Drive|Comic-Production-Workspace-On-Drive]].
 
 ## Output statuses
 
-| Status | Meaning | What it implies |
-|---|---|---|
-| **Done** | Up to date with the current inputs and settings | Ready to upload |
-| **Desynchronized** | No longer matches the current inputs or settings | Re-render |
+| Status | Colour | Meaning | What it implies |
+|---|---|---|---|
+| **Done** | green | Up to date with the current inputs, order and settings | Ready to upload |
+| **Out of sync** | amber | No longer matches the current inputs, their order, or the output settings | Re-render |
+| **Missing** | red | A slice that was rendered is no longer on disk | Re-render to recreate it |
 
-## "Out of sync" after a configuration change
+A slice goes **Missing** when an output file that a render wrote has since been deleted or moved
+outside the app — for example, cleared from the output folder in your file manager. **Refresh
+files** picks this up. Re-rendering recreates the missing slices.
 
-<!-- TODO: this is the subtle one. Changing the output format, size or quality leaves the old files on disk, matching their own hashes — nothing looks wrong. Refresh detects the mismatch and flags still-Done outputs as out of sync. -->
+## What puts output "out of sync"
 
-<!-- TODO: list what counts as a configuration change: output format, target width, slice height, quality settings -->
+Any of these leaves the output no longer matching the project:
 
-## Refresh
+- **A configuration change** — output format, target width, slice height or quality
+- **A changed input** — a page edited since it was rendered
+- **A change in composition or order** — adding, removing or reordering inputs
 
-<!-- TODO: what Refresh does and when to press it — after editing images outside the app, after changing output settings, after a cloud sync completes -->
+The order case is the subtle one. Pages are joined into one strip before it is cut, so moving a
+page shifts every slice after it — yet each file on disk is byte-identical, so no hash could
+notice. Platemaker records the input order at render time and compares against it, which is why a
+reorder correctly marks the output out of sync (and stays caught after a save and reopen).
 
-<!-- TODO: note it does not modify the workspace; it only recomputes what is displayed -->
+The configuration case is subtle for the opposite reason: the old files are still on disk and
+still match their own hashes, so nothing *looks* wrong until Platemaker compares the recorded
+settings against the current ones.
+
+## Refresh files
+
+The **Refresh files** button (on the Output tab) re-checks the **output** files against disk and
+re-applies the out-of-sync overlay. It does not touch input statuses — those belong to the last
+render — so a page the render marked Skipped or cyan survives a refresh. It does not modify the
+workspace and it does not render.
 
 → [[Projects|Manual-Projects]]
 
 ## Deciding what to do next
 
-<!-- TODO: a short decision guide — which combinations of statuses mean "render", which mean "fix the files first", which mean "nothing to do" -->
+- **All Done, inputs green/cyan** — nothing to do; ready to upload.
+- **Any output amber or red** — re-render (amber = out of sync, red = a slice was deleted).
+- **A cyan input** — rendered without a crop; assign a profile only if you wanted margins.
+- **A violet or Missing input** — fix the file first, then re-render.
 
 ---
 

@@ -38,22 +38,23 @@ may show as out of sync; render them or press `F6` to settle it.
 
 ## A page is missing from the finished chapter
 
-The render reported **Require action** and "Finished with N skipped page(s)".
+Since 1.2.0 a size mismatch no longer drops a page, so a genuinely missing page means the file
+itself could not be used. The tile is **violet** ("Skipped") and the render finishes in
+**Require action**; the log names the file.
 
-A page is skipped when the workspace has at least one canvas profile and that page's pixel
-dimensions match none of the profiles available to the project. The log line reads
-`[warn] Skipping (no matching canvas profile for W×H): …` and names the file.
+Check, in order:
 
-Three things to check, in order:
+1. **Is the file still there?** A Skipped tile means the file is missing or unreadable — moved,
+   renamed, or not finished syncing from the cloud.
+2. **Did the drive letter change?** If the workspace lives on Google Drive, a changed mount
+   letter breaks every stored path at once — see
+   [[Workspace on Drive|Comic-Production-Workspace-On-Drive]].
 
-1. **Is the page the size you think it is?** The match is exact — a canvas a few pixels off
-   will not match.
-2. **Is the matching profile assigned to this project?** A profile of the right size that is
-   not assigned does not count.
-3. **Did you recently add your first canvas profile?** Before that, every page was accepted
-   regardless of size.
+If instead a page came out **without its margins** — tile **cyan**, "Processed (no canvas
+profile)" — that is not a missing page; it rendered, just uncropped. Assign a matching profile
+and re-render. See [[Canvas profiles|Manual-Canvas-Profiles]].
 
-→ [[Canvas profiles|Manual-Canvas-Profiles]]
+→ [[File statuses|Manual-File-Statuses]]
 
 ## A render produces no output
 

@@ -72,15 +72,17 @@ When `libplatemaker` changes its public API — new model fields, renamed method
 and rebuild. The compiler surfaces every break at once, which is the intended workflow rather
 than an inconvenience.
 
-Since 1.1.0 the GUI also enforces a **minimum** library version at configure time, so an
-out-of-date package fails early with a clear message instead of failing later as a wall of
-compile errors.
+Since 1.1.0 the GUI enforces a **minimum** library version at configure time, so an out-of-date
+package fails early with a clear message instead of a wall of compile errors. As of
+libplatemaker 0.3.0 the pin is tighter still: while the library is pre-1.0 the config accepts
+only the same `0.MINOR.*`, because a `0.x` minor bump is exactly where a breaking change lives —
+so a GUI built against 0.3.0 rejects a 0.4.0 package rather than silently accepting it.
 
 ## Common build failures
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Link errors full of mangled names | Library and GUI built with different toolchains | Rebuild the library with the same compiler as the GUI |
+| `find_package` fails naming two compilers | Library package built with a different toolchain than the GUI (MSVC vs MinGW) — caught at configure time since 0.3.0 | Use the matching per-toolchain dev package the message points to |
 | `pkg-config` cannot find vips | `PKG_CONFIG_PATH` not set | See [Environment](Development-Environment) |
 | `gcc` / `ninja` not found | MSYS2 `bin` missing from `PATH` | See [Environment](Development-Environment) |
 | Configure downloads a library you did not expect | `LIBPLATEMAKER_DIR` unset or wrong, so the FetchContent fallback ran | Set the cache variable and reconfigure |

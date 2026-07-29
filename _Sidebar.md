@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[About Platemaker|About]]
+- [[Release notes|Release-Notes]]
 
 **Manual**
 

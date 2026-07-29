@@ -20,44 +20,34 @@ You want one when you need either of these:
 
 ## What happens when a page matches no profile
 
-This depends entirely on whether the workspace has **any** canvas profiles, and the two
-cases behave very differently.
+A page that matches no canvas profile is **not dropped**. It is rendered anyway — scaled to the
+output width with no margin crop, exactly as a page is handled when the workspace has no profiles
+at all — and its tile turns **cyan**, reading **"Processed (no canvas profile)"**. That colour
+is the whole point: it makes obvious, at a glance, which pages went through without a profile,
+rather than letting a mismatch pass silently.
 
-| Workspace | A page whose size matches no profile |
-|---|---|
-| No canvas profiles at all | Matching is never attempted. Every page is scaled to the output width and included. |
-| One or more canvas profiles | The page is **skipped** — left out of the strip entirely. |
+So the two cases behave the same way in the output, and differ only in what the tile tells you:
 
-A skipped page is not a silent failure, but it is not an error either. The render runs to
-completion, the log records `Skipping (no matching canvas profile for W×H)`, and the project
-finishes in the **Require action** state with a "Finished with N skipped page(s)" message.
-Your output is complete-looking and numbered continuously — it is simply missing a page.
-
-> **Adding your first canvas profile changes how every page is treated.** Until a workspace
-> has one, everything is accepted. From the moment it has one, any page that does not match a
-> profile is dropped. If you introduce profiles to an existing project, check the render
-> summary rather than assuming it behaved as before.
-
-There is a second way to hit this. A profile of exactly the right size can exist in the
-workspace and still not match, if it has not been **assigned to this project**. Assigned
-profiles are searched first and are final; an unassigned one of the right dimensions does not
-rescue the page. If a page is being skipped and you are certain a profile matches its size,
-check the assignment before anything else.
-
-### Planned change
-
-Dropping the page is being reconsidered, because a chapter published with a page missing is a
-worse outcome than a page published without its margins cropped.
-
-| | Today | Intended |
+| Situation | What happens | Tile |
 |---|---|---|
-| Unmatched page | Skipped — left out of the strip | Rendered *implicitly*: scaled to the output width, no margin crop |
-| How you find out | A count in the render summary, and a line in the log | The input tile itself is flagged, so it is visible in the grid |
-| Profile exists but is unassigned | Skipped, same as any other miss | Likely to stay prominent — it is a one-click fix, and worth telling you about plainly |
+| Workspace has no canvas profiles | Every page scaled to output width, no crop | Cyan — "Processed (no canvas profile)" |
+| Page matches none of the assigned profiles | Same — rendered without margins | Cyan — "Processed (no canvas profile)" |
+| A same-size profile exists but is **not assigned** to the project | Same — rendered without margins | Cyan, **and** the log warns, naming the unlinked profile |
 
-Until that lands, the behaviour described above is what you get. Tracked in the library's
-`docs/TODO.md`; the change also amends the specification, which currently defines skipping as
-the intended outcome.
+The third row is worth acting on: if a profile of the right size exists in the workspace but was
+never assigned to this project, the page is rendered without its margins **and** a warning names
+the profile you probably meant to link. Assign it and re-render to get the crop.
+
+> Genuinely **skipped** pages — violet, "Skipped" — are a different thing entirely: a file that
+> is missing or fails to load. A size mismatch is no longer a skip. See
+> [[File statuses|Manual-File-Statuses]].
+
+<!-- Behaviour changed in libplatemaker 0.3.0 / GUI 1.2.0: unmatched pages used to be skipped and
+     left out of the strip; they are now rendered implicitly and flagged cyan. -->
+
+> **Since 1.2.0, adding a canvas profile never loses a page.** Introducing profiles to a project
+> that rendered without them only changes which pages get *cropped*, not which get *included* —
+> an unmatched page still renders, just without margins and flagged cyan.
 
 ## What a canvas profile defines
 
@@ -142,7 +132,12 @@ within the work area. A generated template shows you exactly where that boundary
 
 ## Editing a profile
 
-<!-- TODO: double-click an assigned profile in the project, or use Canvas Profile → Edit active profile / Manage profiles -->
+Double-click an assigned profile in the project, or use **Canvas Profiles → Edit active
+profile** / **Manage profiles**.
+
+Since 1.2.0 an edit takes effect **immediately in every open project** — the assigned-canvas
+lists and output-profile combos of all open project docks refresh at once, with no need to press
+**Refresh files**.
 
 > Changing a profile's dimensions makes any template generated from it outdated, and can
 > make already-rendered output stale. See [[Templates|Manual-Templates]].

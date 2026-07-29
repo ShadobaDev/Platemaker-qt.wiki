@@ -1,0 +1,68 @@
+# Release notes
+
+What changed in each release of the Platemaker GUI, newest first, summarised for users. The
+full technical changelog lives in
+[`docs/CHANGELOG.md`](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/CHANGELOG.md);
+the library's own history is in the
+[PlateMaker changelog](https://github.com/ShadobaDev/PlateMaker/blob/main/docs/CHANGELOG.md).
+
+Downloads are on the [Releases page](https://github.com/ShadobaDev/Platemaker-qt/releases).
+
+---
+
+## 1.2.0 — requires libplatemaker 0.3.0
+
+The release that stops pages going missing and makes reordering real.
+
+- **Pages that match no canvas profile are no longer dropped.** Such a page now renders anyway,
+  without a margin crop, and its tile turns **cyan** ("Processed (no canvas profile)") so it is
+  obvious it went through uncropped. If a matching profile exists in the workspace but was not
+  assigned to the project, the log says so. See [[Canvas profiles|Manual-Canvas-Profiles]].
+- **"Skipped" now means only a missing or unreadable file** — shown violet, and it survives a
+  reopen instead of quietly reverting. See [[File statuses|Manual-File-Statuses]].
+- **Reordering inputs finally affects the render.** Drag-and-drop and the tile **▲ / ▼ buttons**
+  (which now work) change the order the strip is built in, and a reorder correctly marks the
+  output out of sync — even after a save and reopen. See [[Projects|Manual-Projects]].
+- **Live tile status during a render** — input tiles update as each page is processed, not only
+  when the run finishes.
+- **Add all files from directory re-opens the last-used folder.**
+- **Profile edits refresh every open project at once**, with no need to press Refresh files.
+- **A project with a permanently-skipped page no longer re-renders on every open.**
+- **Refresh files touches only outputs**, so a render's input statuses are no longer reset by it.
+- **Richer About dialog** — component versions and licences reported by the library at runtime
+  (libvips at the actually-loaded version), clickable licence texts and project links, and a
+  machine-readable Software Bill of Materials shipped with the installer. See [[About|About]].
+- **Output profile presets are no longer stored in your workspace** — they live in the app and
+  are referenced by id, so you cannot end up with a stray duplicate; older workspaces are
+  migrated on open. The Webtoon Standard preset is JPEG (quality 90, 4:4:4).
+  See [[Output profiles|Manual-Output-Profiles]].
+
+## 1.1.0 — requires libplatemaker 0.2.1
+
+- **Workspace repair notice** — if two profiles are found sharing an internal identifier on
+  open, one is given a new one and a dialog explains what changed. See
+  [[Workspaces|Manual-Workspaces]].
+- **Output profile presets marked read-only** — "Webtoon Standard" is labelled *(preset)* with
+  Edit and Delete disabled; duplicate it to make a version you can change.
+- **Projects under a non-ASCII path work** (fixed in libplatemaker 0.2.1) — a workspace under a
+  localised folder such as the Polish "Mój dysk" could previously be saved but not reopened.
+- **A canvas profile could not be assigned to a project** — fixed.
+- The minimum library version is now enforced at configure time.
+
+## 1.0.1
+
+- **Batch render — "Refresh all projects" (F6)** — renders every project in one sweep,
+  incrementally. See [[Rendering|Manual-Rendering]].
+- **Out-of-sync warning on open** — explains why tiles are amber rather than leaving you
+  guessing.
+- **About dialog** — component versions and licences.
+- **Cancelling a render keeps the slices already written.**
+- **Canvas profile edits are now visible** — pages whose profile changed are marked amber.
+
+## 1.0.0
+
+Initial release.
+
+---
+
+**See also:** [[Home]] · [[About|About]] · [[Manual|Manual]]

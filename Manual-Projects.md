@@ -57,11 +57,19 @@ keeps the pages you already have — with their statuses intact — and appends 
 You do not need to clear the list first, and duplicates are ignored (path matching is
 case-insensitive on Windows).
 
+Since 1.2.0, **Add all files from directory** re-opens at the folder you last scanned, so
+re-scanning or adding a sibling file no longer means navigating the tree from scratch.
+
 ## Ordering
 
 Order is the most consequential thing on this tab and the least visible. Each page carries an
 explicit position. Adding pages appends them; **sorting** rewrites the order in one shot;
-**dragging** rewrites it by hand. The last thing you did wins — sorting does not lock anything.
+**dragging** or the tile **arrows** rewrite it by hand. The last thing you did wins — sorting
+does not lock anything.
+
+Order feeds straight into the render: the strip is built in this sequence, so changing it
+changes where every later slice falls. A reorder therefore marks the affected output **out of
+sync**, and that survives a save and reopen — see [[File statuses|Manual-File-Statuses]].
 
 ### Sorting
 
@@ -80,20 +88,18 @@ when applied. Order your pages with **Sort By** and drag-and-drop for now.
 
 ### Reordering by hand
 
-Drag a tile up or down in the Panels list to move it. This is the way to reorder.
+Two ways, both live since 1.2.0:
 
-Below, `002_3.png` sat before `001_2.png`; dragging `001_2.png` above it fixes the sequence:
+- **Drag** a tile up or down in the Panels list.
+- **The ▲ / ▼ buttons** on a tile move it one step.
+
+Below, `002_3.png` sat before `001_2.png`; moving `001_2.png` above it fixes the sequence:
 
 ![Panels in the wrong order](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Wrong_Order.png)
 ![Panels in the correct order after dragging](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Correct_Order.png)
 
-> Each tile also shows ▲ and ▼ buttons, but they do not currently work — use drag-and-drop.
-> This is a known issue, tracked for a fix.
-
 <!-- TODO: multi-select with Ctrl and Shift for dragging several at once — confirm this works
      and document it; remove this note if it does not. -->
-
-<!-- TODO: once the ▲/▼ fix lands (GUI TODO → Bugs), replace the known-issue note above. -->
 
 ## Removing pages
 

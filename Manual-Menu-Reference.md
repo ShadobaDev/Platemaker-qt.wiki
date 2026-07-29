@@ -82,9 +82,9 @@ window itself see [[Main window|Manual-Main-Window]].
 
 | Action | Does |
 |---|---|
-| Help | Opens the About dialog on its manual tab |
+| Help | Opens the About dialog on its manual tab, which links to this wiki |
 | Authors | Opens the About dialog on its authors tab |
-| Version | Opens the About dialog on its version tab — the versions to quote in a bug report |
+| Version | Opens the About dialog on its About tab — component versions and licences, the numbers to quote in a bug report |
 
 → [[About|About]]
 

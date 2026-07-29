@@ -121,32 +121,20 @@ project in the run.
 
 → [[File statuses|Manual-File-Statuses]]
 
-## Skipped pages
+## Pages that render without a profile, and pages that are skipped
 
-A render can finish successfully and still have left pages out. When that happens the project
-ends in the **Require action** state with "Finished with N skipped page(s)", and the log names
-each one:
+Since 1.2.0 these are two different things, and only one of them means a page is missing.
 
-```
-[warn] Skipping (no matching canvas profile for 1600x5120): …/001_2.png
-```
+- **No matching canvas profile** — the page is still rendered, just without a margin crop, and
+  its tile turns **cyan** ("Processed (no canvas profile)"). Nothing is left out. See
+  [[Canvas profiles|Manual-Canvas-Profiles]].
+- **Skipped** — the page is genuinely absent from the output, and its tile is **violet**
+  ("Skipped"). This happens only when the file is **missing or cannot be read**, not because of
+  its size. The render still completes and finishes in **Require action**, and the log names each
+  skipped file.
 
-![The Action panel after a render with skipped pages](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/Action_Dock.png)
-
-Here four pages were skipped for want of a matching profile; the render still saved every
-other page and finished in the **Require action** state.
-
-The usual cause is a page whose dimensions match no canvas profile —
-see [[Canvas profiles|Manual-Canvas-Profiles]] for why, and
-[[Troubleshooting|Manual-Troubleshooting]] for what to do. Pages are also skipped when the
-file cannot be found or cannot be read.
-
-> Check the summary line, not just the progress bar. Output numbering is continuous, so a
-> chapter that is missing a page looks perfectly ordinary in the output folder.
-
-This is the behaviour today. It is due to change — unmatched pages are intended to be
-rendered rather than dropped, and flagged on the tile instead. See
-[[Canvas profiles|Manual-Canvas-Profiles]].
+So a violet tile means "find or fix this file"; a cyan tile means "this went through, assign a
+profile if you wanted it cropped". See [[File statuses|Manual-File-Statuses]] for both.
 
 ## After the render
 
@@ -157,14 +145,10 @@ on, with the extension of the chosen format. The stem is fixed and cannot be cha
 The numbering exists so that sorting the folder by filename gives you the upload order.
 
 A completed render updates what the workspace records about your files, so **save** afterwards.
-
-<!-- TODO: mention checking output against the target platform's size limits before uploading -->
+Before uploading, check the output folder's total size against your platform's per-chapter cap —
+Platemaker does not measure it for you. See [[Publishing|Comic-Production-Publishing]].
 
 → [[Output profiles|Manual-Output-Profiles]], [[Publishing|Comic-Production-Publishing]]
-
-<!-- TODO: mention checking output against the target platform's size limits before uploading -->
-
-→ [[Publishing|Comic-Production-Publishing]]
 
 ---
 

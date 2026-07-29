@@ -5,6 +5,10 @@ in what file format, and with what encoding settings.
 
 ![The Output tab](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Output.png)
 
+<!-- IMAGE STALE: predates 1.2.0 — the output tiles still show ▲/▼ buttons (now hidden on
+     output tiles) and the log shows "skipped" pages (unmatched pages now render cyan). Re-capture
+     from a 1.2.0 build. -->
+
 ## What an output profile defines
 
 Output profiles live in the workspace and are shared by every project in it. Each project
@@ -78,17 +82,16 @@ active profile.
 
 ![The Output Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit.png)
 
+<!-- IMAGE STALE: this shot predates 1.2.0 and shows two "Webtoon Standard" entries. Since
+     presets are no longer persisted, the list now shows a single "Webtoon Standard (preset)".
+     Re-capture from a 1.2.0 build. -->
+
 ## Presets
 
 Some profiles ship with the application rather than belonging to your workspace. **Webtoon
-Standard** is one — 800 px wide, 1280 px slices, PNG. A preset is listed with a `(preset)`
-marker, and its **Edit** and **Delete** buttons are disabled; hovering either explains why.
-
-> **The preset produces PNG, which is often too heavy to publish.** Platforms cap file size —
-> commonly around 2 MB per slice and 20 MB per chapter — and a chapter can run to eighty slices
-> or more. PNG artwork will usually blow past that. If you hit the cap, **Duplicate** the preset
-> and switch the copy to JPEG; that is what the first chapter published from this project did.
-> See *File size is not checked* below.
+Standard** is one — 800 px wide, 1280 px slices, **JPEG** at quality 90, 4:4:4. It is listed
+with a `(preset)` marker, and its **Edit** and **Delete** buttons are disabled; hovering either
+explains why.
 
 > A preset is shared by every workspace, so it has to mean the same thing everywhere. That is
 > why it cannot be edited.
@@ -99,18 +102,19 @@ tells you it is built-in and cannot be edited, rather than opening the dialog.
 To get a version you can change, select the preset and press **Duplicate**. The copy is an
 ordinary profile — fully editable, belonging to your workspace, and free to diverge.
 
-### Two profiles with the same name
+### How presets are stored
 
-You may find your list holding **two** entries called *Webtoon Standard* — one marked
-`(preset)`, one not.
+Since 1.2.0 a preset is **never saved into your workspace**. It lives in the application, and the
+workspace only references it by a stable id. This has two useful consequences:
 
-That is expected rather than broken. If your workspace already had a profile of that name whose
-settings differ from the preset's — a different format, say — Platemaker deliberately leaves it
-alone rather than promoting it, on the principle that a profile you changed is yours. It then
-adds the real preset alongside it, so the built-in is available too.
+- You will not end up with a stray copy of a preset cluttering your profile list, or two entries
+  of the same name — a problem older versions could produce.
+- Opening a workspace made by an older build **migrates** it: a stored copy of a preset is
+  dropped and anything pointing at it is relinked to the built-in; a profile that had diverged
+  from the preset keeps its own settings under a fresh identity; a profile of yours that merely
+  resembles a preset is left untouched.
 
-The `(preset)` marker is the only thing telling them apart in the list, so check which one your
-project actually selects, and rename your own copy if the ambiguity bothers you.
+Nothing is lost in migration — a profile you customised stays exactly as you set it.
 
 ## Targeting a different platform
 

@@ -114,7 +114,14 @@ Platemaker is free software, released under the **GPL-3.0**.
 | nlohmann/json | MIT | Compiled into libplatemaker |
 
 The same table, with the exact versions you are running, is in the application under
-**About → Version**.
+**About → About**. Since 1.2.0 those versions and licences are reported by `libplatemaker`
+itself at runtime — libvips shows the version of the DLL actually loaded — rather than being
+hardcoded in the GUI, so they cannot go stale when a dependency is swapped. Each licence opens
+the full text in a viewer, and each component name links to its project on GitHub.
+
+The installer also ships a machine-readable **Software Bill of Materials** (`credits/`), an SPDX
+inventory of everything in the product with versions and licences, alongside a copy of each
+dependency's licence text.
 
 ## Trademarks
 
