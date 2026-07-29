@@ -136,6 +136,12 @@ Since 1.2.0 these are two different things, and only one of them means a page is
 So a violet tile means "find or fix this file"; a cyan tile means "this went through, assign a
 profile if you wanted it cropped". See [[File statuses|Manual-File-Statuses]] for both.
 
+![A finished render whose log notes pages rendered without a profile](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/Action_Dock.png)
+
+In this run four pages matched no *linked* profile, so each was rendered without margins and the
+log said so — naming the workspace profile (`Webtoon-2s`) that would have cropped them, had it
+been assigned. Every page rendered, and the project finished normally.
+
 ## After the render
 
 Slices are written to the project's output directory, named `output_001`, `output_002` and so

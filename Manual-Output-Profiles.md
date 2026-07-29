@@ -5,10 +5,6 @@ in what file format, and with what encoding settings.
 
 ![The Output tab](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Output.png)
 
-<!-- IMAGE STALE: predates 1.2.0 — the output tiles still show ▲/▼ buttons (now hidden on
-     output tiles) and the log shows "skipped" pages (unmatched pages now render cyan). Re-capture
-     from a 1.2.0 build. -->
-
 ## What an output profile defines
 
 Output profiles live in the workspace and are shared by every project in it. Each project
@@ -82,9 +78,9 @@ active profile.
 
 ![The Output Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit.png)
 
-<!-- IMAGE STALE: this shot predates 1.2.0 and shows two "Webtoon Standard" entries. Since
-     presets are no longer persisted, the list now shows a single "Webtoon Standard (preset)".
-     Re-capture from a 1.2.0 build. -->
+Here the built-in **Webtoon Standard (preset)** sits alongside a user's editable
+**Webtoon Standard (copy)** made with **Duplicate** — the preset appears once, marked, and cannot
+be duplicated into a second stored copy of itself.
 
 ## Presets
 

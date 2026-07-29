@@ -34,6 +34,12 @@ Two of these are new in 1.2.0 and easy to confuse:
   could not be used. A size mismatch is no longer a skip. Skipped is sticky — it survives a
   reopen and a Refresh rather than quietly reverting.
 
+Below, the top two pages rendered cyan ("Processed (no canvas profile)") because their size
+matched no assigned profile, while the two below them matched one and are plain green
+("Processed"):
+
+![Input tiles: cyan "no canvas profile" above green "Processed"](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Input_No_Canvas_Profile.png)
+
 Common causes of **Missing** / **Skipped**: a moved or renamed folder, a cloud sync that has not
 finished, or a changed drive letter — see
 [[Workspace on Drive|Comic-Production-Workspace-On-Drive]].
