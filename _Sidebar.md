@@ -1,3 +1,6 @@
+[![GUI release](https://img.shields.io/github/v/release/ShadobaDev/Platemaker-qt?label=GUI&color=2ea043)](https://github.com/ShadobaDev/Platemaker-qt/releases)
+[![libplatemaker release](https://img.shields.io/github/v/release/ShadobaDev/PlateMaker?label=libplatemaker&color=1f6feb)](https://github.com/ShadobaDev/PlateMaker/releases)
+
 **Overview**
 
 - [[Home]]
