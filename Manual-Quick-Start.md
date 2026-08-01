@@ -22,10 +22,8 @@ generate any, are written next to it. See [[Workspaces|Manual-Workspaces]].
 
 ## 2. Create a project
 
-<!-- TODO: confirm where this action lives — see temp/03 question 3.2 -->
-
-One project is one chapter or episode. Name it after the chapter. See
-[[Projects|Manual-Projects]].
+Right-click an empty part of the **Workspace** panel and choose **New**. One project is one
+chapter or episode; name it after the chapter. See [[Projects|Manual-Projects]].
 
 ## 3. Add your input images
 

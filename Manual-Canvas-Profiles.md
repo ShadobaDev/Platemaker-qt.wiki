@@ -99,7 +99,7 @@ differing only in the toggle:
 
 ## Creating a profile
 
-<!-- TODO: Canvas Profile → New canvas profile -->
+**Canvas Profiles → New canvas profile**, or **New…** in the Manage profiles dialog.
 
 ## Canvas dimensions
 

@@ -49,6 +49,53 @@ Steps 6 and 7 are worth repeating early and often. A render is cheap once the fi
 — only what changed is redone — so there is no reason to wait until the end to find out that
 pages are slicing badly.
 
+## Watch the process
+
+Short recordings of the whole thing, in order — not screenshots, but each step run start to
+finish. The setup happens in **Platemaker**; the drawing happens in **Procreate**.
+
+<!-- TODO: captions and order are inferred from filenames — correct any that are off. Import of
+     inputs and the render are still to be recorded; add them to the "In Platemaker" group when
+     ready. -->
+
+### In Platemaker — set up
+
+Create a workspace and a project:
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Create_Workspace_And_Project.mp4" controls width="100%"></video>
+
+Create a canvas profile, then assign it to the project:
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Create_Canvas_Profile.mp4" controls width="100%"></video>
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Assign_Canvas_Profile.mp4" controls width="100%"></video>
+
+Generate a template from the profile:
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Create_Template.mp4" controls width="100%"></video>
+
+### In Procreate — draw
+
+Create the canvas at the profile's absolute size:
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Create_Project.mov" controls width="100%"></video>
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Making_Projects.mov" controls width="100%"></video>
+
+Import the template and draw underneath it:
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Apply_Template.mov" controls width="100%"></video>
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Drawing.mov" controls width="100%"></video>
+
+Export the finished page:
+
+<video src="https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Saving.mov" controls width="100%"></video>
+
+> The **Platemaker** clips are `.mp4` and play everywhere. The **Procreate** clips are `.mov` and
+> may not play in Firefox — worth re-exporting to `.mp4` (rename the `src` extension to match if
+> you do).
+
 ## Where the effort actually goes
 
 The recurring fight is **file size**, not layout. Individual JPEG slices rarely trouble the

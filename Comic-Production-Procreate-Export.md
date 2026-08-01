@@ -18,6 +18,9 @@ where the margins begin, so you can see what will survive the crop.
 > The canvas and the profile must agree exactly. Platemaker matches pages by their pixel
 > dimensions, so a canvas that is off by a few pixels will not match its profile.
 
+A video walkthrough of the whole process, Procreate and Platemaker, is on the
+[[Comic production|Comic-Production]] page.
+
 ## Layers
 
 There are no rules to follow here. In particular, **you do not need to hide or delete the
