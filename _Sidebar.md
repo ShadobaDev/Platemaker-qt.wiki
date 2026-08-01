@@ -27,7 +27,7 @@
 **Comic production**
 
 - [[Overview|Comic-Production]]
-- [[Procreate export|Comic-Production-Procreate-Export]]
+- [[Drawing & export|Comic-Production-Drawing-Export]]
 - [[Google Drive setup|Comic-Production-Google-Drive-Setup]]
 - [[Workspace on Drive|Comic-Production-Workspace-On-Drive]]
 - [[Chapter checklist|Comic-Production-Chapter-Checklist]]

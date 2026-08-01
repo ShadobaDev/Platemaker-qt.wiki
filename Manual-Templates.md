@@ -94,7 +94,7 @@ The **Open folder** button opens this directory in your file manager.
 
 <!-- TODO: generic guidance here; the Procreate specifics belong on the Comic production page -->
 
-→ [[Procreate export|Comic-Production-Procreate-Export]]
+→ [[Drawing & export|Comic-Production-Drawing-Export]]
 
 ---
 

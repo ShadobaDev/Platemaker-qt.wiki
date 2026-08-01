@@ -111,9 +111,9 @@ Margins are the part of the canvas that gets cropped away, so the obvious questi
 on a canvas bigger than what you publish. Two reasons, both practical.
 
 **Room for pasted artwork.** If you paste images in to trace over, or compose a page from panels
-drawn in a separate file, Procreate rasterises the moment you paste. Scaling that up afterwards
-blurs it; scaling it down usually works but can glitch, particularly on hatching and
-cross-hatching. Extra canvas means more of the pasted image survives intact and stays editable —
+drawn in a separate file, some drawing apps — Procreate among them — rasterise the moment you
+paste. Scaling that up afterwards blurs it; scaling it down usually works but can glitch,
+particularly on hatching and cross-hatching. Extra canvas means more of the pasted image survives intact and stays editable —
 you can still nudge it later instead of having painted yourself into the corner.
 
 **Room to overshoot the panel edge.** The panel has to end somewhere, but a raw sketch is
@@ -191,4 +191,4 @@ a setting that affects rendering — matching is always by size, never by which 
 
 ---
 
-**See also:** [[Concepts|Manual-Concepts]] · [[Templates|Manual-Templates]] · [[Projects|Manual-Projects]] · [[Procreate export|Comic-Production-Procreate-Export]]
+**See also:** [[Concepts|Manual-Concepts]] · [[Templates|Manual-Templates]] · [[Projects|Manual-Projects]] · [[Drawing & export|Comic-Production-Drawing-Export]]

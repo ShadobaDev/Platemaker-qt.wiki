@@ -1,4 +1,4 @@
-# Procreate export
+# Drawing and export
 
 Drawing pages on the iPad so they land in Platemaker at the right size.
 
@@ -13,12 +13,12 @@ where the margins begin, so you can see what will survive the crop.
 
 → [[Canvas profiles|Manual-Canvas-Profiles]], [[Templates|Manual-Templates]]
 
-<!-- IMAGE: images/comic-production-procreate-export/canvas-setup.png — the template imported in Procreate with margin guides visible -->
+<!-- IMAGE: images/comic-production-drawing-export/canvas-setup.png — the template imported in the drawing app with margin guides visible -->
 
 > The canvas and the profile must agree exactly. Platemaker matches pages by their pixel
 > dimensions, so a canvas that is off by a few pixels will not match its profile.
 
-A video walkthrough of the whole process, Procreate and Platemaker, is on the
+A video walkthrough of the whole process, drawing app and Platemaker, is on the
 [[Comic production|Comic-Production]] page.
 
 ## Layers
@@ -55,8 +55,8 @@ importing them — see [[Projects|Manual-Projects]].
 ## Getting files to the desktop
 
 The iPad integrates with cloud drives directly, so the simple route is to export straight into
-Google Drive from Procreate's share sheet. With Google Drive for desktop running on the PC, the
-files appear within seconds.
+Google Drive from the drawing app's share sheet. With Google Drive for desktop running on the
+PC, the files appear within seconds.
 
 If you would rather move a whole chapter at once, put the exports in one Drive folder, download
 that folder as a ZIP, and unpack it on the PC.

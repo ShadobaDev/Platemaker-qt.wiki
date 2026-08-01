@@ -24,7 +24,7 @@ The routine for one chapter, condensed. Detail lives on the other pages in this 
 - [ ] Keep anything that matters inside the safe area
 - [ ] Export finished pages as **PNG, sRGB** to Drive as you go
 
-→ [[Procreate export|Comic-Production-Procreate-Export]]
+→ [[Drawing & export|Comic-Production-Drawing-Export]]
 
 ## Whenever you feel like it
 

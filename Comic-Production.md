@@ -9,7 +9,7 @@ How a chapter actually gets made, from the iPad to the published episode.
 ## The short version
 
 ```
-Procreate (iPad)
+Drawing app (iPad)
     │  export pages as PNG
     ▼
 Google Drive  ──sync──►  Google Drive for desktop (Windows)
@@ -26,8 +26,8 @@ Webtoon
 The obvious question for a vertical-scroll comic is why draw separate pages at all instead of
 one continuous strip — Platemaker joins them anyway.
 
-Because the drawing app will not let you. Procreate caps a canvas at 16 384 px, so a
-chapter-length roll is not possible even in principle. Layer count is the tighter limit in
+Because the drawing app will not let you. Procreate, for example, caps a canvas at 16 384 px, so
+a chapter-length roll is not possible even in principle. Layer count is the tighter limit in
 practice: on an iPad Pro 5th generation, a 1600 × 7680 canvas allows about 53 layers, and at the
 maximum 1600 × 16 384 that drops to roughly 36.
 
@@ -39,7 +39,7 @@ virtual strip exists — see [[Concepts|Manual-Concepts]].
 1. Define your **canvas profiles** — one per page size you intend to draw at
 2. **Generate templates** from them, once per workspace
 3. Put the templates where the iPad can reach them
-4. In Procreate, create a canvas at the profile's **absolute size** and import the template
+4. In your drawing app, create a canvas at the profile's **absolute size** and import the template
 5. Draw; export each finished page as PNG to Drive
 6. Import into Platemaker whenever you like — the chapter does not have to be finished
 7. Render, and look at the result
@@ -52,11 +52,11 @@ pages are slicing badly.
 ## Watch the process
 
 Short recordings of the whole thing, in order — not screenshots, but each step run start to
-finish. The setup happens in **Platemaker**; the drawing happens in **Procreate**.
+finish. The setup happens in **Platemaker**; the drawing happens in your **drawing app** on the
+iPad.
 
-<!-- TODO: captions and order are inferred from filenames — correct any that are off. Import of
-     inputs and the render are still to be recorded; add them to the "In Platemaker" group when
-     ready. -->
+<!-- TODO: the import of inputs and the render are still to be recorded; add them to the
+     "In Platemaker" group when ready. -->
 
 ### In Platemaker — set up
 
@@ -78,20 +78,24 @@ Generate a template from the profile:
 <!-- images/manual-quick-start/Create_Template.mp4 -->
 https://github.com/user-attachments/assets/0d0eeccb-60e4-4117-aeb1-2bec0b84afa7
 
-### Graphic Editor on IPad — draw
+### In the drawing app (iPad) — draw
 
 Create the canvas at the profile's absolute size:
 
 <!-- images/manual-quick-start/Create_Project.mov -->
 https://github.com/user-attachments/assets/c9512ff5-8332-4fd7-834f-047393f4a97c
 
-<!-- images/manual-quick-start/Making_Projects.mov -->
-https://github.com/user-attachments/assets/acd0731f-8376-47fd-9d82-d7c1e8d2df86
-
-Import the template and draw underneath it:
+Import the template:
 
 <!-- images/manual-quick-start/Apply_Template.mov -->
 https://github.com/user-attachments/assets/b7fecce9-0820-4d07-90fd-ed5c03e0108b
+
+Duplicate the canvas-with-template for each further page:
+
+<!-- images/manual-quick-start/Making_Projects.mov -->
+https://github.com/user-attachments/assets/acd0731f-8376-47fd-9d82-d7c1e8d2df86
+
+Draw underneath the template:
 
 <!-- images/manual-quick-start/Drawing.mov -->
 https://github.com/user-attachments/assets/5693c8e7-4329-44c4-95d8-fbde8258bc57
@@ -117,7 +121,7 @@ render again loop.
 
 | Page | Covers |
 |---|---|
-| [Procreate export](Comic-Production-Procreate-Export) | Canvas setup, layers, export settings, naming |
+| [Drawing & export](Comic-Production-Drawing-Export) | Canvas setup, layers, export settings, naming |
 | [Google Drive setup](Comic-Production-Google-Drive-Setup) | Drive for desktop, and the drive-letter trap |
 | [Workspace on Drive](Comic-Production-Workspace-On-Drive) | Keeping the workspace in a synced folder |
 | [Chapter checklist](Comic-Production-Chapter-Checklist) | The routine, start to finish |

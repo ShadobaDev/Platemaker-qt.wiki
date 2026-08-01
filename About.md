@@ -134,6 +134,10 @@ output profile is named that way because it encodes the dimensions that platform
 it is a statement of intended purpose, not a claim of association. Platemaker does not
 guarantee that any platform will accept a given file.
 
+Procreate is a trademark of Savage Interactive Pty Ltd. It is the drawing app the author uses,
+and is named only where a detail is specific to it; Platemaker works with any drawing app that
+can export images at the right size, and is not affiliated with or endorsed by it.
+
 ## Reporting a bug
 
 Issues go to the [issue tracker](https://github.com/ShadobaDev/Platemaker-qt/issues).
