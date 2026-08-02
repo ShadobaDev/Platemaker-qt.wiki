@@ -55,8 +55,10 @@ Short recordings of the whole thing, in order — not screenshots, but each step
 finish. The setup happens in **Platemaker**; the drawing happens in your **drawing app** on the
 iPad.
 
-<!-- TODO: the import of inputs and the render are still to be recorded; add them to the
-     "In Platemaker" group when ready. -->
+<!-- Video spots marked "ATTACH →" below have no URL yet. In the GitHub wiki web editor, put the
+     cursor on the blank line under each ATTACH comment, drag the named file in, and GitHub
+     uploads it and inserts the video URL (same as the clips above). The two render screenshots
+     are already embedded and need no attachment. -->
 
 ### In Platemaker — set up
 
@@ -104,6 +106,42 @@ Export the finished page:
 
 <!-- images/manual-quick-start/Saving.mov -->
 https://github.com/user-attachments/assets/fce72354-6fb6-4aaf-8a59-eb0cb1c7f179
+
+### In Platemaker — render
+
+Import the exported pages:
+
+<!-- ATTACH → images/manual-quick-start/Import_Inputs.mp4 -->
+
+
+Switch to the Output tab and choose the output profile — the built-in preset is enough:
+
+<!-- ATTACH → images/manual-quick-start/Select_Output_Profile.mp4 -->
+
+
+Set the output directory:
+
+<!-- ATTACH → images/manual-quick-start/Select_Output_Directory.mp4 -->
+
+
+Render:
+
+<!-- ATTACH → images/manual-quick-start/Render.mp4 -->
+
+
+The output folder fills with numbered slices:
+
+![The output folder after a render](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Populated_Output_Directory.png)
+
+Each slice is the output profile's slice size — 800 × 1280 here:
+
+![A slice's dimensions, 800 × 1280](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-quick-start/Output_Properties.png)
+
+Delete a slice on disk and it shows red (**Missing**) when you reopen the project; rendering
+again recreates it:
+
+<!-- ATTACH → images/manual-quick-start/Delete_And_Rerender_Missing.mp4 -->
+
 
 ## Where the effort actually goes
 
