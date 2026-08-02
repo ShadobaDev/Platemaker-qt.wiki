@@ -83,7 +83,6 @@ so a GUI built against 0.3.0 rejects a 0.4.0 package rather than silently accept
 | Symptom | Cause | Fix |
 |---|---|---|
 | `find_package` fails naming two compilers | Library package built with a different toolchain than the GUI (MSVC vs MinGW) — caught at configure time since 0.3.0 | Use the matching per-toolchain dev package the message points to |
-| `pkg-config` cannot find vips | `PKG_CONFIG_PATH` not set | See [Environment](Development-Environment) |
 | `gcc` / `ninja` not found | MSYS2 `bin` missing from `PATH` | See [Environment](Development-Environment) |
 | Configure downloads a library you did not expect | `LIBPLATEMAKER_DIR` unset or wrong, so the FetchContent fallback ran | Set the cache variable and reconfigure |
 | Compile errors after a library update | Stale `LIBPLATEMAKER_DIR` pointing at the old package | Repoint it, apply, rebuild |

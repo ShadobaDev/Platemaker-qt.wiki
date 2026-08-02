@@ -84,10 +84,27 @@ be duplicated into a second stored copy of itself.
 
 ## Presets
 
-Some profiles ship with the application rather than belonging to your workspace. **Webtoon
-Standard** is one — 800 px wide, 1280 px slices, **JPEG** at quality 90, 4:4:4. It is listed
+Some profiles ship with the application rather than belonging to your workspace. Each is listed
 with a `(preset)` marker, and its **Edit** and **Delete** buttons are disabled; hovering either
 explains why.
+
+Since 1.3.0 the catalogue covers several platforms, each sized so the preset **always produces an
+uploadable file** for its target — slice heights stay conservative and compressed formats are
+preferred. If you want to push size or quality further, duplicate the preset and change the copy.
+
+| Preset | Width × slice | Format |
+|---|---|---|
+| **Webtoon Standard** | 800 × 1280 | JPEG (q90, 4:4:4) |
+| **Tapas** | 940 × 1504 | JPEG |
+| **NAMICOMI** | 1200 × 1600 | PNG |
+| **GlobalComix (HD)** | 1280 × 2560 | WebP |
+| **Popjoy** | 1000 × 2000 | JPEG |
+| **ComicFury / Indie** | 950 × 1500 | JPEG |
+
+<!-- TODO: keep this table in step with the lib's k_outputPresetDefs catalogue on each release. -->
+
+> These figures come from each platform's published requirements at release time. Platforms change
+> their specs; verify against the platform's own creator docs before a chapter matters.
 
 > A preset is shared by every workspace, so it has to mean the same thing everywhere. That is
 > why it cannot be edited.
@@ -114,7 +131,15 @@ Nothing is lost in migration — a profile you customised stays exactly as you s
 
 ## Targeting a different platform
 
-<!-- TODO: how to build a profile for another platform from its published specs — set width, slice height, format and a size ceiling. Note that Platemaker cannot guarantee acceptance; always check the platform's current requirements. -->
+If your platform is one of the presets above, select it and you are done. For anything else,
+build a profile from its published specifications: set the **target width** it requires, a
+**slice height** that keeps each file under its per-file cap, and a **format** it accepts
+(a compressed one — JPEG or WebP — if size is tight).
+
+Platemaker cannot guarantee a platform will accept a file; it only produces one to the settings
+you give. Always check the platform's current creator requirements.
+
+<!-- TODO: confirm the exact width the target platform requires before trusting a hand-built profile. -->
 
 ## File size is not checked
 

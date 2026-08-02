@@ -6,11 +6,11 @@ Everything to install before the first build.
 
 | Tool | Version | Notes |
 |---|---|---|
-| Qt | 6.5+ | Widgets module required |
+| Qt | 6.8+ | Widgets module required |
 | CMake | 3.21+ | Presets format v6 |
 | MSVC 2022 or MinGW (MSYS2) | — | Windows |
 | GCC / Clang | — | Linux |
-| libplatemaker | 0.3.0+ | See [Building](Development-Building) |
+| libplatemaker | 0.3.1+ | See [Building](Development-Building) |
 
 > **Toolchains cannot be mixed.** C++ has no standard ABI, so a library built with MSVC is not
 > usable from a MinGW-built GUI and vice versa. Whichever you choose, `libplatemaker` must be
@@ -25,26 +25,24 @@ Then install Qt through the Qt online installer, selecting the matching MSVC kit
 
 ## Windows — MinGW via MSYS2
 
-Install [MSYS2](https://www.msys2.org/), then from the **MinGW64** terminal:
+Install [MSYS2](https://www.msys2.org/), then from the **MinGW64** terminal install just the
+toolchain:
 
 ```bash
 pacman -S \
   mingw-w64-x86_64-gcc \
-  mingw-w64-x86_64-ninja \
-  mingw-w64-x86_64-pkg-config \
-  mingw-w64-x86_64-libvips
+  mingw-w64-x86_64-ninja
 ```
 
-Two environment settings are required, both permanent Windows user settings rather than
-per-shell:
+Since libplatemaker 0.3.1 the MinGW build **fetches its own libvips** (the same pinned "web"
+build the MSVC branch uses), so you no longer need the `mingw-w64-x86_64-libvips` package or a
+`PKG_CONFIG_PATH` variable. The one requirement is the `PATH` entry:
 
 | Setting | Value |
 |---|---|
-| `PKG_CONFIG_PATH` | `C:\msys64\mingw64\lib\pkgconfig` |
 | `PATH` entry | `C:\msys64\mingw64\bin` |
 
-The `PATH` entry is what makes `gcc`, `g++`, `ninja`, `pkg-config` and the vips DLLs available
-in any terminal, not only inside an MSYS2 shell.
+That makes `gcc`, `g++` and `ninja` available in any terminal, not only inside an MSYS2 shell.
 
 ## Linux
 

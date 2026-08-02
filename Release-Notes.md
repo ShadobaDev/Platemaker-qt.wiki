@@ -10,6 +10,28 @@ Downloads are on the [Releases page](https://github.com/ShadobaDev/Platemaker-qt
 
 ---
 
+## 1.3.0 — requires libplatemaker 0.3.1
+
+Undo, drag-and-drop, more platform presets, and a readable interface in light mode.
+
+- **Undo / Redo across the app** (`Ctrl+Z` / `Ctrl+Y`), via **Undo** / **Redo** at the bottom of
+  the Workspace menu. It covers input edits (add / remove / clear / reorder / sort, profile links,
+  output profile and directory) and workspace edits (rename a project; create, edit or delete
+  canvas and output profiles; generate or delete templates). Each open project has its own history
+  and the workspace has one; the shortcuts act on whichever tab is in front. Adding or removing a
+  project is not undoable, and a render is never recorded. See [[Menu reference|Manual-Menu-Reference]].
+- **Drag files or a folder onto the Input list to add them** — the same as *Add files* /
+  *Add all files from directory*, and as one undoable step. See [[Projects|Manual-Projects]].
+- **Five more output presets** — alongside Webtoon Standard the catalogue now ships Tapas,
+  NAMICOMI, GlobalComix, Popjoy and ComicFury, each sized to produce an uploadable file for that
+  platform. See [[Output profiles|Manual-Output-Profiles]].
+- **`Ctrl+R` also renders the current project** — an alternate for `F5`.
+- **The Auto-sort rules panel is greyed out** with a "Coming soon" label, so it no longer invites
+  input that does nothing.
+- **Readable in light mode** — the app was designed dark but followed the OS theme, so a light OS
+  theme left light text on light backgrounds. It now forces its dark scheme regardless of the OS
+  setting. (This raised the build requirement to Qt 6.8.)
+
 ## 1.2.0 — requires libplatemaker 0.3.0
 
 The release that stops pages going missing and makes reordering real.

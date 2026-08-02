@@ -17,6 +17,18 @@ window itself see [[Main window|Manual-Main-Window]].
 | Reveal workspace in Explorer | | Opens the folder containing the workspace file |
 | Show workspace panel | | Brings the left dock back if it has been closed |
 | Close workspace | | Closes the workspace, prompting if there are unsaved changes |
+| Undo | `Ctrl+Z` | Reverses the last edit (new in 1.3.0) |
+| Redo | `Ctrl+Y` | Re-applies an undone edit (also `Ctrl+Shift+Z` on Windows) |
+
+**Undo / Redo** sit at the bottom of this menu. They act on **whichever tab is in front** — a
+project has its own history, and the workspace has one of its own — and cover input edits
+(add / remove / clear / reorder / sort, profile links, output profile and directory) and
+workspace edits (rename a project; create, edit or delete canvas and output profiles; generate
+or delete templates).
+
+> Adding or removing a project is **not** undoable, and a render is never recorded. History goes
+> back 10 steps per timeline. The Workspace menu screenshot above predates 1.3.0 and does not yet
+> show the two items.
 
 → [[Workspaces|Manual-Workspaces]]
 
@@ -50,7 +62,7 @@ window itself see [[Main window|Manual-Main-Window]].
 
 | Action | Shortcut | Does |
 |---|---|---|
-| Render current project | `F5` | Renders the open project |
+| Render current project | `F5` (or `Ctrl+R`) | Renders the open project |
 | Refresh all projects | `F6` | Renders **every** project, but only what each one needs |
 | Stop | `Esc` | Cancels the running render |
 
@@ -96,7 +108,9 @@ window itself see [[Main window|Manual-Main-Window]].
 | `Ctrl+O` | Open workspace |
 | `Ctrl+S` | Save |
 | `Ctrl+Shift+S` | Save as |
-| `F5` | Render current project |
+| `Ctrl+Z` | Undo |
+| `Ctrl+Y` | Redo |
+| `F5` / `Ctrl+R` | Render current project |
 | `F6` | Refresh all projects |
 | `Esc` | Stop |
 

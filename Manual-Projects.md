@@ -60,6 +60,11 @@ case-insensitive on Windows).
 Since 1.2.0, **Add all files from directory** re-opens at the folder you last scanned, so
 re-scanning or adding a sibling file no longer means navigating the tree from scratch.
 
+Since 1.3.0 you can also **drag files, or a whole folder, straight onto the Panels list**. A
+dropped folder is scanned the same way as *Add all files from directory* (top level, image files
+only). Dropping is additive and de-duplicating like the buttons, and counts as one undoable step
+(**Undo** is `Ctrl+Z`, in the Workspace menu — see [[Menu reference|Manual-Menu-Reference]]).
+
 ## Ordering
 
 Order is the most consequential thing on this tab and the least visible. Each page carries an
@@ -81,8 +86,9 @@ rewrites the order to match. Name sorting is numeric-aware, so `page2` comes bef
 ### Auto-sort rules
 
 The Toolbox also has an **Auto-sort rules** box — a file-name convention, plus prepended and
-appended file lists. It is **not implemented yet**: the controls are visible but do nothing
-when applied. Order your pages with **Sort By** and drag-and-drop for now.
+appended file lists. It is not implemented yet and, since 1.3.0, is **greyed out with a "Coming
+soon" label** so it no longer looks usable. Order your pages with **Sort By** and drag-and-drop
+for now.
 
 <!-- TODO: replace this with real usage once the feature lands (GUI TODO → "Auto-sort rules"). -->
 
