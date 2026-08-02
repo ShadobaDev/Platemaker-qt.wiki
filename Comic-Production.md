@@ -111,23 +111,23 @@ https://github.com/user-attachments/assets/fce72354-6fb6-4aaf-8a59-eb0cb1c7f179
 
 Import the exported pages:
 
-<!-- ATTACH → images/manual-quick-start/Import_Inputs.mp4 -->
-
+<!-- images/manual-quick-start/Import_Inputs.mp4 -->
+https://github.com/user-attachments/assets/4eeb89e5-e4a6-4e25-8035-3f22a6bf0958
 
 Switch to the Output tab and choose the output profile — the built-in preset is enough:
 
-<!-- ATTACH → images/manual-quick-start/Select_Output_Profile.mp4 -->
-
+<!-- images/manual-quick-start/Select_Output_Profile.mp4 -->
+https://github.com/user-attachments/assets/3527155b-2ca1-4233-9f70-4e6427775700
 
 Set the output directory:
 
-<!-- ATTACH → images/manual-quick-start/Select_Output_Directory.mp4 -->
-
+<!-- images/manual-quick-start/Select_Output_Directory.mp4 -->
+https://github.com/user-attachments/assets/be1bcf1e-7873-42bb-a31a-fd67ab526923
 
 Render:
 
-<!-- ATTACH → images/manual-quick-start/Render.mp4 -->
-
+<!-- images/manual-quick-start/Render.mp4 -->
+https://github.com/user-attachments/assets/96f597b8-bd60-4911-ab2f-c2829b85dd7f
 
 The output folder fills with numbered slices:
 
@@ -140,8 +140,8 @@ Each slice is the output profile's slice size — 800 × 1280 here:
 Delete a slice on disk and it shows red (**Missing**) when you reopen the project; rendering
 again recreates it:
 
-<!-- ATTACH → images/manual-quick-start/Delete_And_Rerender_Missing.mp4 -->
-
+<!-- images/manual-quick-start/Delete_And_Rerender_Missing.mp4 -->
+https://github.com/user-attachments/assets/384896bb-b1cb-4297-8d23-fd1a70ba4595
 
 ## Where the effort actually goes
 
