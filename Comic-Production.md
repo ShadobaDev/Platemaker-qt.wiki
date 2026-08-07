@@ -67,18 +67,22 @@ Create a workspace and a project:
 <!-- images/manual-quick-start/Create_Workspace_And_Project.mp4 -->
 https://github.com/user-attachments/assets/39e5ee12-e559-4cc2-92a7-299346d78b5d
 
-Create a canvas profile, then assign it to the project:
+Create a canvas profile:
 
 <!-- images/manual-quick-start/Create_Canvas_Profile.mp4 -->
 https://github.com/user-attachments/assets/c151967e-91b5-454e-bfc4-db315f7b539a
-
-<!-- images/manual-quick-start/Assign_Canvas_Profile.mp4 -->
-https://github.com/user-attachments/assets/412f249a-4bfe-48ca-a3c9-43ee8fe35755
 
 Generate a template from the profile:
 
 <!-- images/manual-quick-start/Create_Template.mp4 -->
 https://github.com/user-attachments/assets/0d0eeccb-60e4-4117-aeb1-2bec0b84afa7
+
+Assign canvas profile to the project
+
+<!-- images/manual-quick-start/Assign_Canvas_Profile.mp4 -->
+https://github.com/user-attachments/assets/412f249a-4bfe-48ca-a3c9-43ee8fe35755
+
+
 
 ### In the drawing app (iPad) — draw
 
