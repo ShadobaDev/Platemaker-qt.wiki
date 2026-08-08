@@ -19,10 +19,13 @@ anything else downstream, so name chapters however helps you find them.
 
 ## Renaming and deleting
 
-Right-click an **existing** project in the Workspace panel. The menu offers **Rename** and
-**Delete** for the project you clicked, plus **New**.
+Right-click an **existing** project in the Workspace panel. The menu offers **Rename**,
+**Delete** and **New from this…** for the project you clicked, plus **New**.
 
 ![The context menu on an existing project](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_New_Project_On_Existing.png)
+
+<!-- IMAGE STALE: this shot predates 1.4.0 and does not show the "New from this…" item. -->
+
 
 **Rename** opens a small dialog with the current name filled in. Type the new one and press
 **OK**.
@@ -33,6 +36,19 @@ Right-click an **existing** project in the Workspace panel. The menu offers **Re
 disk is removed. Your input images and any rendered output stay where they are.
 
 ![The Delete Project confirmation](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_Delete_Project.png)
+
+## New from this… — duplicating a project
+
+New in 1.4.0. **New from this…** seeds a fresh project from the one you right-clicked, copying its
+**input files** and **profile links** (canvas profiles + the selected output profile) — but **not**
+its rendered output, output directory, or render state. The copy starts clean: its inputs are
+*Pending* and it renders into a directory you set for it.
+
+It prompts for the new project's name, then creates the copy.
+
+It exists for the multi-publisher case: two projects over the same pages that differ only in their
+output profile — one Webtoon Standard, one Tapas, say. See
+[[Comic production|Comic-Production]] and [[Output profiles|Manual-Output-Profiles]].
 
 ## The Input tab
 

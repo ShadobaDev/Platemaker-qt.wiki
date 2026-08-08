@@ -49,8 +49,9 @@ workspace panel switches what this area shows.
 The right dock holds two groups:
 
 - **Action** — a status line ("No job is currently done" when idle), a progress bar showing
-  percent complete, and a scrolling log that fills with per-slice detail and any warnings
-  during a render.
+  percent complete (red if a render fails or is stopped), and a scrolling log that fills with
+  per-slice detail, any warnings, and a summary when the render finishes. Right-click the log for
+  copy / save / clear and to open the output or log folder.
 - **Project Status** — a one-line status for the open project ("No project is loaded" when
   none is), and the **Stop** button, which is enabled only while a render is running.
 

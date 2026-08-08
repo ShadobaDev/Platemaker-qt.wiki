@@ -54,6 +54,32 @@ list live rather than all at once at the end.
 > every page — happens **before** the first slice exists, so a large chapter can sit at 0% for a
 > while at the start. That is not a hang.
 
+Since 1.4.0 the progress bar is a slim bar that turns **red** if the render fails or is stopped.
+
+### The render summary
+
+Since 1.4.0 a finished render ends the log with a short summary: the slice and input counts and
+the elapsed time, the **heaviest slice** (name and size), and the **total output size** — for
+example:
+
+```
+Output: 40 slice(s) — from 12 input(s) in 3.2 s
+The heaviest slice: output_017.png (612 KB)
+Output size: 18.4 MB
+```
+
+That total is the number to check against a platform's per-chapter cap, so you no longer have to
+add up the folder yourself. A batch (`F6`) adds a per-project summary and the whole-sweep time.
+
+### Saved logs and the log menu
+
+Each run's log is saved to `<workspace>/.platemaker-cache/logs/render-<timestamp>.log` (a batch is
+one file); the **last 10** runs are kept, so a failing render's log survives the next one — useful
+to review or attach to a bug report.
+
+Right-click the log for **Copy** / **Copy all** / **Select all**, **Open output folder** (the last
+render's output directory), **Open log folder**, **Save log as…** and **Clear log**.
+
 → [[Main window|Manual-Main-Window]]
 
 ## Stopping a render
@@ -151,8 +177,9 @@ on, with the extension of the chosen format. The stem is fixed and cannot be cha
 The numbering exists so that sorting the folder by filename gives you the upload order.
 
 A completed render updates what the workspace records about your files, so **save** afterwards.
-Before uploading, check the output folder's total size against your platform's per-chapter cap —
-Platemaker does not measure it for you. See [[Publishing|Comic-Production-Publishing]].
+Before uploading, check the total output size against your platform's per-chapter cap — since
+1.4.0 the [render summary](#the-render-summary) reports it, so you no longer have to add up the
+folder by hand. See [[Publishing|Comic-Production-Publishing]].
 
 → [[Output profiles|Manual-Output-Profiles]], [[Publishing|Comic-Production-Publishing]]
 

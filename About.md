@@ -119,9 +119,15 @@ itself at runtime — libvips shows the version of the DLL actually loaded — r
 hardcoded in the GUI, so they cannot go stale when a dependency is swapped. Each licence opens
 the full text in a viewer, and each component name links to its project on GitHub.
 
-The installer also ships a machine-readable **Software Bill of Materials** (`credits/`), an SPDX
-inventory of everything in the product with versions and licences, alongside a copy of each
-dependency's licence text.
+The five rows above are the headline components. The Windows build also bundles the whole libvips
+runtime — around thirty more DLLs (glib, libpng, libjpeg/mozjpeg, freetype, harfbuzz, cairo,
+pango, webp, …). Since 1.4.0 the About dialog links to the **full third-party notices**, and the
+installer ships them in `credits/`: `THIRD-PARTY-NOTICES.txt`, each component's licence text, and a
+machine-readable **Software Bill of Materials** (an SPDX inventory of all ~32 components with
+versions and licences).
+
+> The bundled **libvips is effectively GPL-3.0**, because it is built with **libimagequant**
+> (GPL-3.0) — which is compatible with Platemaker's own GPL-3.0.
 
 ## Trademarks
 

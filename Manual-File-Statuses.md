@@ -25,14 +25,20 @@ re-derived from disk on opening a project and on **Refresh files**.
 | **Modified** | orange | The file changed since the last render | Re-render to pick up the change |
 | **Missing** | red | Recorded, but not found on disk | Restore the file, or remove it from the list |
 | **Skipped** | violet | The last render could not include it — the file is missing or failed to load | Find or fix the file, then re-render |
+| **Unverified** | rose | Rendered, but its file could not be read back afterwards to confirm it | Free the file (unlock / reconnect the drive), then re-render |
 
-Two of these are new in 1.2.0 and easy to confuse:
+Three of these need care:
 
 - **Cyan "Processed (no canvas profile)"** means the page *did* render — it just went through
   without margins because nothing matched its size. See [[Canvas profiles|Manual-Canvas-Profiles]].
 - **Violet "Skipped"** means the page did *not* render, and only ever because the file itself
   could not be used. A size mismatch is no longer a skip. Skipped is sticky — it survives a
   reopen and a Refresh rather than quietly reverting.
+- **Rose "Unverified"** (new in 1.4.0) means the page *did* render, but afterwards Platemaker
+  could not read the file back to record its hash — a locked file, a denied permission, or an
+  offline drive. Before 1.4.0 such a page silently fell back to Pending and was reprocessed on
+  every render; now it is flagged, the project reports **Require action**, and the action log
+  names each unverified file. It recovers to green once the file can be read again.
 
 Below, the top two pages rendered cyan ("Processed (no canvas profile)") because their size
 matched no assigned profile, while the two below them matched one and are plain green
@@ -88,6 +94,7 @@ workspace and it does not render.
 - **Any output amber or red** — re-render (amber = out of sync, red = a slice was deleted).
 - **A cyan input** — rendered without a crop; assign a profile only if you wanted margins.
 - **A violet or Missing input** — fix the file first, then re-render.
+- **A rose (Unverified) input** — the file is locked or unreachable; free it, then re-render.
 
 ---
 

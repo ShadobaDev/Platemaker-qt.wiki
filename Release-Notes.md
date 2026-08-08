@@ -10,6 +10,29 @@ Downloads are on the [Releases page](https://github.com/ShadobaDev/Platemaker-qt
 
 ---
 
+## 1.4.0 — requires libplatemaker 0.4.0
+
+Built for publishing the same pages to more than one platform, with better visibility into what a
+render produced.
+
+- **"New from this…" project action** — the Workspace-panel right-click menu can seed a new project
+  from an existing one, copying its **input files and profile links** but not its outputs or output
+  directory. Made for the multi-publisher workflow: two projects over the same pages that differ only
+  in their output profile. See [[Projects|Manual-Projects]].
+- **Render summary in the action log** — a finished render now reports the slice and input counts,
+  elapsed time, the heaviest slice, and the **total output size**, so you can check a chapter against a
+  platform's size cap without opening the folder. See [[Rendering|Manual-Rendering]].
+- **Render logs are saved** — each run's log is written to `<workspace>/.platemaker-cache/logs/`
+  (last 10 kept), so a failing render's log survives for review or a bug report. The action log also
+  gained a right-click menu (copy, save, open output/log folder, clear).
+- **"Unverified" input state** — an input that was rendered but whose file could not be read back
+  afterwards (locked, denied, or on an offline drive) now shows a distinct **rose** tile instead of
+  being silently reprocessed every render. See [[File statuses|Manual-File-Statuses]].
+- **Restyled progress bar**, an **About dialog banner**, and the **full third-party notices** for the
+  bundled runtime now reachable from the About dialog.
+- **Fixed:** the window/taskbar icon no longer disappears when the app is launched from outside its
+  install folder.
+
 ## 1.3.0 — requires libplatemaker 0.3.1
 
 Undo, drag-and-drop, more platform presets, and a readable interface in light mode.

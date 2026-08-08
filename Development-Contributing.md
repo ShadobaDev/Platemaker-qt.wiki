@@ -30,10 +30,12 @@ fix/<name>
      — it was written down in case only tested work should reach main, and that has not been
      decided. Either adopt it or drop it from the README so the two agree. -->
 
-## No CI
+## No build/test CI
 
-Nothing runs on push — no build, no tests, no packaging. Whatever you change, build it and run
-it yourself before proposing it.
+Nothing **builds or tests your change** automatically — there is no compile-or-test gate on a push
+or pull request, so build it and run it yourself before proposing it. (There are workflows for
+release automation and for submitting the dependency graph, and the library has a "third-party
+coverage" check, but none of them compiles or exercises the app.)
 
 The library has GoogleTest and pytest suites; **the GUI has no automated tests at all**.
 Verification here is manual.

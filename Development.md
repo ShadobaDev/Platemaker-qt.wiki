@@ -28,7 +28,7 @@ Platemaker/
 | Qt | 6.8+ |
 | CMake | 3.21+ |
 | Compiler | MSVC 2022 or MinGW via MSYS2 (Windows), GCC/Clang (Linux) |
-| libplatemaker | 0.3.1+ |
+| libplatemaker | 0.4.0+ |
 
 Full setup: [[Environment|Development-Environment]].
 
@@ -56,9 +56,10 @@ These pages cover the GUI. For the library itself, the
 
 ## Status of this project
 
-There is **no CI** and the GUI has **no automated tests**; verification is manual. The project
-is also not currently seeking contributors — see [[Contributing|Development-Contributing]] before
-starting work you would like merged.
+There is **no build/test CI** — nothing compiles or exercises your change on push — and the GUI
+has **no automated tests**; verification is manual. The project is also not currently seeking
+contributors — see [[Contributing|Development-Contributing]] before starting work you would like
+merged.
 
 ---
 

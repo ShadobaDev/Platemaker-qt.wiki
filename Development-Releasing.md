@@ -42,7 +42,31 @@ Order is therefore: tag and upload the library, then the GUI.
 view rather than the commit's — what changed for someone using the application, and why it
 matters.
 
-## Building the artifacts
+## Publishing a release (automated)
+
+Releasing is driven by a GitHub Actions workflow (`.github/workflows/release.yml`). **Pushing a
+bare version tag** (`1.4.0` — no `v` prefix; that is the tag pattern `*.*.*`) builds and publishes
+the release end to end on a Windows runner:
+
+1. Builds the Windows installer (Qt 6.11.1 MinGW + Inno Setup), pulling `libplatemaker` from its
+   own GitHub Release.
+2. Attaches a **build-provenance attestation**.
+3. Publishes a **GitHub Release** with `Platemaker-<version>-Setup.exe` and its
+   `SHA256SUMS.txt`.
+4. Scans the installer on **VirusTotal**.
+
+Running the workflow manually (**workflow_dispatch**) does a validation build and uploads the
+installer as a run artifact, but publishes no Release — the publish/scan steps are tag-only.
+
+> Pushing tags and running the workflow are repo-owner actions, so this is not something a
+> contributor performs. It is documented here as the release mechanism.
+
+Order still holds: the **library must be released first** (see *Versioning against the library*),
+or the GUI build's `libplatemaker` download 404s.
+
+### Building the installer locally
+
+For a local build without the workflow:
 
 ```bash
 cmake --build build/<kit-name> --target installer
@@ -73,11 +97,6 @@ There are no automated GUI tests, so this step is entirely manual.
      with mixed page sizes; confirm About → Version reports the expected GUI and library
      versions; check a project with a page that matches no canvas profile still reports its
      skipped pages. -->
-
-## Publishing
-
-<!-- TODO: confirm the tag format (existing tags are bare `1.0.0`, `1.0.1`, with no `v` prefix),
-     which branch is tagged, and what goes into the GitHub release body. -->
 
 ## Afterwards
 

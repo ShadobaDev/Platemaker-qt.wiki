@@ -153,11 +153,21 @@ The recurring fight is **file size**, not layout. Individual JPEG slices rarely 
 2 MB per-slice cap, but the ~20 MB per-chapter budget can take several passes at different
 compression settings before a chapter fits.
 
-Platemaker does not measure this for you — see
-[[Output profiles|Manual-Output-Profiles]] — so it is a render, check the folder, adjust,
-render again loop.
+Platemaker does not cap or warn, but since 1.4.0 the **render summary** reports the total output
+size and the heaviest slice, so the loop is render, read the summary, adjust the profile, render
+again — no adding up the folder by hand. See [[Output profiles|Manual-Output-Profiles]].
 
 <!-- TODO: add rough timings once you have run enough chapters to be confident in them. -->
+
+## Publishing to more than one platform
+
+Since 1.4.0 this is a first-class workflow. Render a chapter for one platform, then right-click
+its project and choose **New from this…**: the copy carries the same input pages and profile
+links but none of the output, so you point it at a different output directory, switch its output
+profile to another preset — Tapas, GlobalComix, and so on — and render again. The pages are drawn
+once; each platform gets its own project, its own output profile and its own folder.
+
+See [[Projects|Manual-Projects]] and [[Output profiles|Manual-Output-Profiles]].
 
 ## Pages in this section
 

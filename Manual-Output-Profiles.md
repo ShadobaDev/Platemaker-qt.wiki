@@ -143,13 +143,14 @@ you give. Always check the platform's current creator requirements.
 
 ## File size is not checked
 
-Platemaker cares that the files exist and match the profile's settings. It does **not** check
-how much they weigh.
+Platemaker does not enforce a size limit — it will not warn you before a render or refuse to
+write files that are too big for a platform. Publishing platforms do cap file size (the first
+chapter behind this project was shipped as JPEG specifically to fit a 20 MB per-chapter limit).
 
-That matters because publishing platforms cap file size — the first chapter behind this project
-was shipped as JPEG specifically to stay under a 20 MB per-chapter limit. Until size reporting
-exists, check the output folder yourself before uploading, and if it is too heavy, lower the
-JPEG quality or switch format and re-render.
+Since 1.4.0, though, you no longer have to add up the folder by hand: the **render summary** in
+the action log reports the **total output size** and the **heaviest slice**. Check that against
+your platform's cap, and if it is too heavy, lower the JPEG quality or switch format and
+re-render. See [[Rendering|Manual-Rendering]].
 
 → [[Publishing|Comic-Production-Publishing]]
 

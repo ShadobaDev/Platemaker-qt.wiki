@@ -28,14 +28,49 @@ download is around 60 MB.
 
 ### "Windows protected your PC"
 
-Windows will show a blue SmartScreen warning the first time you run the installer. To get
-past it: **More info → Run anyway**.
+Windows will show a blue SmartScreen warning the first time you run the installer. To get past it:
+**More info → Run anyway** (or right-click the downloaded file → **Properties → Unblock → OK**
+before running).
 
-The warning appears because the installer is not code-signed. Signing certificates cost
-money, and Platemaker does not earn any, so it stays unsigned for now. If that gives you
-pause, the better reassurance is that the source is public: you can read exactly what the
-application does, and build it yourself if you would rather not trust a binary. Platemaker
-makes no network connections; the only links it contains point at GitHub.
+The warning appears because the installer is not code-signed — a signing certificate costs money,
+and this is a free open-source project, so it stays unsigned. That is expected for an unsigned
+installer, not a sign the file is unsafe. And a low download count is not a reason to distrust it:
+you do not have to take that on faith, because each release is verifiable.
+
+### Verifying your download
+
+Three independent checks, strongest last. None requires trusting Platemaker's word.
+
+**1. Checksum (SHA-256)** — confirms the file is byte-for-byte what was published. Every release
+ships a `SHA256SUMS.txt`; compare it with your file's hash:
+
+```powershell
+Get-FileHash .\Platemaker-<version>-Setup.exe -Algorithm SHA256
+```
+
+**2. Provenance — proof GitHub itself built it from this repository.** Every release carries a
+GitHub **build-provenance attestation**: GitHub vouches that the file came out of this repo's
+release workflow, and records the exact source commit it was built from. This is stronger than a
+checksum, because you are not trusting a hash *we* published — GitHub is the witness.
+
+- **In a browser, nothing to install:** open the
+  [Attestations](https://github.com/ShadobaDev/Platemaker-qt/attestations) page. Each entry shows
+  the file it covers (name + SHA-256), the **source commit**, and the **workflow** that produced
+  it. If its SHA-256 matches your download's (from step 1), the attestation is about your file.
+- **On the command line** with the [GitHub CLI](https://cli.github.com/) — one check for integrity
+  and origin together:
+
+  ```powershell
+  gh attestation verify .\Platemaker-<version>-Setup.exe --repo ShadobaDev/Platemaker-qt
+  ```
+
+  `✓ Verification succeeded!` means the digest matches **and** the file was built by this repo's
+  `release.yml`.
+
+**3. Malware scan** — each installer is scanned on VirusTotal by the release workflow.
+
+Beyond the binary: the source is public, so you can read exactly what the app does or build it
+yourself, and Platemaker makes no network connections — the only links it contains point at GitHub.
 
 ## Linux
 
