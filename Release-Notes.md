@@ -10,6 +10,21 @@ Downloads are on the [Releases page](https://github.com/ShadobaDev/Platemaker-qt
 
 ---
 
+## 1.4.1 — requires libplatemaker 0.4.1
+
+A small hardening-and-fixes release.
+
+- **Drag-and-drop works over the whole project panel**, not just the input tile list — drop images
+  or a folder anywhere on the panel and they are added. See [[Projects|Manual-Projects]].
+- **Windows version metadata** — `Platemaker.exe` and the bundled `libplatemaker.dll` now show a
+  proper product name, version and publisher in Explorer's *Details* tab and tools like Process
+  Explorer, instead of blanks.
+- **Hardened DLL loading (Windows)** — the app restricts its DLL search path at startup to the
+  application folder and System32, closing a DLL-planting vector for an unsigned, DLL-heavy app.
+  Defence-in-depth beneath (not a replacement for) code signing; it does not change the SmartScreen
+  prompt. See [[Installation|Manual-Installation]].
+- libplatemaker moves to **0.4.1** (metadata only — no API change).
+
 ## 1.4.0 — requires libplatemaker 0.4.0
 
 Built for publishing the same pages to more than one platform, with better visibility into what a

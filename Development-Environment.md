@@ -10,7 +10,7 @@ Everything to install before the first build.
 | CMake | 3.21+ | Presets format v6 |
 | MSVC 2022 or MinGW (MSYS2) | — | Windows |
 | GCC / Clang | — | Linux |
-| libplatemaker | 0.4.0+ | See [Building](Development-Building) |
+| libplatemaker | 0.4.1+ | See [Building](Development-Building) |
 
 > **Toolchains cannot be mixed.** C++ has no standard ABI, so a library built with MSVC is not
 > usable from a MinGW-built GUI and vice versa. Whichever you choose, `libplatemaker` must be

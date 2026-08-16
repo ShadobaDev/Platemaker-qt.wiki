@@ -76,10 +76,11 @@ case-insensitive on Windows).
 Since 1.2.0, **Add all files from directory** re-opens at the folder you last scanned, so
 re-scanning or adding a sibling file no longer means navigating the tree from scratch.
 
-Since 1.3.0 you can also **drag files, or a whole folder, straight onto the Panels list**. A
-dropped folder is scanned the same way as *Add all files from directory* (top level, image files
-only). Dropping is additive and de-duplicating like the buttons, and counts as one undoable step
-(**Undo** is `Ctrl+Z`, in the Workspace menu — see [[Menu reference|Manual-Menu-Reference]]).
+Since 1.3.0 you can also **drag files, or a whole folder, onto the project** — and since 1.4.1
+anywhere on the panel counts, not just the tile list. A dropped folder is scanned the same way as
+*Add all files from directory* (top level, image files only). Dropping is additive and
+de-duplicating like the buttons, and counts as one undoable step (**Undo** is `Ctrl+Z`, in the
+Workspace menu — see [[Menu reference|Manual-Menu-Reference]]).
 
 ## Ordering
 

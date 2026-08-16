@@ -72,6 +72,12 @@ checksum, because you are not trusting a hash *we* published — GitHub is the w
 Beyond the binary: the source is public, so you can read exactly what the app does or build it
 yourself, and Platemaker makes no network connections — the only links it contains point at GitHub.
 
+Since 1.4.1 the executable and the bundled `libplatemaker.dll` also carry proper Windows version
+metadata, so Explorer's **Details** tab shows a real product name, version and publisher rather
+than blanks; and the app restricts its DLL search path at startup (application folder + System32
+only), which closes a DLL-planting vector for an unsigned, DLL-heavy app. Neither changes the
+SmartScreen prompt — they are defence-in-depth beneath it.
+
 ## Linux
 
 There is no Linux package. Building from source works — see
