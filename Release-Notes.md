@@ -10,6 +10,43 @@ Downloads are on the [Releases page](https://github.com/ShadobaDev/Platemaker-qt
 
 ---
 
+## 1.4.3 — requires libplatemaker 0.5.1
+
+A packaging refresh. Windows builds now use the **MSVC** toolchain, so the installer is smaller —
+the C++ runtime ships as small app-local files instead of a bundled ~25 MB redistributable, and the
+unused networking components are dropped. Qt is updated to **6.11.2**, and the About dialog now
+reports the build compiler and platform ("Built with … for …"). No change to how the app works.
+
+## 1.4.2 — requires libplatemaker 0.5.0
+
+The render-correctness release: camera photos, mixed image types, and Windows re-render reliability.
+
+- **Camera photos now render the right way up.** A photo taken in portrait (or any rotated
+  orientation) used to render on its side or upside-down, sometimes with a black band and split
+  across two files. Platemaker now reads each photo's rotation and renders it correctly — and such a
+  photo also **previews upright** in the input list. Artwork exported from a drawing app was never
+  affected; this fixes real camera/phone photos used as input. See [[Rendering|Manual-Rendering]].
+- **Mixing photos and screenshots no longer aborts a render.** A folder combining ordinary photos
+  (RGB) with images that carry transparency (RGBA) — e.g. a stray screenshot — used to kill the whole
+  render. Such a mix now renders through; transparency is kept for PNG/WebP output and flattened over
+  white for JPEG (which cannot carry it).
+- **Re-renders no longer fail with "unable to open for write" on Windows.** An intermittent
+  read/write race — most visible on the Webtoon profile, and behind the stale/black-band output
+  previews — is closed. A slice that genuinely cannot be written (its file held open by another
+  program) now reports cleanly instead of a cryptic error.
+- **Windows 10: the dark theme now applies to the whole window.** On Windows 10 the forced dark
+  scheme previously left the window shell (menu bar, docks, tabs) light while the dialogs stayed dark
+  — an unreadable mix. The whole window now renders a consistent dark. Windows 11 is unchanged.
+- **Adding a canvas profile no longer turns a whole project amber.** Creating a profile that matches
+  no page in a project now leaves that project untouched, instead of marking every tile out of date
+  with an alarming "state cannot be confirmed" prompt. When a canvas change *does* affect pages, the
+  reopen dialog is titled **Canvas profiles changed** and lists each project with the exact page count
+  it affects. See [[Canvas profiles|Manual-Canvas-Profiles]].
+- **Detaching and re-docking a panel no longer breaks the layout.** Floating the Workspace or Action
+  panel out and snapping it back used to wreck the window; the panels now return to where they were.
+- **Fixed:** a failed render shows a short *Render failed — see the action log* status; the full error
+  stays in the log instead of filling the status line.
+
 ## 1.4.1 — requires libplatemaker 0.4.1
 
 A small hardening-and-fixes release.

@@ -168,6 +168,21 @@ In this run four pages matched no *linked* profile, so each was rendered without
 log said so — naming the workspace profile (`Webtoon-2s`) that would have cropped them, had it
 been assigned. Every page rendered, and the project finished normally.
 
+## Camera photos and mixed inputs
+
+Platemaker's usual input is artwork exported from a drawing app, but it also handles ordinary
+photos as input.
+
+- **Rotated photos render the right way up.** A phone or camera photo stores its rotation as a tag
+  rather than in the pixels. Since 1.4.2 Platemaker reads that tag, so a portrait or sideways shot
+  renders upright instead of on its side (older builds rendered it rotated, sometimes with a black
+  band and split across two files). Such a photo also previews upright in the input list. Artwork
+  exported from a drawing app is unaffected — its orientation is already baked in.
+- **Photos and screenshots can be mixed.** Since 1.4.2 a chapter can combine ordinary photos with
+  images that carry transparency (a screenshot, a PNG with an alpha channel) without the render
+  aborting. Transparency is preserved for PNG and WebP output and flattened over white for JPEG,
+  which cannot carry it.
+
 ## After the render
 
 Slices are written to the project's output directory, named `output_001`, `output_002` and so

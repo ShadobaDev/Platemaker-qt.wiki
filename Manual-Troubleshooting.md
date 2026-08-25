@@ -28,6 +28,21 @@ pass of the manage dialog could end up sharing an internal identifier. Platemake
 this when loading a workspace, repairs it, and explains what changed. Afterwards some projects
 may show as out of sync; render them or press `F6` to settle it.
 
+**Camera photos render sideways, upside-down, or with a black band** *(fixed in 1.4.2)* — a
+rotated phone/camera photo used to ignore its rotation tag and render wrong, sometimes split
+across two files. Photos now render upright. See [[Rendering|Manual-Rendering]].
+
+**A render aborts when the folder mixes photos and screenshots** *(fixed in 1.4.2)* — mixing
+plain photos (RGB) with images that carry transparency (RGBA) used to kill the whole render. Such
+a mix now renders through.
+
+**Re-rendering fails with "unable to open for write" (Windows)** *(fixed in 1.4.2)* — an
+intermittent read/write race, most visible on the Webtoon profile, aborted a re-render. Fixed.
+
+**Windows 10: the window is a light/dark mix** *(fixed in 1.4.2)* — the forced dark theme left the
+menu bar, docks and tabs light while dialogs stayed dark. The whole window now renders dark on
+Windows 10.
+
 → [[Workspaces|Manual-Workspaces]]
 
 ## A canvas profile will not assign to a project

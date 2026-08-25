@@ -40,8 +40,8 @@ Three pages, in order, and you will have rendered your first chapter:
 
 | Item | Value |
 |---|---|
-| Application | Platemaker GUI **1.4.1** |
-| Requires | libplatemaker **0.4.1** or newer |
+| Application | Platemaker GUI **1.4.3** |
+| Requires | libplatemaker **0.5.1** (bundled — nothing to install separately) |
 | Downloads | [Releases](https://github.com/ShadobaDev/Platemaker-qt/releases) |
 | What changed | [Release notes](Release-Notes) |
 

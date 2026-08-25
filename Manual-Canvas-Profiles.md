@@ -49,6 +49,13 @@ the profile you probably meant to link. Assign it and re-render to get the crop.
 > that rendered without them only changes which pages get *cropped*, not which get *included* —
 > an unmatched page still renders, just without margins and flagged cyan.
 
+> **Since 1.4.2, adding a profile only marks the pages it actually affects.** Creating a profile
+> that matches no page in a project leaves that project up to date, instead of turning every tile
+> amber with a "state cannot be confirmed" prompt. When a canvas change *does* affect pages, the
+> reopen dialog is titled **Canvas profiles changed** and names each project with the exact page
+> count it touches. (A project last rendered by an older build shows *needs one re-render to
+> confirm* until its next render records each page's size.)
+
 ## What a canvas profile defines
 
 ![The Canvas Profile dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/Canvas_Profile_2S.png)
