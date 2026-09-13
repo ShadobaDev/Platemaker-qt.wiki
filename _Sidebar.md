@@ -41,3 +41,12 @@
 - [[Architecture|Development-Architecture]]
 - [[Releasing|Development-Releasing]]
 - [[Contributing|Development-Contributing]]
+
+**Strip editor**
+
+- [[Tool framework|Development-Strip-Editor]]
+- [[Property groups|Development-Strip-Editor-Properties]]
+- [[Object state & tool view|Development-Strip-Editor-Panels]]
+- [[History & undo|Development-Strip-Editor-History]]
+- [[Advisories & badges|Development-Advisories]]
+- [[Inputs & anchoring|Development-Anchoring]]
