@@ -3,8 +3,9 @@
 How the strip editor is put together: what a tool is, what an object is, and which panel is allowed
 to talk about which.
 
-> **Status — specification, not description.** Nothing on this page or the four that follow is built
-> yet. They specify increments **T1–T4**; the editor as it ships today has a four-value `Tool` enum and
+> **Status — mostly specification.** **T1 has landed**: `SkinProperties`, `StripEdit::SkinEditor`,
+> `PropertyGroupEditor` and the first test target exist. Everything else on this page and the four that
+> follow is planned. They specify increments **T1–T4**; the editor as it ships today has a four-value `Tool` enum and
 > a single properties panel. Pages describing what exists are marked as such, and each section below
 > says plainly what is current and what is planned. Later increments (nesting, the tool registry,
 > roles at runtime, multi-selection) are sketched here but deliberately not specified — see
@@ -147,8 +148,8 @@ Specified in detail on the pages below:
 
 | | Increment | Ends with |
 |---|---|---|
-| **T1** | Property groups become structs; one editor (Skin) is cut out of the bubble panel; its ownership test is written | identical behaviour, the contract proven once |
-| **T2** | The remaining groups; the bubble panel becomes an assembly and disappears; ③ becomes collapsible sections; ④ becomes the tool's options | the seat enum is deleted |
+| **T1** ✅ | The **first** property group becomes a struct — Skin — with its own editor cut out of the bubble panel, and its ownership test | identical behaviour, the contract proven once |
+| **T2** | The remaining groups, each arriving with its own editor; the bubble panel becomes an assembly and disappears; ③ becomes collapsible sections; ④ becomes the tool's options | the seat enum is deleted |
 | **T3** | The editor's own `QUndoStack`, joined to the existing `QUndoGroup` | undo is visible where it happens |
 | **T4** | Advisories, `widgets/badge/`, the status bar, and the render gate | a render can no longer silently drop lettering |
 

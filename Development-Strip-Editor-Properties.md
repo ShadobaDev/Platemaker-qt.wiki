@@ -3,9 +3,9 @@
 Everything editable about an object, cut into named slices that one editor each is responsible for —
 and the contract that stops two editors overwriting each other.
 
-> **Status — specification (T1, T2).** Today `TextArtifact` is one flat struct and one 867-line panel
-> edits all of it. See [[the framework overview|Development-Strip-Editor]] for what is built and what
-> is not.
+> **Status — T1 landed, T2 planned.** `SkinProperties`, `StripEdit::SkinEditor` and
+> `tests/gui-unit-tests/` exist. The remaining groups are still fields on `TextArtifact`, still edited
+> by the bubble panel. See [[the framework overview|Development-Strip-Editor]].
 
 ## What a group is
 
@@ -19,13 +19,16 @@ there is exactly one and it can be emptied but not removed.
 ## The structs
 
 ```cpp
-struct ShapeProperties { Shape shape; };
-struct SkinProperties  { QColor fill, stroke; int strokeWidth; };
-struct StyleProperties { Style style; qreal amount; };
+struct SkinProperties  { QColor fill, stroke; int strokeWidth; };           // built
+struct ShapeProperties { Shape shape; };                                    // planned
+struct StyleProperties { Style style; qreal amount; };                      // planned
 struct TextProperties  { QString text, family; int px; bool bold; int align;
-                         QColor colour, outline; int outlineWidth; };
-struct TailProperties  { QPointF tip; qreal baseWidth, bend; };
+                         QColor colour, outline; int outlineWidth; };       // planned
+struct TailProperties  { QPointF tip; qreal baseWidth, bend; };             // planned
 ```
+
+Groups arrive **one at a time, each with its editor**, rather than as one rename landing ahead of the
+code that would use them. A struct with no owner is a rename; a struct with an owner is the contract.
 
 An object is its groups plus its children. `TextProperties` is **shared** by a bubble, a caption and a
 standalone text object rather than each kind carrying its own copy of the same six fields —
@@ -88,15 +91,20 @@ whose balloon and lettering are both black, with only the letters' outline in vi
 ## The write contract
 
 ```cpp
-class PropertyGroupEditor {
+class PropertyGroupEditor : public QWidget {
 public:
+    using Subjects = QList<const TextArtifact*>;
+
     virtual PropertyGroup group() const = 0;
 
     //! Show these values. Called by the framework; never emits.
-    virtual void bind(std::span<Object* const> subjects) = 0;
+    virtual void bind(const Subjects& subjects) = 0;
 
     //! Write ONLY this group's properties into `target`. The single write path.
-    virtual void applyTo(Object& target) const = 0;
+    virtual void applyTo(TextArtifact& target) const = 0;
+
+    //! The single-subject case, which is every caller until multi-selection lands.
+    void bindOne(const TextArtifact& subject);
 
 signals:
     void edited();     //!< continuous — live preview, no history step
@@ -125,8 +133,10 @@ object and writes the whole copy back on every control change, which is why the 
 fresh copy into it by hand after a canvas resize. Every additional editor would multiply those
 hand-written re-syncs, and each one is a place to forget.
 
-`bind()` takes a span, not a pointer, **from the first line of code**. Retrofitting many-subject support
-into nine editors later is the expensive version.
+`bind()` takes a **list**, not a pointer, **from the first line of code**. Retrofitting many-subject
+support into nine editors later is the expensive version. It is a `QList` rather than a `std::span`
+because the GUI builds as C++17 — `qt_standard_project_setup()`'s default — and nothing here is worth a
+standard bump for.
 
 ## Roles
 
@@ -205,8 +215,13 @@ It catches exactly the class of bug that has shipped three times in this editor 
 field that was not its own. It needs one small CMake target and the discipline of keeping L1 free of
 `QWidget` — and it is written at **T1**, with the first group, when it is one test rather than nine.
 
-<!-- TODO: once the target exists, correct Development.md, which currently states the GUI has no
-     automated tests. -->
+The target is `tests/gui-unit-tests/`, off by default so an ordinary Qt Creator build is unaffected:
+
+```
+cmake -S . -B build/tests -DPLATEMAKER_GUI_BUILD_TESTS=ON
+cmake --build build/tests --target platemaker-gui-tests
+ctest --test-dir build/tests
+```
 
 ---
 

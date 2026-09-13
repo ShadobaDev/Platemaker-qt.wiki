@@ -71,8 +71,10 @@ These pages cover the GUI. For the library itself, the
 
 ## Status of this project
 
-There is **no build/test CI** — nothing compiles or exercises your change on push — and the GUI
-has **no automated tests**; verification is manual. The project is also not currently seeking
+There is **no build/test CI** — nothing compiles or exercises your change on push. The GUI has a
+small unit-test target covering the property model (`tests/gui-unit-tests/`, off by default — see
+[[Property groups|Development-Strip-Editor-Properties]]); everything involving a window is verified
+manually. The project is also not currently seeking
 contributors — see [[Contributing|Development-Contributing]] before starting work you would like
 merged.
 
