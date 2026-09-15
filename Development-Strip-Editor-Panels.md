@@ -3,8 +3,11 @@
 The two panels that used to be one, the tree that used to be a list, and the rule that keeps them from
 becoming the same thing again.
 
-> **Status — specification (T2, T5).** The panel split is T2; the object tree with nested rows is T5.
-> See [[the framework overview|Development-Strip-Editor]].
+> **Status — ③ and ④ built; ⑤ nests the strip's pages and a bubble's tails.** `ObjectStatePanel`,
+> `StripStatePanel`, `ToolOptionsPanel`, `PresetStore` and the tree exist; the strip is pinned last with its
+> pages under it, and a bubble's tails under it. A bubble's text gets **no** row: it is a property group
+> (Q38). A selected tail shows only its own section in ③ — width, bend, *Delete tail*. See
+> [[the framework overview|Development-Strip-Editor]].
 
 ## Two questions, two panels
 
@@ -26,7 +29,9 @@ they mean.
 
 A breadcrumb naming the subject, then one **collapsible section per property group** the selection has.
 No tabs: there is only one kind of thing in this panel, so a tab strip would be navigation without a
-destination.
+destination. Qt has no collapsible container, so `widgets/collapsiblesection/` supplies one — a
+disclosure arrow over a content widget, rather than a checkable `QGroupBox`, whose checkbox means
+*enabled* and reads as "turn this off".
 
 - **Collapsed by default.** Expanding is manual and the state persists across selection changes of the
   same kind, because the editors are updated in place rather than rebuilt.
@@ -36,12 +41,29 @@ destination.
   short line saying so. It is not hidden and the panel does not become something else.
 - **Mixed values** are shown as `Mixed` rather than as one object's value standing in for all.
 
+**Which sections exist comes from the selected object's kind**, and nothing else. A shapeless text
+object has no fill to edit and no tail to grow, so Skin, Style and Tails are **absent** — not greyed. A
+greyed control promises something deferred; these are not deferred, they are not part of that object.
+The same rule scales to a multi-selection: the sections are those the selection has **in common**, and
+a selection with nothing in common shows an empty panel saying so.
+
+Two things keep that from making the panel restless:
+
+- **Group order is fixed** (Shape · Skin · Style · Text · Tails), so a group present on both the old and
+  the new selection stays where it was.
+- **Editors are updated in place**, never rebuilt, so expansion, scroll position and keyboard focus
+  survive a selection change.
+
+Together they mean the panel does not move when one balloon is selected after another — which is almost
+every selection — and moves exactly when the *kind* changes, which is worth seeing.
+
 What it never does:
 
 - **It is never hidden.** A tool that authors nothing does not remove it. Hiding it resizes the canvas,
   so the strip jumps sideways whenever the tool changes.
 - **It never belongs to a tool.** Selecting the grade tool leaves the selected balloon's properties on
-  screen, because the subject of an edit changed, not the object.
+  screen, because the subject of an edit changed, not the object. Picking the Text tool does not strip a
+  selected balloon down to its lettering — that was real, and it was an effect with no visible cause.
 
 ## ④ Tool view
 
@@ -59,6 +81,11 @@ into the pair.
 
 Choosing a preset **fills** the properties it covers. Nothing is locked and no unlock step exists — the
 artist carries straight on into fine-tuning, which is the point of starting from a preset.
+
+The picker here sets what the **next** object starts from. Restyling one that already exists is a
+different act and has its own place: *Apply preset ▸* on the object's context menu. Both go through
+`PresetStore::applied()`, the one function that knows what a preset does not carry — the lettering, the
+box, the tails and the style seed all survive.
 
 The picker therefore stops claiming anything, and a **badge** reports the truth:
 
@@ -88,7 +115,6 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 
 ```
 ▸ 🗨  "Nie wiem, co się dzieje…"        a bubble
-   • Text
    • Tail 1
    • Tail 2
 ▪ logo.svg                              imported artwork
@@ -102,9 +128,14 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 - **Nesting is structural and is not reorderable** — a tail belongs to its balloon.
 - **Everything is collapsed by default** and expands manually. Forty pages under the strip would
   otherwise be forty rows of noise.
-- **The strip is an object**, pinned at the bottom, not movable and not deletable but selectable.
-  Selecting it puts colour correction into ③; expanding it lists the pages, and selecting a page is how
-  that page is excluded from the grade.
+- **The strip is an object**, pinned at the bottom — it cannot be moved, deleted or muted, but it can be
+  selected. Selecting it shows in ③ its pages and the colour adjustments applied to it, each with *Edit*
+  (reopens it in the Grade tool) and *Remove*; expanding it lists the pages, and selecting a page is how
+  that page is excluded from the grade. The strip and its pages get their own panel, `StripStatePanel`,
+  because nothing about them is a `TextArtifact`.
+- **The Grade tool's ④ page is an image editor's colour menu**: the adjustments listed, the chosen one's controls
+  below, applied live to the selection. It can act on the strip only; with anything else selected it
+  says why and offers *Select the strip*, and picked with nothing selected it selects the strip itself.
 - **Rows carry reporting badges** — blend mode when it is not `Over`, muted, the preset name, unanchored.
   These use a neutral tone: they report, they do not advise.
 

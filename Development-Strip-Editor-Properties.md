@@ -3,9 +3,10 @@
 Everything editable about an object, cut into named slices that one editor each is responsible for —
 and the contract that stops two editors overwriting each other.
 
-> **Status — T1 landed, T2 planned.** `SkinProperties`, `StripEdit::SkinEditor` and
-> `tests/gui-unit-tests/` exist. The remaining groups are still fields on `TextArtifact`, still edited
-> by the bubble panel. See [[the framework overview|Development-Strip-Editor]].
+> **Status — built.** All five groups and their editors exist, one tail is a group of its own
+> (`TailProperties`), and `tests/gui-unit-tests/` checks every one. The editors are shown by the
+> object-state and tool-option panels. See
+> [[the framework overview|Development-Strip-Editor]].
 
 ## What a group is
 
@@ -19,16 +20,25 @@ there is exactly one and it can be emptied but not removed.
 ## The structs
 
 ```cpp
-struct SkinProperties  { QColor fill, stroke; int strokeWidth; };           // built
-struct ShapeProperties { Shape shape; };                                    // planned
-struct StyleProperties { Style style; qreal amount; };                      // planned
-struct TextProperties  { QString text, family; int px; bool bold; int align;
-                         QColor colour, outline; int outlineWidth; };       // planned
-struct TailProperties  { QPointF tip; qreal baseWidth, bend; };             // planned
+struct ShapeProperties { enum class Kind { None, Speech, … }; Kind kind; };
+struct SkinProperties  { QColor fill, stroke; int strokeWidth; };
+struct StyleProperties { enum class Kind { Clean, Marker, Ink }; Kind kind; qreal amount; };
+struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour; };
+struct TailsProperties { QList<Tail> items; };
+struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
 ```
 
-Groups arrive **one at a time, each with its editor**, rather than as one rename landing ahead of the
-code that would use them. A struct with no owner is a rename; a struct with an owner is the contract.
+`TextArtifact` composes them, and keeps `Shape` and `Style` as aliases for the enums that moved into
+their groups — so every existing `TextArtifact::Shape::Speech` still compiles and every persisted name
+is untouched.
+
+**Two properties belong to no group**, which is what stops a preset copying them: `box`, which belongs
+to the object rather than to its look, and `styleSeed`, which is set once when a balloon is placed. A
+seed inside `StyleProperties` would be written by every applyTo(), and a chapter of marker balloons
+would wear one repeated wobble.
+
+Groups arrived **with their editors**, not as a rename landing ahead of the code that would use them:
+a struct with no owner is a rename; a struct with an owner is the contract.
 
 An object is its groups plus its children. `TextProperties` is **shared** by a bubble, a caption and a
 standalone text object rather than each kind carrying its own copy of the same six fields —
@@ -58,7 +68,8 @@ One group owns each property. Nothing else may write it.
 | **Skin** | `fill`, `stroke`, `strokeWidth` | bubbles, captions |
 | **Style** | `style`, `amount` — **not the seed** | bubbles, captions |
 | **Text** | text, family, size, bold, align, colour, outline + width | bubbles, captions, standalone text |
-| **Tail** | `tip`, `baseWidth`, `bend` | each tail object |
+| **Tails** | the list — how many, and each tail's values when one is added | bubbles |
+| **Tail** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |
 | **Colour correction** | brightness, contrast, saturation, curves | the strip object |
 | **Page exclusion** | one flag | each page object |
 
@@ -128,6 +139,15 @@ Two guarantees, structural rather than by discipline:
 2. **No editor can clobber with a stale copy** — the base is re-read immediately before the patch, every
    time.
 
+**Reading the target is allowed; writing outside the group is not.** `TailListEditor::applyTo()` reads
+the shape, because a shapeless artifact has nothing to grow a tail from, and still writes only the tails.
+`TailEditor::applyTo()` reads its tail's tip, so a spin box cannot undo a drag made since, and writes only
+that tail.
+
+One ordering rule follows from that, and it is the only one: **apply Shape before Tails.** Nothing else
+in the five can collide, because no property has two owners.
+   time.
+
 The second matters because the current panel does the opposite: it keeps a whole copy of the selected
 object and writes the whole copy back on every control change, which is why the controller has to push a
 fresh copy into it by hand after a canvas resize. Every additional editor would multiply those
@@ -163,12 +183,18 @@ Two consequences:
 
 ## Multi-selection
 
-The panel shows the **union of roles** present in the selection. A role no selected object carries is
-not shown; a property whose value differs across the selection reads **Mixed**; editing it writes to
-every selected object carrying that role.
+The panel shows the roles the selection has **in common** — the intersection, not the union. A property
+whose value differs across the selection reads **Mixed**; editing it writes to every selected object.
+A selection with nothing in common shows an empty panel saying so, which is a legitimate state.
 
-This is Figma's and Illustrator's behaviour rather than Blender's *edit the active object, then copy to
-selected*. A letterer selecting five balloons to recolour them expects one action.
+The intersection rather than the union, because the panel describes what the selection *is*: showing a
+fill for a group of objects only some of which have one would be the greyed-control lie again, one level
+up. What the union is for has a better home — an **applicator tool** applies its value to everything it
+hits that can take it, which is the bulk operation without the dishonest panel.
+
+Editing still writes to every selected object at once, which is the half of Figma's behaviour worth
+having: a letterer selecting five balloons to recolour them expects one action, not Blender's *edit the
+active object, then copy to selected*.
 
 ## Reconciling on a selection change
 

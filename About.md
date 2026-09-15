@@ -38,7 +38,7 @@ If you work in Clip Studio Paint there is a route already: build one very long p
 export it as slices at a set size. Everywhere else — Procreate included — there is not.
 
 The usual workaround is a chain of manual steps. Draw several long pages. Resize each one by
-hand in something like GIMP so its height divides cleanly. Feed them one at a time to an
+hand in an image editor so its height divides cleanly. Feed them one at a time to an
 online slicer. And because each page is sliced on its own, plan its length *in advance* so
 that after resizing it yields a whole number of equal panels. Get the arithmetic wrong and
 you are back at the start.

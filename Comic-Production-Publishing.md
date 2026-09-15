@@ -45,7 +45,7 @@ Two different things, handled differently.
 - **The cover page** is just artwork, so it goes through Platemaker like any other page — add it
   as the **first input** of the chapter and it is sliced along with everything else.
 - **The thumbnail** is not part of the chapter and Platemaker has no part in it. Make it
-  separately; GIMP is enough.
+  separately; any image editor is enough.
 
 <!-- TODO: thumbnail dimensions, once you settle on them. -->
 

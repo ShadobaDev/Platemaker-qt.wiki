@@ -53,7 +53,7 @@ planned rather than built**; each says so at the top and names the increment it 
 | [Tool framework](Development-Strip-Editor) | Vocabulary, layers, the regions, the increments |
 | [Property groups](Development-Strip-Editor-Properties) | The structs, ownership, roles, the write contract, the tests |
 | [Object state and tool view](Development-Strip-Editor-Panels) | What each panel contains, presets and their badge |
-| [History and undo](Development-Strip-Editor-History) | The editor's own undo stack |
+| [History and undo](Development-Strip-Editor-History) | One undo history per project, and how a step shows itself |
 | [Advisories and badges](Development-Advisories) | Status-bar advisories, `widgets/badge/` — application-wide |
 | [Inputs and anchoring](Development-Anchoring) | Replacing a page, unanchored objects, the render gate |
 

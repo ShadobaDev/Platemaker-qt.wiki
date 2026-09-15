@@ -3,13 +3,11 @@
 How the strip editor is put together: what a tool is, what an object is, and which panel is allowed
 to talk about which.
 
-> **Status — mostly specification.** **T1 has landed**: `SkinProperties`, `StripEdit::SkinEditor`,
-> `PropertyGroupEditor` and the first test target exist. Everything else on this page and the four that
-> follow is planned. They specify increments **T1–T4**; the editor as it ships today has a four-value `Tool` enum and
-> a single properties panel. Pages describing what exists are marked as such, and each section below
-> says plainly what is current and what is planned. Later increments (nesting, the tool registry,
-> roles at runtime, multi-selection) are sketched here but deliberately not specified — see
-> [Increments](#increments).
+> **Status — T1–T5 have landed.** The property groups and their editors, the two panels, the preset
+> store, one history per project, advisories, and the object stack as a tree whose rows include the
+> strip, its pages and a bubble's tails. Each section below says plainly what is current and what is
+> planned; the later increments (the tool registry, roles at runtime, multi-selection, presets
+> re-seated) are sketched here but deliberately not specified — see [Increments](#increments).
 
 ## Why there is a framework at all
 
@@ -42,8 +40,7 @@ There is **no separate type for a nested object**. A tail is an `Object` whose p
 page is an `Object` whose parent is the strip. Nesting is a position in the tree, not a kind of thing.
 
 What separates a **nested object** from a **property group** is one test: *can there be several of it,
-and can one be deleted?* A tail can — which is why a tail cannot be deleted today, there being no way
-to say which one. A fill colour cannot. A bubble's text cannot either: there is exactly one, and it can
+and can one be deleted?* A tail can, so a tail is selected and deleted on its own. A fill colour cannot. A bubble's text cannot either: there is exactly one, and it can
 be emptied but not removed, so it is a group.
 
 **Tools are stateless; objects carry state.** A tool that appears to remember something — the preset it
@@ -137,10 +134,15 @@ selected the breadcrumb reads `3 objects` and hovering lists them.
 Canvas clicks select **outermost first**: click a bubble and you get the bubble; click again, or click a
 tail handle, and you get the tail.
 
+**Selection belongs to the canvas, not to a tool.** Every object is selectable, movable and resizable
+under every tool — a tool decides what a *placement* creates, never whether what is already there can be
+touched. The one exception is an unanchored object, which is not on the strip and so has nothing to be
+selected on.
+
 Nested objects carry a **GUI-local handle**, never a workspace uid — uids belong to the library and a
-tail is not independently addressable there. An index alone is not enough: deleting tail 0 renumbers
-tail 1, so anything holding "tail 1" would follow the wrong one. A session-local counter, never
-persisted, closes that.
+tail is not independently addressable there. A tail's handle is its **index** (Q60). Deleting tail 0
+renumbers tail 1, but nothing is left holding "tail 1": undo restores whole states, and a selection whose
+bubble changes its number of tails moves up to the bubble.
 
 ## Increments
 
@@ -149,13 +151,19 @@ Specified in detail on the pages below:
 | | Increment | Ends with |
 |---|---|---|
 | **T1** ✅ | The **first** property group becomes a struct — Skin — with its own editor cut out of the bubble panel, and its ownership test | identical behaviour, the contract proven once |
-| **T2** | The remaining groups, each arriving with its own editor; the bubble panel becomes an assembly and disappears; ③ becomes collapsible sections; ④ becomes the tool's options | the seat enum is deleted |
-| **T3** | The editor's own `QUndoStack`, joined to the existing `QUndoGroup` | undo is visible where it happens |
-| **T4** | Advisories, `widgets/badge/`, the status bar, and the render gate | a render can no longer silently drop lettering |
+| **T2a** ✅ | The remaining four groups — shape, style, text, tails — each with its editor and its ownership test; the bubble panel becomes an assembly of five | identical behaviour, no property left unowned |
+| **T2b-1** ✅ | ③ becomes `ObjectStatePanel`: collapsible sections, sections chosen by the selected object's kind, and the seat enum deleted | the two panels are two classes |
+| **T2b-2** ✅ | `PresetStore` becomes a model, ④ becomes `ToolOptionsPanel`, *Apply preset ▸* lands on the object's context menu, and the bubble panel is deleted | presets are a store, not a panel's field |
+| **T3** ✅ | One history per project, owned by `MainWindow` and alive for the session; typed steps, each reaching into one half of the document; undo raises and flashes the dock showing it | undo is visible where it happens, in the order things were done, and closing a window keeps it |
+| **T4** ✅ | Advisories, `widgets/badge/`, the status bar and a floating editor's own strip, the render gate, *Replace file…*, the delete-time warning and *Re-anchor to ▸* | a render can no longer silently drop lettering |
+| **T5a** ✅ | The object stack becomes a tree — flat, updated in place, drops only between rows | nothing visible changes but the widget |
+| **T5b-1** ✅ | The strip and its pages in the tree, selectable; ③ shows them; a page can be excluded from colour correction | U11 |
+| **T5b-2** ✅ | The Grade tool as an image editor's colour menu, acting on the selection; the strip's applied adjustments reopenable and removable; the undo step named by its maker | adjustments are chosen per object |
+| **T5c** ✅ | Tails as objects: a row per tail, a handle press selecting its tail, the per-tail editor, *Add tail* on the bubble, *Delete tail* | U3 |
 
-Sketched here, specified when each approaches: **T5** nesting (tails and pages become objects, the stack
-becomes a tree), **T6** the tool registry and the two-faced tools, **T7** roles and multi-selection at
-runtime, **T8** presets re-seated, tree rows, the context menu.
+Sketched here, specified when each approaches: **T6** the tool registry and the two-faced tools, **T7**
+roles and multi-selection at runtime — which is what *U7*, selecting a tail of one bubble and the body of
+another, waits for — and **T8** presets re-seated, tree rows, the context menu.
 
 T4 sits earlier than its dependencies would require. It is the only item in this plan that prevents a
 *wrong deliverable* rather than an awkward one, and it depends on nothing above it.
@@ -166,7 +174,7 @@ T4 sits earlier than its dependencies would require. It is the only item in this
 |---|---|
 | [Property groups](Development-Strip-Editor-Properties) | The structs, ownership, roles, the write contract, the tests |
 | [Object state and tool view](Development-Strip-Editor-Panels) | What ③, ④ and ⑤ contain, presets and their badge |
-| [History and undo](Development-Strip-Editor-History) | The editor's own stack, what a command carries |
+| [History and undo](Development-Strip-Editor-History) | One history per project, typed steps, dock attention |
 | [Advisories and badges](Development-Advisories) | The registry, the status bar, `widgets/badge/` |
 | [Inputs and anchoring](Development-Anchoring) | Replacing a page, unanchored objects, the render gate |
 
