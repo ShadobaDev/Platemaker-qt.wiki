@@ -38,7 +38,9 @@ disclosure arrow over a content widget, rather than a checkable `QGroupBox`, who
 - **The breadcrumb is the whole answer to "what am I editing"** — `strip / bubble#7 / tail#2`, or
   `3 objects` with the list on hover.
 - **Empty is a legitimate state.** Nothing selected, or a selection with no roles in common, shows a
-  short line saying so. It is not hidden and the panel does not become something else.
+  short line saying so. It is not hidden and the panel does not become something else. A multi-selection
+  reads *N objects*; until the union of roles is built it shows no sections, because one object's values
+  under that heading would be a control acting on something other than what the panel names.
 - **Mixed values** are shown as `Mixed` rather than as one object's value standing in for all.
 
 **Which sections exist comes from the selected object's kind**, and nothing else. A shapeless text
@@ -72,10 +74,15 @@ be": a preset picker, the groups the preset fills, and the application's primary
 For a tool that creates nothing — a transform mode — they are its own settings, such as whether scaling
 keeps aspect.
 
-**The colour pair is global to the tools** and always visible here. It is entirely independent of the
-per-object colours in ③: setting a balloon's fill does not change the global pair, and changing the
-global pair does not touch any object. The **eyedropper** tool is how a colour moves from the canvas
-into the pair.
+**The colour pair is global to the tools**, and it lives in the tool **column**, under the tiles —
+not on ④'s page, which swaps with the tool: furniture that vanishes under the Grade tool is not
+furniture. It is entirely independent of the per-object colours in ③: setting a balloon's fill does
+not change the pair, and changing the pair does not touch any object. The **eyedropper** is how a
+colour moves from the canvas into it, and it takes what is drawn — through the grade, and from the
+balloons on the page as readily as from the paper. The **colour tool** is how a colour moves back
+out: the left button paints with the primary and Shift with the secondary, and what changes is
+**what is under the pointer** — the lettering, the outline, or the fill. The right button stays the
+context menu’s.
 
 ### Presets populate; they do not lock
 

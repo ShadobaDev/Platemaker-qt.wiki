@@ -139,6 +139,12 @@ Two guarantees, structural rather than by discipline:
 2. **No editor can clobber with a stale copy** — the base is re-read immediately before the patch, every
    time.
 
+**A set is written property by property.** `applyTo()` writes a whole group, which is right for one
+object and wrong for several — it would stamp the first object's other values onto the rest. So
+`applyEditedTo()` writes only what the artist has **touched** since `bind()`, and the panel binds each
+group to the objects that carry it: the skin group to the shaped ones, the lettering's colour to all of
+them. That is what a **role** is, built rather than described.
+
 **Reading the target is allowed; writing outside the group is not.** `TailListEditor::applyTo()` reads
 the shape, because a shapeless artifact has nothing to grow a tail from, and still writes only the tails.
 `TailEditor::applyTo()` reads its tail's tip, so a spin box cannot undo a drag made since, and writes only
