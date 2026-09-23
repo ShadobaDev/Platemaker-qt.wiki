@@ -68,8 +68,8 @@ One group owns each property. Nothing else may write it.
 | **Skin** | `fill`, `stroke`, `strokeWidth` | bubbles, captions |
 | **Style** | `style`, `amount` — **not the seed** | bubbles, captions |
 | **Text** | text, family, size, bold, align, colour, outline + width | bubbles, captions, standalone text |
-| **Tails** | the list — how many, and each tail's values when one is added | bubbles |
-| **Tail** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |
+| **Tail** | the list — how many, and each tail's values when one is added | bubbles |
+| **TailItem** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |
 | **Colour correction** | brightness, contrast, saturation, curves | the strip object |
 | **Page exclusion** | one flag | each page object |
 

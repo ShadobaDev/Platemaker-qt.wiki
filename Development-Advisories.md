@@ -156,8 +156,10 @@ solution.
 
 ## `widgets/badge/`
 
-Badge painting exists today inside `profilepickerdialog.cpp` as a delegate. A delegate paints inside an
-item view; a status bar needs a widget. The extraction serves both:
+Badge painting used to live only inside `profilepickerdialog.cpp`'s own delegate — but a delegate paints
+inside an item view, and a status bar needs a widget. `widgets/badge/` serves both: `BadgeItemDelegate`
+is now shared by every item view that shows badges (including `profilepickerdialog.cpp`), and
+`makeBadge()` gives the status bar and floating editors a standalone widget from the same description:
 
 ```cpp
 struct Badge {
@@ -180,7 +182,8 @@ QSize        badgeSize(const Badge&, const QFont& base);
 void         paintBadge(QPainter&, QRect, const Badge&, const QFont& base);  // one chip
 QList<QRect> layOutBadges(QPainter*, const QFont& base, const QList<Badge>&, // a run of them
                           int left, int top, int lineHeight, int right);
-QWidget*     makeBadge(const Badge&, QWidget* parent = nullptr);             // for the status bar
+QWidget*     makeBadge(const Badge&, QWidget* parent = nullptr,              // for the status bar;
+                       std::function<void()> onClick = {});                  // onClick makes it a button
 ```
 
 **Four colours, three of them optional**, each defaulting from the fill — which is what keeps every
@@ -210,7 +213,9 @@ on the view — so a view grows per-badge tooltips by using a delegate that has 
 learn anything. The delegate asks `layOutBadges()` with a null painter, which is why the chip that
 answers cannot be a different chip from the one on screen.
 
-A `makeBadge()` widget needs none of this: it carries its own tooltip like any other widget.
+A `makeBadge()` widget needs none of this: it carries its own tooltip like any other widget. Given an
+`onClick`, it becomes a button with a pointing-hand cursor — how a status-bar chip that only reports a
+problem also offers the way out of it.
 
 A badge's `text` is four words; its `detail` is the sentence explaining what is misconfigured and what
 to do. Neither is optional for an Error.
