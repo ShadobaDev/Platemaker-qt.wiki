@@ -45,12 +45,11 @@ Full setup: [[Environment|Development-Environment]].
 ## Strip editor and the tool framework
 
 A separate group of pages specifies the strip editor's tool framework — how tools, objects and property
-groups relate, and which panel is allowed to talk about which. **These pages describe work that is
-planned rather than built**; each says so at the top and names the increment it belongs to.
+groups relate, and which panel is allowed to talk about which.
 
 | Page | Covers |
 |---|---|
-| [Tool framework](Development-Strip-Editor) | Vocabulary, layers, the regions, the increments |
+| [Tool framework](Development-Strip-Editor) | Vocabulary, layers, the regions |
 | [Property groups](Development-Strip-Editor-Properties) | The structs, ownership, roles, the write contract, the tests |
 | [Object state and tool view](Development-Strip-Editor-Panels) | What each panel contains, presets and their badge |
 | [History and undo](Development-Strip-Editor-History) | One undo history per project, and how a step shows itself |

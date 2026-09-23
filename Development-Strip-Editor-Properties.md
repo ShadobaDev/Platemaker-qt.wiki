@@ -28,8 +28,8 @@ struct TailsProperties { QList<Tail> items; };
 struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
 ```
 
-`TextArtifact` composes them, and keeps `Shape` and `Style` as aliases for the enums that moved into
-their groups — so every existing `TextArtifact::Shape::Speech` still compiles and every persisted name
+`Artifact` composes them, and keeps `Shape` and `Style` as aliases for the enums that moved into
+their groups — so every existing `Artifact::Shape::Speech` still compiles and every persisted name
 is untouched.
 
 **Two properties belong to no group**, which is what stops a preset copying them: `box`, which belongs
@@ -104,7 +104,7 @@ whose balloon and lettering are both black, with only the letters' outline in vi
 ```cpp
 class PropertyGroupEditor : public QWidget {
 public:
-    using Subjects = QList<const TextArtifact*>;
+    using Subjects = QList<const Artifact*>;
 
     virtual PropertyGroup group() const = 0;
 
@@ -112,10 +112,10 @@ public:
     virtual void bind(const Subjects& subjects) = 0;
 
     //! Write ONLY this group's properties into `target`. The single write path.
-    virtual void applyTo(TextArtifact& target) const = 0;
+    virtual void applyTo(Artifact& target) const = 0;
 
     //! The single-subject case, which is every caller until multi-selection lands.
-    void bindOne(const TextArtifact& subject);
+    void bindOne(const Artifact& subject);
 
 signals:
     void edited();     //!< continuous — live preview, no history step

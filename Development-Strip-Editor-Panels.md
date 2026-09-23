@@ -139,12 +139,17 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
   selected. Selecting it shows in ③ its pages and the colour adjustments applied to it, each with *Edit*
   (reopens it in the Grade tool) and *Remove*; expanding it lists the pages, and selecting a page is how
   that page is excluded from the grade. The strip and its pages get their own panel, `StripStatePanel`,
-  because nothing about them is a `TextArtifact`.
+  because nothing about them is an `Artifact`.
 - **The Grade tool's ④ page is an image editor's colour menu**: the adjustments listed, the chosen one's controls
   below, applied live to the selection. It can act on the strip only; with anything else selected it
   says why and offers *Select the strip*, and picked with nothing selected it selects the strip itself.
 - **Rows carry reporting badges** — blend mode when it is not `Over`, muted, the preset name, unanchored.
   These use a neutral tone: they report, they do not advise.
+- **Imported artwork is an `AssetObject`, not a bubble with nothing filled in.** *Import artwork…* copies
+  the file into `overlays/` as `art-<sha16>.<ext>` and registers it with a picture record — no authoring
+  sidecar, so its drawing is not ours to re-type — but it is otherwise placed, moved, re-anchored, muted,
+  resized, lettered and rendered like any other object, and ③ shows it the same `ObjectStatePanel` as
+  everything else, gated by which property groups the record carries.
 
 Selecting a row, clicking the object on the canvas, and the breadcrumb in ③ are three views of one
 selection and always agree.
