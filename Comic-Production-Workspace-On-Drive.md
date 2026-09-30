@@ -47,9 +47,17 @@ If you would rather keep them, nothing stops you putting the output directory on
 The typical split is one machine per job — drawing on the iPad, rendering on the PC — and in
 that arrangement nothing contends, because only one of them ever touches the workspace.
 
-If you did render from two PCs against the same synced workspace, the usual cloud-storage rules
-apply: it is a single JSON file, so two machines editing it produce a conflict copy rather than
-a merge. Work on one at a time.
+If you do open the same synced workspace from two computers, Platemaker now tells you rather than
+letting Drive silently fork it: the second one to open sees *"Open on \<host\> since \<time\>"*,
+with the option to take over if the first computer is actually off or has crashed. Taking over
+stops the first computer's Platemaker from saving the moment it next tries, and it is told so. The
+usual advice still holds — work on one at a time — this just makes it hard to do otherwise by
+accident.
+
+A **conflict copy** (Drive's own `Chapter_002 (1).platemaker.json`, made when both computers
+manage to write at once) is caught the same way opening the folder is checked at all: Platemaker
+refuses to open a folder holding more than one workspace file, lists them with their last-saved
+time, and asks which one to keep. Choosing sends the other to the Recycle Bin.
 
 ## Sync completeness
 

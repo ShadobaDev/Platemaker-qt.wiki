@@ -10,7 +10,7 @@ Symptoms, causes and fixes. If nothing here matches, open an
 ## If you are running an older version
 
 These three are fixed. They are listed because an older build still shows them — check
-**About → Version** first, and upgrade if you are behind.
+**Help → Version** first, and upgrade if you are behind.
 
 **A workspace saves but will not reopen** *(fixed in libplatemaker 0.2.1)* — caused by
 non-ASCII characters in the path.
@@ -97,7 +97,7 @@ Not supported and not tested. Building from source may work but nothing is verif
 
 ## Reporting a bug
 
-<!-- TODO: what to include — the version from About → Version, your OS, the contents of the log panel, and the steps that reproduce it -->
+<!-- TODO: what to include — the version from Help → Version, your OS, the contents of the log panel, and the steps that reproduce it -->
 
 ---
 

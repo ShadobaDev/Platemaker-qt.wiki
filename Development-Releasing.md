@@ -94,7 +94,7 @@ There are no automated GUI tests, so this step is entirely manual.
 
 <!-- TODO: turn this into a real checklist. Candidates, given what has actually broken before:
      install on a clean machine; open a workspace from the previous version; render a chapter
-     with mixed page sizes; confirm About → Version reports the expected GUI and library
+     with mixed page sizes; confirm Help → Version reports the expected GUI and library
      versions; check a project with a page that matches no canvas profile still reports its
      skipped pages. -->
 

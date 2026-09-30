@@ -15,13 +15,13 @@ Running the pipeline: turning your ordered input images into upload-ready slices
 
 ## Render current project
 
-<!-- TODO: the Render button on the Output tab, or Process → Render current project (F5) -->
+<!-- TODO: the Render button on the Output tab, or Render → Render current project (F5) -->
 
 <!-- TODO: describe what gets locked during a render — output profile, output directory and image options are disabled until it finishes -->
 
 ## Render all projects (F6)
 
-**Process → Refresh all projects**, or `F6`, renders every project in the workspace in one
+**Render → Refresh all projects**, or `F6`, renders every project in the workspace in one
 sweep. The name says "refresh" but it renders — it is the closest thing to a render-all
 button.
 
@@ -84,7 +84,7 @@ render's output directory), **Open log folder**, **Save log as…** and **Clear 
 
 ## Stopping a render
 
-While a render runs, the **Render** button becomes **Stop**; **Process → Stop** and `Esc` do the
+While a render runs, the **Render** button becomes **Stop**; **Render → Stop** and `Esc` do the
 same thing.
 
 Cancellation is cooperative — the run checks between slices rather than aborting mid-write — so

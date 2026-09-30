@@ -1,46 +1,65 @@
 # Menu reference
 
-Every action in the menu bar, grouped by menu, in the order it appears. For a tour of the
-window itself see [[Main window|Manual-Main-Window]].
+Every action in the menu bar, grouped by menu, in the order it appears. Eight menus, standard
+categories, flyouts one level deep: **File, Edit, View, Canvas, Output, Tools, Render, Help**. For
+a tour of the window itself see [[Main window|Manual-Main-Window]].
 
-## Workspace
+> The screenshots below predate the current menu layout — the actions are unchanged, only their
+> grouping and, for a few, their menu moved.
 
-![The Workspace menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_Workspace.png)
+## File
 
 | Action | Shortcut | Does |
 |---|---|---|
-| Open workspace | `Ctrl+O` | Opens an existing `.platemaker.json` |
-| New workspace | `Ctrl+N` | Creates a new workspace |
-| Open recent workspace… | | Submenu of recently opened workspaces |
+| New workspace… | `Ctrl+N` | Creates a new workspace |
+| Open workspace… | `Ctrl+O` | Opens an existing `.platemaker.json` |
+| Open recent | | Submenu of recently opened workspaces |
 | Save | `Ctrl+S` | Saves the workspace |
-| Save as | `Ctrl+Shift+S` | Saves under a new name or location |
-| Reveal workspace in Explorer | | Opens the folder containing the workspace file |
-| Show workspace panel | | Brings the left dock back if it has been closed |
+| Save as… | `Ctrl+Shift+S` | Saves under a new name or location |
+| Reveal in Explorer | | Opens the folder containing the workspace file |
 | Close workspace | | Closes the workspace, prompting if there are unsaved changes |
-| Undo | `Ctrl+Z` | Reverses the last edit (new in 1.3.0) |
-| Redo | `Ctrl+Y` | Re-applies an undone edit (also `Ctrl+Shift+Z` on Windows) |
-
-**Undo / Redo** sit at the bottom of this menu. They act on **whichever tab is in front** — a
-project has its own history, and the workspace has one of its own — and cover input edits
-(add / remove / clear / reorder / sort, profile links, output profile and directory) and
-workspace edits (rename a project; create, edit or delete canvas and output profiles; generate
-or delete templates).
-
-> Adding or removing a project is **not** undoable, and a render is never recorded. History goes
-> back 10 steps per timeline. The Workspace menu screenshot above predates 1.3.0 and does not yet
-> show the two items.
+| Exit | | Closes the application, prompting for unsaved changes exactly like Close workspace |
 
 → [[Workspaces|Manual-Workspaces]]
 
-## Canvas Profiles
+## Edit
+
+| Action | Shortcut | Does |
+|---|---|---|
+| Undo | `Ctrl+Z` | Reverses the last edit |
+| Redo | `Ctrl+Y` | Re-applies an undone edit (also `Ctrl+Shift+Z` on Windows) |
+
+Undo / Redo act on **whichever tab is in front** — a project has its own history, and the
+workspace has one of its own — and cover input edits (add / remove / clear / reorder / sort,
+profile links, output profile and directory) and workspace edits (rename a project; create, edit
+or delete canvas and output profiles; generate or delete templates).
+
+> Adding or removing a project is **not** undoable, and a render is never recorded. History goes
+> back 10 steps per timeline.
+
+## View
+
+| Action | Does |
+|---|---|
+| Workspace panel | Brings the left dock back if it has been closed |
+| Action panel | Brings the Action dock back if it has been closed |
+
+## Canvas
 
 ![The Canvas Profiles menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_Canvas_Profiles.png)
 
 | Action | Does |
 |---|---|
-| New canvas profile | Creates a canvas profile |
-| Edit active profile | Edits the profile assigned to the open project |
-| Manage profiles | Opens the workspace-wide list of canvas profiles |
+| New profile… | Creates a canvas profile |
+| Edit active profile… | Edits the profile assigned to the open project |
+| Manage profiles… | Opens the workspace-wide list of canvas profiles |
+| Import | Copies canvas profiles from another workspace, a profile bundle, or your library |
+| Export | Saves canvas profiles to a bundle file or your profile library |
+| Templates… | Opens the template manager |
+| Open templates folder | Opens the workspace's `templates` folder |
+
+A template belongs here because it is a canvas profile's own file, generated from that profile's
+margins — see [[Templates|Manual-Templates]].
 
 → [[Canvas profiles|Manual-Canvas-Profiles]]
 
@@ -50,15 +69,28 @@ or delete templates).
 
 | Action | Does |
 |---|---|
-| Edit active output profile | Edits the profile selected for the open project |
-| New output profile | Creates an output profile |
-| Manage output profiles | Opens the workspace-wide list of output profiles |
+| New profile… | Creates an output profile |
+| Edit active profile… | Edits the profile selected for the open project |
+| Manage profiles… | Opens the workspace-wide list of output profiles |
+| Import | Copies output profiles from another workspace, a profile bundle, or your library |
+| Export | Saves output profiles to a bundle file or your profile library |
 
 → [[Output profiles|Manual-Output-Profiles]]
 
-## Process
+## Tools
 
-![The Process menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_Process.png)
+| Action | Does |
+|---|---|
+| Import bubble presets… | Copies bubble presets from a pack file |
+| Export bubble presets… | Saves your bubble presets to a pack file |
+
+Bubble presets are shared by every open strip editor — one imported or saved here (or from a strip
+editor's own tool options) is offered in all of them. See
+[[Object state and tool view|Development-Strip-Editor-Panels]] for how presets are stored.
+
+## Render
+
+![The Render menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_Process.png)
 
 | Action | Shortcut | Does |
 |---|---|---|
@@ -77,20 +109,9 @@ or delete templates).
 
 → [[Rendering|Manual-Rendering]], [[File statuses|Manual-File-Statuses]]
 
-## Templates
+## Help
 
-![The Templates menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_Templates.png)
-
-| Action | Does |
-|---|---|
-| Manage templates | Opens the template manager |
-| Open template directory | Opens the workspace's `templates` folder |
-
-→ [[Templates|Manual-Templates]]
-
-## About
-
-![The About menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_About.png)
+![The Help menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_About.png)
 
 | Action | Does |
 |---|---|

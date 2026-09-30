@@ -106,7 +106,7 @@ differing only in the toggle:
 
 ## Creating a profile
 
-**Canvas Profiles → New canvas profile**, or **New…** in the Manage profiles dialog.
+**Canvas → New canvas profile**, or **New…** in the Manage profiles dialog.
 
 ## Canvas dimensions
 
@@ -139,7 +139,7 @@ within the work area. A generated template shows you exactly where that boundary
 
 ## Editing a profile
 
-Double-click an assigned profile in the project, or use **Canvas Profiles → Edit active
+Double-click an assigned profile in the project, or use **Canvas → Edit active
 profile** / **Manage profiles**.
 
 Since 1.2.0 an edit takes effect **immediately in every open project** — the assigned-canvas
@@ -172,7 +172,7 @@ and some at another, assign both profiles, and render once.
 
 ## Managing profiles
 
-**Canvas Profiles → Manage profiles** opens the workspace-wide list.
+**Canvas → Manage profiles** opens the workspace-wide list.
 
 ![The Canvas Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/Canvas_Profile_Edit.png)
 
@@ -188,7 +188,7 @@ and some at another, assign both profiles, and render once.
 ### The active profile
 
 One profile in the workspace is the **active** one, shown with a ★ and named under the list.
-This is what **Canvas Profiles → Edit active profile** acts on, so it is a shortcut rather than
+This is what **Canvas → Edit active profile** acts on, so it is a shortcut rather than
 a setting that affects rendering — matching is always by size, never by which profile is active.
 
 ## Deleting a profile

@@ -114,7 +114,7 @@ Platemaker is free software, released under the **GPL-3.0**.
 | nlohmann/json | MIT | Compiled into libplatemaker |
 
 The same table, with the exact versions you are running, is in the application under
-**About → About**. Since 1.2.0 those versions and licences are reported by `libplatemaker`
+**Help → Version**. Since 1.2.0 those versions and licences are reported by `libplatemaker`
 itself at runtime — libvips shows the version of the DLL actually loaded — rather than being
 hardcoded in the GUI, so they cannot go stale when a dependency is swapped. Each licence opens
 the full text in a viewer, and each component name links to its project on GitHub.
@@ -149,7 +149,7 @@ can export images at the right size, and is not affiliated with or endorsed by i
 Issues go to the [issue tracker](https://github.com/ShadobaDev/Platemaker-qt/issues).
 Please include:
 
-- The versions from **About → Version**
+- The versions from **Help → Version**
 - Your operating system
 - Your workspace file — it is plain JSON and holds no image data
 - The pixel dimensions of the input images involved

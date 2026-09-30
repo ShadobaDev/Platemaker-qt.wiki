@@ -28,7 +28,7 @@ Platemaker/
 | Qt | 6.8+ |
 | CMake | 3.21+ |
 | Compiler | MSVC 2022 or MinGW via MSYS2 (Windows), GCC/Clang (Linux) |
-| libplatemaker | 0.4.1+ |
+| libplatemaker | 0.6.0+ |
 
 Full setup: [[Environment|Development-Environment]].
 
@@ -56,6 +56,12 @@ groups relate, and which panel is allowed to talk about which.
 | [Advisories and badges](Development-Advisories) | Status-bar advisories, `widgets/badge/` — application-wide |
 | [Inputs and anchoring](Development-Anchoring) | Replacing a page, unanchored objects, the render gate |
 
+## Workspace folder ownership
+
+| Page | Covers |
+|---|---|
+| [Workspace folder ownership](Development-Workspace-Ownership) | One workspace per folder, the lock and takeover, Save As collecting files, the sweep at open, missing-font healing |
+
 ## Where the library documentation lives
 
 These pages cover the GUI. For the library itself, the
@@ -67,6 +73,15 @@ These pages cover the GUI. For the library itself, the
 | `docs/CHEATSHEET.md` | Copy-paste build commands for every preset |
 | `docs/CODING_STYLE.md` | Naming, Doxygen format and file layout — shared by both projects |
 | `docs/TODO.md` | Planned library work, including anything the GUI is waiting on |
+
+## Keeping this wiki in sync
+
+The Development pages (this one, the strip-editor series, Advisories, Anchoring, Workspace folder
+ownership) are synced against the application's source, not against the public GUI release — they
+describe unreleased work in progress. When you next need to bring them up to date, diff from the
+commit named in the footer of every page (also below) rather than from the last tagged release.
+
+**Last synced to Platemaker GUI commit [`e25edd2`](https://github.com/ShadobaDev/Platemaker-qt/commit/e25edd2b88e11e8a471973cda29cbec17c7ef550), 2026-09-28.**
 
 ## Status of this project
 

@@ -12,7 +12,7 @@ Platemaker is installed and starts; see [[Installation|Manual-Installation]] if 
 
 ## 1. Create a workspace
 
-**Workspace → New workspace**, then choose where the `.platemaker.json` file goes.
+**File → New workspace**, then choose where the `.platemaker.json` file goes.
 
 <!-- IMAGE: images/manual-quick-start/new-workspace.png — the New workspace save dialog -->
 

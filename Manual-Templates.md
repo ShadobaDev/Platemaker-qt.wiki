@@ -34,7 +34,7 @@ The usual sequence:
 
 ## The template manager
 
-<!-- TODO: Templates → Manage templates; one row per canvas profile in the workspace; the three columns -->
+<!-- TODO: Canvas → Templates…; one row per canvas profile in the workspace; the three columns -->
 
 | Column | Shows |
 |---|---|
@@ -57,7 +57,7 @@ affects it, because a template contains nothing derived from the output profile.
 ## Generating a template
 
 Select a row and press **Generate**. There is a second way in that skips this dialog
-entirely: **Generate template from selected…** in **Canvas Profiles → Manage profiles**.
+entirely: **Generate template from selected…** in **Canvas → Manage profiles…**.
 
 <!-- TODO: confirm the exact button label in the template manager and the confirmation message -->
 
@@ -74,7 +74,9 @@ entirely: **Generate template from selected…** in **Canvas Profiles → Manage
 
 ## Deleting a template
 
-<!-- TODO: confirmation showing the full path; removes the file and clears the record; the profile itself is untouched -->
+Clears the record — the profile itself is untouched — but the file is not removed immediately, so
+the delete stays undoable. Platemaker removes unused template files (and unused overlay files)
+the next time the workspace opens. See [[Workspaces|Manual-Workspaces]].
 
 ## Where templates are stored
 

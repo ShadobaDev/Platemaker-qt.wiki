@@ -69,8 +69,7 @@ the title bar.
 
 ## Panels and session state
 
-**Show workspace panel** in the Workspace menu brings the left dock back if you have closed
-it.
+**Workspace panel** in the View menu brings the left dock back if you have closed it.
 
 Platemaker always opens with its default layout. Opening a workspace does **not** reopen the
 project tabs you had open last time — you open each project again from the workspace panel.
