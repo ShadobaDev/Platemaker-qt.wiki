@@ -16,11 +16,13 @@ a tour of the window itself see [[Main window|Manual-Main-Window]].
 | Open recent | | Submenu of recently opened workspaces |
 | Save | `Ctrl+S` | Saves the workspace |
 | Save as… | `Ctrl+Shift+S` | Saves under a new name or location |
+| Open package… | | Unpacks a `.platemaker.zip` into a new folder and opens it |
+| Export package… | | Packs the open workspace — pages, overlays, templates, fonts — into one `.platemaker.zip` |
 | Reveal in Explorer | | Opens the folder containing the workspace file |
 | Close workspace | | Closes the workspace, prompting if there are unsaved changes |
 | Exit | | Closes the application, prompting for unsaved changes exactly like Close workspace |
 
-→ [[Workspaces|Manual-Workspaces]]
+→ [[Workspaces|Manual-Workspaces]], [[Packages|Manual-Packages]]
 
 ## Edit
 
@@ -83,10 +85,13 @@ margins — see [[Templates|Manual-Templates]].
 |---|---|
 | Import bubble presets… | Copies bubble presets from a pack file |
 | Export bubble presets… | Saves your bubble presets to a pack file |
+| Fonts… | Lists the workspace's own fonts and the ones its lettering is missing; add or install a font |
 
 Bubble presets are shared by every open strip editor — one imported or saved here (or from a strip
 editor's own tool options) is offered in all of them. See
 [[Object state and tool view|Development-Strip-Editor-Panels]] for how presets are stored.
+
+→ [[Workspaces|Manual-Workspaces]]
 
 ## Render
 
@@ -137,7 +142,7 @@ editor's own tool options) is offered in all of them. See
 
 ## Actions outside the menu bar
 
-Several actions are **not** in the menu bar at all — the six menus above are the complete
+Several actions are **not** in the menu bar at all — the eight menus above are the complete
 set. These live elsewhere:
 
 - **New**, **Rename**, **Delete** project — right-click menu in the Workspace panel

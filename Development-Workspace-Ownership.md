@@ -1,11 +1,13 @@
 # Workspace folder ownership
 
-How a workspace's folder is kept exclusive, safe to move, and free of files nobody references
-any more.
+How a workspace's folder is kept exclusive, safe to move or hand to someone else, and free of
+files nobody references any more.
 
 > **Status — built.** One workspace per folder, the two-part lock with takeover, *Save As*
-> collecting a workspace's own files, the sweep at open, relative overlay paths, and missing-font
-> healing. All in `widgets/workspacefolder/` and `mainwindow/workspace.cpp` unless noted.
+> collecting a workspace's own files, the sweep at open, relative overlay paths, missing-font
+> healing, the workspace's own `fonts/`, and the export/open package. Mostly in
+> `widgets/workspacefolder/` and `mainwindow/workspace.cpp`; fonts in `mainwindow/fonts.cpp`, the
+> package in `mainwindow/package.cpp` and the lib's `WorkspacePackager`.
 
 ## A folder holds one workspace
 
@@ -141,6 +143,95 @@ installed — silently, every time.
 - **Reported as a condition, not per edit.** Each project with lettering in a missing font carries a
   *font(s) missing* advisory (Warning) naming the families, with *Show them*; editing such a bubble
   does not ask, because the stand-in is recorded and the next open with the font undoes it.
+
+## The workspace's own fonts
+
+A workspace can carry fonts that are active only while it is open — InDesign's *Document Fonts*,
+not a system install. Every `.ttf`, `.otf` and `.ttc` directly in `<folder>/fonts/`
+(`workspaceFontFiles()`) is registered with `QFontDatabase::addApplicationFont()` right after the
+model loads — before anything is drawn or checked, and before the missing-fonts advisory can fire
+— and unregistered when the workspace closes. Nothing is installed and nothing needs administrator
+rights.
+
+- **Wins over an installed copy of the same family** (measured on Qt 6.11/Windows): once
+  registered, `QFont(family)` draws with the workspace's file, and falls back the moment it is
+  unregistered. A family stays listed once, with no foundry suffix.
+- **`fonts/` is a workspace folder like any other**: the one-workspace-per-folder rule protects it,
+  and it is carried whole by *Save As* — but it is **never a sweep candidate** (`unusedWorkspaceFiles()`
+  only looks at `overlays/` and `templates/`), because it is the artist's own, not something
+  Platemaker generated.
+- **Files dropped in by hand count from the next open**, not while running — Qt's font database has
+  no watcher for it.
+- **`ObjectController` listens to `QGuiApplication::fontDatabaseChanged`** (emitted synchronously by
+  `add`/`removeApplicationFont()`) and rebuilds every bubble's outline and rasterisation, so adding
+  or removing a font changes what is drawn without touching any record.
+
+*Tools → Fonts…* (`mainwindow/fonts.cpp`, `MainWindow::onFonts()`) is the one dialog onto all of
+this:
+
+- **The workspace's own files** — family, style, file name, whether each is active now or "active
+  from the next open" (added by hand while the workspace was open), and whether the *same* family is
+  *also* installed on this machine — "installed" meaning the font database as it stood at start-up,
+  before any workspace added to it, so this never claims to know which copy is actually drawn (the
+  workspace's always wins).
+- **The families bubbles use but that are missing** — the same set `missingFonts/` advisories report
+  (`objectsInStandIns()`), with how many objects each.
+- ***Add font…*** asks the write guard (`canWriteWorkspace()`) first, copies the files into `fonts/`
+  (never overwriting a different file of the same name), activates them at once, and runs
+  `healFontFallbacks()` immediately — not as an undo step, since it repairs files to match records
+  they already hold rather than editing anything.
+- ***Install*** copies the selected, not-yet-installed fonts into the per-user font location with no
+  admin rights (`%LOCALAPPDATA%\Microsoft\Windows\Fonts` + a `HKCU` value + `AddFontResource` on
+  Windows; `QStandardPaths::FontsLocation` + `fc-cache` elsewhere) — Explorer's own *Install*, not
+  *Install for all users*. Measured: a process already running, Platemaker included, does not see a
+  per-user install until it restarts, so the dialog says so; the open workspace keeps using its own
+  copy regardless.
+
+## Export and Open package
+
+*File → Export package…* hands a workspace to another machine or person as one
+`<name>.platemaker.zip` that opens there with nothing to fix — pages included. *File → Open
+package…* is the other end. Both are GUI (`mainwindow/package.cpp`) wrapped around the lib's
+`WorkspacePackager`.
+
+**The package mirrors the workspace folder.** `WorkspacePackager::plan()` builds the copy the
+library already knows how to make — every path the model references, rewritten and rootless, uids
+and `sha256` kept (the bytes are copied, not re-encoded), no output directory and no render trace.
+`overlays/`, `templates/` and `fonts/` keep their places in the zip because that is where the GUI
+put them; the library knows none of them by name. Only files from *outside* the workspace folder —
+pages — come in under `inputs/`. The GUI then appends what the model alone cannot name:
+
+- **the picture behind every lettered picture**, beside its wrapper, under the name its own record
+  gives it (the same rule `collectOverlayFiles()` already follows for *Save As*);
+- **fonts**: the workspace's `fonts/` folder whole, plus — for every family a bubble names
+  explicitly — the installed files of every style of it (`installedFontFiles()`, via DirectWrite on
+  Windows; not yet resolved on Linux, where such a family is simply reported as not packed). The
+  platform default (a record with an empty family) is **never** packed: it was not chosen, so a
+  machine without it is already handled by the missing-fonts advisory.
+
+**Nothing is blocked; gaps are declared.** Before a byte is written, whatever cannot go in —
+missing pages, a lettered picture's missing source, a font no file could be found for — is listed,
+and the artist can still choose *Export anyway*: missing pages travel as declared and *Replace
+file…* fixes them after opening. The manifest (`package.json`, written last) records what the GUI
+packed and what it could not, plus `editable` (false when anything is missing) and the exporting
+Platemaker/libplatemaker versions.
+
+**The archive is the lib's job.** `WorkspacePackager::write()`/`unpack()` stream through libarchive
+— already linked for libvips, so only its headers needed fetching — with ZIP64, a cancellable
+progress callback, and unpacking that refuses any entry trying to escape the target folder.
+*Export* writes on a worker behind a cancellable `QProgressDialog`; nothing in the workspace is
+touched, so it needs no lock. *Open* unpacks into a **new** folder named after the package, in a
+location the artist picks, and refuses a location where that folder already exists — so the
+one-workspace-per-folder rule holds by construction, without needing its own check. The unpacked
+result is then opened through `loadWorkspace()` exactly like any other workspace: the lock, font
+activation, the font heal and the sweep all run as usual, and the zip itself is never touched
+again.
+
+**Afterwards, once:** a version mismatch between the exporting and the opening Platemaker (or
+libplatemaker) is logged — informational, renders may differ slightly, nothing is blocked; a
+package whose manifest says it is not fully editable says so; and fonts the package brought that
+are not installed on this machine are named, with an offer straight into *Tools → Fonts…* to
+install them.
 
 ---
 

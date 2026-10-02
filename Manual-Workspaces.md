@@ -114,6 +114,31 @@ Bin**. Nothing of yours is a candidate — only files Platemaker itself created.
 If the folder has no Recycle Bin to move files into (a network share, some removable drives), you
 are asked once per open whether to delete them for good; declining asks again next time.
 
+## Workspace fonts
+
+A workspace can carry its own fonts, active only while it is open — like Adobe InDesign's
+*Document Fonts*. Nothing is installed on your system; a font works in this workspace's bubbles
+and nowhere else, until you choose to install it.
+
+- Any `.ttf`, `.otf` or `.ttc` you (or **Tools → Fonts…**) put in the workspace's `fonts` folder is
+  available the next time the workspace is open, and overrides a system font of the same name while
+  it is.
+- **Tools → Fonts…** lists these fonts, whether each is also installed on your machine, and
+  separately lists which fonts your lettering uses but your computer does not have. **Add font…**
+  copies a file in and activates it at once; **Show folder** opens `fonts` in Explorer.
+- **Install** copies a selected font into your own Windows account (no administrator rights
+  needed) so other programs — and Platemaker outside this workspace — can use it too. Already-running
+  programs, Platemaker included, only see it after a restart; this workspace keeps working with its
+  own copy in the meantime.
+- `fonts` travels with the workspace: it is copied by **Save as** and included whole in an exported
+  package. It is never touched by the cleanup described above.
+
+## Sending a workspace to someone else
+
+To hand a chapter to another person or computer with nothing to fix on arrival — rather than moving
+or syncing the folder, which keeps working too — use **File → Export package…**. See
+[[Packages|Manual-Packages]].
+
 ## Unsaved changes
 
 Unsaved changes are shown by a `*` after the workspace filename in the title bar. See
@@ -135,4 +160,4 @@ Afterwards some projects may show as out of sync; render them, or run
 
 ---
 
-**See also:** [[Concepts|Manual-Concepts]] · [[Projects|Manual-Projects]] · [[Workspace on Drive|Comic-Production-Workspace-On-Drive]]
+**See also:** [[Concepts|Manual-Concepts]] · [[Projects|Manual-Projects]] · [[Packages|Manual-Packages]] · [[Workspace on Drive|Comic-Production-Workspace-On-Drive]]

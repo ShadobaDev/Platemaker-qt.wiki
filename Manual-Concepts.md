@@ -76,6 +76,7 @@ Workspace  (.platemaker.json)
 |---|---|
 | Workspace | The `.platemaker.json` file you chose |
 | Templates | `<workspace folder>/templates/` |
+| Workspace fonts | `<workspace folder>/fonts/` — active while this workspace is open, see [[Workspaces|Manual-Workspaces]] |
 | Rendered slices | The output directory set per project |
 | Source images | Wherever they already are — Platemaker never moves or modifies them |
 

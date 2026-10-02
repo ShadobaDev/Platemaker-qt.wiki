@@ -60,7 +60,7 @@ groups relate, and which panel is allowed to talk about which.
 
 | Page | Covers |
 |---|---|
-| [Workspace folder ownership](Development-Workspace-Ownership) | One workspace per folder, the lock and takeover, Save As collecting files, the sweep at open, missing-font healing |
+| [Workspace folder ownership](Development-Workspace-Ownership) | One workspace per folder, the lock and takeover, Save As collecting files, the sweep at open, missing-font healing, the workspace's own fonts, the export/open package |
 
 ## Where the library documentation lives
 
@@ -81,7 +81,7 @@ ownership) are synced against the application's source, not against the public G
 describe unreleased work in progress. When you next need to bring them up to date, diff from the
 commit named in the footer of every page (also below) rather than from the last tagged release.
 
-**Last synced to Platemaker GUI commit [`e25edd2`](https://github.com/ShadobaDev/Platemaker-qt/commit/e25edd2b88e11e8a471973cda29cbec17c7ef550), 2026-09-28.**
+**Last synced to Platemaker GUI commit [`1296c1c`](https://github.com/ShadobaDev/Platemaker-qt/commit/1296c1c4fd4448d421b034b4c2455199e7b1b730), 2026-10-01.**
 
 ## Status of this project
 

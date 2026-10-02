@@ -24,6 +24,7 @@ If you are new, read these three in order:
 |---|---|
 | [Main window](Manual-Main-Window) | Layout, panels, docks, status bar |
 | [Workspaces](Manual-Workspaces) | Creating, opening and saving `.platemaker.json` |
+| [Packages](Manual-Packages) | Exporting and opening a self-contained `.platemaker.zip` |
 | [Projects](Manual-Projects) | Chapters, input files, ordering and sorting |
 | [Canvas profiles](Manual-Canvas-Profiles) | Canvas dimensions, margins, assignment |
 | [Templates](Manual-Templates) | Generating margin-guide PNGs to draw on |
