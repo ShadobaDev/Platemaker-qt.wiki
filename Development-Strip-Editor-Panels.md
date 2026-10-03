@@ -121,7 +121,7 @@ One tree, in one place. An earlier draft had a tree inside ③ **and** a flat li
 showing overlapping truths, which is the duplicated-panel mistake one level up.
 
 ```
-▸ 🗨  "Nie wiem, co się dzieje…"        a bubble
+▸ 🗨  "I don't know what's going on..." a bubble
    • Tail 1
    • Tail 2
 ▪ logo.svg                              imported artwork
