@@ -1,7 +1,9 @@
 # Strip editor — the tool framework
 
 How the strip editor is put together: what a tool is, what an object is, and which panel is allowed
-to talk about which.
+to talk about which. To **add** a tool, a shape or a kind of object, the file-by-file recipes are in
+[EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md) in the
+repository; this page is the why behind them.
 
 > **Status — built.** The property groups and their editors, the tool registry, both panels, the preset
 > store, one history per project, advisories, multi-selection with roles, and the object stack as a tree
@@ -30,7 +32,7 @@ These five words are used precisely throughout this section.
 | **Property** | none — a field | `fill`, `fontPixelSize`, `bend` |
 | **Property group** | a name and a struct | `SkinProperties`, `TextProperties`, `TailProperties` |
 | **Role** | a name, matched across kinds | *position*, *text colour*, *typeface* |
-| **Tool** | one rail entry; **stateless**, so it is a row in a table rather than a class | Bubble, Text, Caption box, Colour, Eyedropper, Grade |
+| **Tool** | one rail entry; **stateless**, so it is a row in a table rather than a class | Select, Pan, Colour correction, Bucket paint, Colour picker, Speech bubble, Artwork, Text |
 | **Mode** | none — a state, not an entry | the default select/move state; view panning |
 | **Advisory** | a key | *“3 objects unanchored”* |
 

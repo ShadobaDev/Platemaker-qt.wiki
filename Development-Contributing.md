@@ -13,6 +13,10 @@ So: if something here is useful to you, take it. If you want to send a change ba
 this page tells you how to make it easy to accept — but please open an issue first and ask
 whether it is wanted before doing significant work.
 
+To extend the strip editor (a tool, a balloon shape, a kind of object), start with
+[EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md) in the
+repository: it lists the files each one touches and the tests that tell you what you missed.
+
 By opening a pull request you agree to the
 [Contributor License Agreement](https://github.com/ShadobaDev/Platemaker-qt/blob/main/CLA.md).
 
@@ -21,14 +25,10 @@ By opening a pull request you agree to the
 Fork from `main`, and branch with a `feature/` or `fix/` prefix:
 
 ```
-main            stable, matches the latest release tag
-feature/<name>
+main            development; every release is a tag on it
+feature/<name>  short-lived, merged into main
 fix/<name>
 ```
-
-<!-- TODO: the README also describes a `dev` branch as the integration target. It is not in use
-     — it was written down in case only tested work should reach main, and that has not been
-     decided. Either adopt it or drop it from the README so the two agree. -->
 
 ## No build/test CI
 
@@ -37,8 +37,9 @@ or pull request, so build it and run it yourself before proposing it. (There are
 release automation and for submitting the dependency graph, and the library has a "third-party
 coverage" check, but none of them compiles or exercises the app.)
 
-The library has GoogleTest and pytest suites; **the GUI has no automated tests at all**.
-Verification here is manual.
+The library has GoogleTest and pytest suites. The GUI has a small GoogleTest target for its
+property model (`tests/gui-unit-tests/`, configure with `PLATEMAKER_GUI_BUILD_TESTS=ON`), with no
+window involved; everything with a window is verified manually.
 
 ## Editing `.ui` files
 

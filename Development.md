@@ -89,8 +89,10 @@ There is **no build/test CI** — nothing compiles or exercises your change on p
 small unit-test target covering the property model (`tests/gui-unit-tests/`, off by default — see
 [[Property groups|Development-Strip-Editor-Properties]]); everything involving a window is verified
 manually. The project is also not currently seeking
-contributors — see [[Contributing|Development-Contributing]] before starting work you would like
-merged.
+contributors, which is not a rule against contributions — see [[Contributing|Development-Contributing]]
+before starting work you would like merged, and
+[EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md) before
+extending the strip editor.
 
 ---
 
