@@ -5,8 +5,8 @@ becoming the same thing again.
 
 > **Status — built; the OBJECT STACK nests the strip's pages and a bubble's tails.** `ObjectState`,
 > `StripState`, `BubbleToolOptions`, `PresetStore` and the tree exist; the strip is pinned last with its
-> pages under it, and a bubble's tails under it. A bubble's text gets **no** row: it is a property group
-> (Q38). A selected tail shows only its own section in OBJECT STATE — width, bend, *Delete tail*. See
+> pages under it, and a bubble's tails under it. A bubble's text gets **no** row: it is a property group.
+> A selected tail shows only its own section in OBJECT STATE — width, bend, *Delete tail*. See
 > [[the framework overview|Development-Strip-Editor]]; where each lives in the code, the
 > [[code map|Development-Strip-Editor-Code-Map]].
 
@@ -40,15 +40,14 @@ disclosure arrow over a content widget, rather than a checkable `QGroupBox`, who
   `3 objects` with the list on hover.
 - **Empty is a legitimate state.** Nothing selected, or a selection with no roles in common, shows a
   short line saying so. It is not hidden and the panel does not become something else. A multi-selection
-  reads *N objects*; until the union of roles is built it shows no sections, because one object's values
-  under that heading would be a control acting on something other than what the panel names.
+  reads *N objects* and shows the union of its sections — see [Selection](#selection), below.
 - **Mixed values** are shown as `Mixed` rather than as one object's value standing in for all.
 
 **Which sections exist comes from the selected object's kind**, and nothing else. A shapeless text
 object has no fill to edit and no tail to grow, so Skin, Style and Tails are **absent** — not greyed. A
 greyed control promises something deferred; these are not deferred, they are not part of that object.
-The same rule scales to a multi-selection: the sections are those the selection has **in common**, and
-a selection with nothing in common shows an empty panel saying so.
+The same rule scales to a multi-selection: a section is there when at least one selected object carries
+its group, bound to the objects that carry it ([[Property groups|Development-Strip-Editor-Properties]]).
 
 Two things keep that from making the panel restless:
 
@@ -136,16 +135,9 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 - **Nesting is structural and is not reorderable** — a tail belongs to its balloon.
 - **Everything is collapsed by default** and expands manually. Forty pages under the strip would
   otherwise be forty rows of noise.
-- **The strip is an object**, pinned at the bottom — it cannot be moved, deleted or muted, but it can be
-  selected. Selecting it shows in OBJECT STATE its pages and the colour adjustments applied to it, each with *Edit*
-  (reopens it in the Grade tool) and *Remove*; expanding it lists the pages, and selecting a page is how
-  that page is excluded from the grade. The strip and its pages get their own panel, `StripState`,
-  because nothing about them is an `ObjectRecord`.
 - **The Grade tool's TOOL OPTIONS page is an image editor's colour menu**: the adjustments listed, the chosen one's controls
   below, applied live to the selection. It can act on the strip only; with anything else selected it
   says why and offers *Select the strip*, and picked with nothing selected it selects the strip itself.
-- **Rows carry reporting badges** — blend mode when it is not `Over`, muted, the preset name, unanchored.
-  These use a neutral tone: they report, they do not advise.
 - **Imported artwork is an `ArtworkObject`, not a bubble with nothing filled in.** *Import artwork…* copies
   the file into `overlays/` as `art-<sha16>.<ext>` and registers it with a picture record — no authoring
   sidecar, so its drawing is not ours to re-type — but it is otherwise placed, moved, re-anchored, muted,
@@ -155,35 +147,80 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 Selecting a row, clicking the object on the canvas, and the breadcrumb in OBJECT STATE are three views of one
 selection and always agree.
 
-## The rule that has to hold
+- **The object stack is a tree, and a way to pick existing objects rather than a structure of its own.**
+  Every row points at an object the editor already has — an overlay by uid, a page by input uid, a tail
+  by its bubble's uid and its index — and holds nothing else. Overlays are top level, front-most first,
+  each bubble with a *Tail N* row per tail; **the strip is pinned last with its pages nested under it**,
+  collapsed until opened. A bubble's text has no row: it is a property group, not an object.
+  - **The strip and its pages are selectable subjects, not overlays.** `ObjectController::Subject` says
+    which kind of thing is selected — none, an overlay, a tail, the strip or a page — and selecting one lets go of
+    every overlay through the same path an empty click takes. OBJECT STATE is a stack of two panels chosen by that
+    subject: `ObjectState` for overlays, `StripState` for the strip and its pages.
+  - **The strip** shows its page count, how many pages its grade skips, and the adjustments that grade
+    applies — *Curves*, *Brightness & contrast*, *Saturation*, in the order the library runs them — each
+    with its values, *Edit* (which opens it in the Grade tool) and *Remove* (one undo step, *Remove …*),
+    the way an image editor lists the filters applied to a layer. Rows are rebuilt only when *which* adjustments apply changes;
+    while a slider moves only their text is rewritten. The strip cannot be dragged, dropped on or muted:
+    a strip that could be hidden would stop showing what renders.
+  - **A page** shows its size in the strip and **Excluded from colour correction**, which adds or removes
+    its uid in `ColourCorrection::excludedInputUids` — the one colour decision the library lets a page
+    make. The toggle is made against the grade the editor last showed and goes out as one undo step,
+    named *Exclude page from colour correction* or *Include page in colour correction*.
+  - **Every row wears the object it stands for.** The glyph is the object's own silhouette — *this*
+    balloon with *its* tails — scaled into `k_rowGlyphPx` points from `Painter::silhouette()`, filled in the object's
+    colour and outlined in the palette's, so it survives both themes. There is no rendering and no library
+    round-trip: the path is already geometry. The lettering is left out because the row's text *is* the
+    lettering — the first `k_labelChars` characters of it. A shapeless object wears **Aa** (drawn as
+    outlines, so hinting cannot clip it), a tail row wears a tail, and imported artwork wears itself,
+    scaled; the strip and its pages wear glyphs of their own, so no row is shorter than its neighbours.
+    A tail's glyph is a curved sliver rather than a V, because the tree already draws a chevron beside it.
+    Every glyph is drawn at the view's `devicePixelRatioF()` — drawing at one and letting the view scale up
+    is what makes an icon look soft on a scaled display — and cached per object against what it is made of:
+    the shape, the tails, the box, the two colours and that ratio.
+  - **Every row reports what is true of its object**, as chips after its name: *unanchored* (in the
+    Warning tone) when the page it was placed on is not in the strip, the preset it still matches, and the
+    blend mode by name whenever it is not `Over` (both neutral).
+    They are facts nobody typed and that the row says nowhere else — **muting is deliberately not among
+    them**, because the row's own checkbox already answers it and a chip repeating the control beside it
+    is a second voice saying the same thing. The blend mode is lower-cased here and Title Case on the
+    menu, also deliberately: a menu entry is a command and a chip is a remark.
+    - **The chips win the width.** `layOutBadges()` drops a chip that would cross the row's edge, and
+      silently, so a long line of lettering would have stopped the row reporting; the name is elided to
+      whatever the chips leave. An unanchored object correspondingly **lost the word *orphan* where its
+      page number goes** — the chip says that now, and saying it twice cost the row the width it needs.
+  - **What the artist opened stays open.** A row is moved by taking it out and inserting it, which makes
+    the view forget whether it was expanded, so that is carried across; and rows for deleted objects are
+    removed before the strip is placed, so a deletion above it does not move — and fold — the strip.
+  - **Updated in place, never cleared and refilled.** Every edit returns to the editor as a feed, so a
+    tree rebuilt on each feed would lose what the artist had open, selected or scrolled to at exactly the
+    moment they were using it; rows are matched to overlays by uid and only what changed is touched.
+  - **Drops land between rows, never onto one** — no row accepts a drop — because nesting is structural
+    and not something a drag may create. A tree moves a row by taking it out and inserting it again, so
+    a drag can arrive as several model signals: they restart one zero-length timer, and the commit it
+    fires compares the rows with the overlays and records nothing if the order did not change. The
+    take also clears the row's selection, which is ignored until that commit has re-shown it.
 
-**An editor never knows which surface it is in.** If a group's editor must be more compact under the
-rail than on the right, the *surface* asks it to be compact; the editor does not ask where it is.
-
-The previous attempt failed exactly here — the panel carried an enum naming its own seat — and the
-visible result was two panels a few hundred pixels apart showing the same large control grid. The enum
-is deleted at T2 rather than refined.
-
-<!-- moved from docs/SPECIFICATION.md, lines 579-730 -->
-## Selection and the object menu — in full
+## Selection
 
 - **The selection is a set with a primary.** `ObjectController` holds the selected overlays in the order
   they were picked; the **last** is the primary, which is what `selectedOverlay()` returns and what every
   single-subject path still reads. The canvas gathers a set with Ctrl+click — the scene always
   multi-selected, the controller used to take the first item and drop the rest — and the tree gathers one
   with Ctrl and Shift (`ExtendedSelection`).
-  - **The strip, a page and a tail stay single.** Picking one collapses the set: there is one strip, a
-    page is a row of it, and a tail belongs to one balloon.
+  - **The strip and a page stay single, and so does a tail picked without Ctrl.** Picking one collapses
+    the set: there is one strip, a page is a row of it, and a tail belongs to one balloon. With Ctrl a
+    tail joins the set instead (below).
   - **OBJECT STATE binds the whole set** through `setRecords()`: the sections shown are those at least one
     selected object carries, and a control whose value differs across the selection says **Mixed** rather
     than showing the first object's. Every control kind has a way to say it — a chequered swatch, a spin
     box using the value below its minimum with Qt's `specialValueText`, a combo with no current entry and
     a *Mixed* placeholder, and a tri-state check box — so fill, outline, stroke width, line style, its
     amount, font, size, bold, alignment and the lettering's colour are all editable across a selection.
-  - **Shape, the tails and the lettering are absent for a set**: giving several objects one shape is a
-    conversion, adding a tail to five balloons is five objects, and five balloons do not share one line.
+  - **Shape and the tails are absent for a set, and so is the lettering's own text**: giving several
+    objects one shape is a conversion, adding a tail to five balloons is five objects, and five balloons
+    do not share one line. The rest of the Text section — font, size, bold, alignment, colour — is there.
   - **A role is which objects a group is bound to.** The skin editor is bound to the shaped objects only,
-    so a caption with no balloon neither votes *Mixed* with a fill it never uses nor receives one.
+    so lettering with no balloon neither votes *Mixed* with a fill it never uses nor receives one.
   - **Writes are property-granular for a set**: `PropertyGroupEditor::applyEditedTo()` writes only what
     the artist touched since `bind()` and leaves every other property as each object had it. One subject
     still takes the whole-group `applyTo()`. The edits come back as `changedMany()` / `committedMany()`,
@@ -191,8 +228,8 @@ is deleted at T2 rather than refined.
   - **The colour tool follows the same rule**: poured onto an object that is part of a selection, it
     paints every selected object in the role it has, as one step, and the selection stays.
   - **Delete acts on the whole set, as one history step** (*Delete N objects*) — one gesture, one undo.
-    Duplicate, *Apply preset ▸* and *Re-anchor to ▸* are **disabled** while several are selected, for the
-    same reason OBJECT STATE shows nothing: they act on one object and say so.
+    Duplicate, *Apply preset ▸* and *Re-anchor to ▸* are **disabled** while several are selected: they act on
+    one object and say so.
   - A feed re-applies the set and drops whatever no longer exists, so an undo that removed two of five
     leaves three selected rather than clearing the lot.
   - **A selection may hold objects and tails at once**, because *position* is the role they share: a tail
@@ -205,6 +242,15 @@ is deleted at T2 rather than refined.
     drag cannot make the formation drift; the whole move is **one** history step (*Move N objects*), and
     each object re-anchors to whatever page it lands on, exactly as a single drag does. Only a **move**
     carries the others: a resize is that object's own size.
+- **Selection is the canvas's, not a tool's.** Every object is selectable, movable and resizable under
+  every tool; an unanchored one is the only exception, because it is not on the strip. A tool decides
+  what a *placement* creates — armed in `CanvasInput` and drawn by `Placement` — so `ObjectController`
+  knows nothing about the active tool; it is told only what TOOL OPTIONS says the next object is
+  (`setToolDefaults()`). Anything more would put the same gate in two places
+  and make the object panel depend on a cause the artist cannot see.
+
+## The object menu
+
 - **The object's context menu is the widgets' own action list** (`Qt::ActionsContextMenu` on both the
   canvas and the tree, so the two cannot drift and every entry keeps its shortcut; a right-click selects
   the object it points at unless that object is already part of the selection), in three sections:
@@ -220,7 +266,7 @@ is deleted at T2 rather than refined.
     `selectionBlend()`, so they cannot disagree.
   - **Blend** applies to the whole selection as one step, and the tick shows the mode only when the
     selection agrees — the same answer OBJECT STATE gives by saying *Mixed*. The mode has been in the model, the
-    compositor and this preview since the library shipped it; nothing could reach it until now.
+    compositor and this preview since the library shipped it; this menu and the row are what reach it.
   - **The colour entries spend the pair**: *Fill with primary colour* and *Outline with secondary colour*
     apply it to every selected object that has that role, exactly as the colour tool does when poured onto
     one — the menu is what makes the gesture discoverable. They read the pair and never write it.
@@ -257,69 +303,15 @@ is deleted at T2 rather than refined.
   - **Bring forward / Send back** move one object one place through `stripOverlays`, which *is* the
     composite order — the list has always shown it, reversed, and a drag has always committed it. They
     stay single-object: moving several needs a rule about their order among themselves.
-- **Selection is the canvas's, not a tool's.** Every object is selectable, movable and resizable under
-  every tool; an unanchored one is the only exception, because it is not on the strip. A tool decides
-  what a *placement* creates — armed in `CanvasInput` and drawn by `Placement` — so `ObjectController`
-  knows nothing about the active tool; it is told only what TOOL OPTIONS says the next object is
-  (`setToolDefaults()`). Anything more would put the same gate in two places
-  and make the object panel depend on a cause the artist cannot see.
-- **The object stack is a tree, and a way to pick existing objects rather than a structure of its own.**
-  Every row points at an object the editor already has — an overlay by uid, a page by input uid, a tail
-  by its bubble's uid and its index — and holds nothing else. Overlays are top level, front-most first,
-  each bubble with a *Tail N* row per tail; **the strip is pinned last with its pages nested under it**,
-  collapsed until opened. A bubble's text has no row: it is a property group, not an object.
-  - **The strip and its pages are selectable subjects, not overlays.** `ObjectController::Subject` says
-    which kind of thing is selected — none, an overlay, a tail, the strip or a page — and selecting one lets go of
-    every overlay through the same path an empty click takes. OBJECT STATE is a stack of two panels chosen by that
-    subject: `ObjectState` for overlays, `StripState` for the strip and its pages.
-  - **The strip** shows its page count, how many pages its grade skips, and the adjustments that grade
-    applies — *Curves*, *Brightness & contrast*, *Saturation*, in the order the library runs them — each
-    with its values, *Edit* (which opens it in the Grade tool) and *Remove* (one undo step, *Remove …*),
-    the way an image editor lists the filters applied to a layer. Rows are rebuilt only when *which* adjustments apply changes;
-    while a slider moves only their text is rewritten. The strip cannot be dragged, dropped on or muted:
-    a strip that could be hidden would stop showing what renders.
-  - **A page** shows its size in the strip and **Excluded from colour correction**, which adds or removes
-    its uid in `ColourCorrection::excludedInputUids` — the one colour decision the library lets a page
-    make. The toggle is made against the grade the editor last showed and goes out as one undo step,
-    named *Exclude page from colour correction* or *Include page in colour correction*.
-  - **Every row wears the object it stands for.** The glyph is the object's own silhouette — *this*
-    balloon with *its* tails — scaled into `k_rowGlyphPx` points from `Painter::silhouette()`, filled in the object's
-    colour and outlined in the palette's, so it survives both themes. There is no rendering and no library
-    round-trip: the path is already geometry. The lettering is left out because the row's text *is* the
-    lettering — the first `k_labelChars` characters of it. A shapeless object wears **Aa** (drawn as
-    outlines, so hinting cannot clip it), a tail row wears a tail, and imported artwork wears itself,
-    scaled; the strip and its pages wear glyphs of their own, so no row is shorter than its neighbours.
-    A tail's glyph is a curved sliver rather than a V, because the tree already draws a chevron beside it.
-    Every glyph is drawn at the view's `devicePixelRatioF()` — drawing at one and letting the view scale up
-    is what makes an icon look soft on a scaled display — and cached per object against what it is made of:
-    the shape, the tails, the box, the two colours and that ratio.
-  - **Every row reports what is true of its object**, as chips after its name: *unanchored* when the
-    page it was placed on is not in the strip, and the blend mode by name whenever it is not `Over`.
-    They are facts nobody typed and that the row says nowhere else — **muting is deliberately not among
-    them**, because the row's own checkbox already answers it and a chip repeating the control beside it
-    is a second voice saying the same thing. The blend mode is lower-cased here and Title Case on the
-    menu, also deliberately: a menu entry is a command and a chip is a remark.
-    - **The chips win the width.** `layOutBadges()` drops a chip that would cross the row's edge, and
-      silently, so a long line of lettering would have stopped the row reporting; the name is elided to
-      whatever the chips leave. An unanchored object correspondingly **lost the word *orphan* where its
-      page number goes** — the chip says that now, and saying it twice cost the row the width it needs.
-  - **What the artist opened stays open.** A row is moved by taking it out and inserting it, which makes
-    the view forget whether it was expanded, so that is carried across; and rows for deleted objects are
-    removed before the strip is placed, so a deletion above it does not move — and fold — the strip.
-  - **Updated in place, never cleared and refilled.** Every edit returns to the editor as a feed, so a
-    tree rebuilt on each feed would lose what the artist had open, selected or scrolled to at exactly the
-    moment they were using it; rows are matched to overlays by uid and only what changed is touched.
-  - **Drops land between rows, never onto one** — no row accepts a drop — because nesting is structural
-    and not something a drag may create. A tree moves a row by taking it out and inserting it again, so
-    a drag can arrive as several model signals: they restart one zero-length timer, and the commit it
-    fires compares the rows with the overlays and records nothing if the order did not change. The
-    take also clears the row's selection, which is ignored until that commit has re-shown it.
-- **The object-state panel follows the selection, never the active tool.** Only the tool-options panel is
-  told which controls a tool offers. Which groups the object panel shows comes from the selected object's
-  own kind: a shapeless text object has no fill to edit and no tail to grow, so those sections are
-  **absent** rather than greyed — a greyed control promises something deferred, and these are not
-  deferred, they are not part of that object at all. Stable group order plus update-in-place means the
-  panel moves only when the *kind* of the selection changes, which is a change worth seeing.
+
+## The rule that has to hold
+
+**An editor never knows which surface it is in.** If a group's editor must be more compact under the
+rail than on the right, the *surface* asks it to be compact; the editor does not ask where it is.
+
+The previous attempt failed exactly here — the panel carried an enum naming its own seat — and the
+visible result was two panels a few hundred pixels apart showing the same large control grid. The enum
+was deleted rather than refined.
 
 ---
 

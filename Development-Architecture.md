@@ -2,6 +2,16 @@
 
 How the GUI code is organised, and the rules that keep it that way.
 
+**Platemaker GUI** is a cross-platform Qt 6 desktop application for comic artists. It puts what
+`libplatemaker` does behind a visual interface:
+
+- workspaces (`.platemaker.json` files) and the projects (chapters) in them;
+- source pages as scrollable tile grids;
+- the strip pipeline, with live progress;
+- canvas profiles and margin-overlay templates; output profiles (format, slice size, JPEG options);
+- the pipeline's two **optional** steps, authored on a continuous strip of the chapter: a project-wide
+  colour grade, and text, balloons and artwork ([[strip editor|Development-Strip-Editor]]).
+
 ## Separation of concerns
 
 The GUI is a thin shell. All domain logic — the pipeline, the data models, serialisation,
@@ -30,9 +40,14 @@ libplatemaker  (shared library)
 | `mainwindow/mainwindow.cpp` | Construction, menu wiring, shortcuts |
 | `mainwindow/workspace.cpp` | Open, save, close, recent files |
 | `mainwindow/projects.cpp` | Creating, renaming, removing projects |
-| `mainwindow/render.cpp` | Starting, monitoring and cancelling renders |
+| `mainwindow/render.cpp` | Starting, monitoring and cancelling renders; the render gate |
+| `mainwindow/renderbatch.cpp` | *Refresh all projects* (F6): one chapter after another |
 | `mainwindow/profiles.cpp` | Canvas and output profile actions |
 | `mainwindow/templates.cpp` | Template generation actions |
+| `mainwindow/advisories.cpp` | The conditions this window observes, and the status bar that reports them |
+| `mainwindow/fonts.cpp` | *Tools → Fonts…*: the workspace's own fonts and the ones its lettering misses |
+| `mainwindow/package.cpp` | *File → Export package… / Open package…* |
+| `mainwindow/about.cpp` | Version, authors and the manual, in one dialog |
 
 ## Widgets
 
@@ -92,53 +107,31 @@ Slots that respond to a control are named for the event: `onAddFiles()`, `onRend
 Connections use the pointer-to-member form (`&Class::signal`), never the string-based `SIGNAL`/
 `SLOT` macros, so that a mismatch is a compile error rather than a silent runtime no-op.
 
-<!-- moved from docs/SPECIFICATION.md, lines 13-42 -->
-## 1. Overview
-
-**Platemaker GUI** is a cross-platform Qt 6 desktop application for comic artists.
-It exposes all capabilities of `libplatemaker` through a visual interface:
-
-- Managing workspaces (`.platemaker.json` files)
-- Managing projects (chapters) within a workspace
-- Visualising source image sets as scrollable tile grids
-- Running the strip-processing pipeline with live progress
-- Managing canvas profiles and generating margin-overlay templates
-- Managing output profiles (format, slice size, JPEG options)
-- Authoring the pipeline's two **optional** steps on a continuous strip of the chapter — a project-wide
-  colour grade and text/bubble overlays ([[strip editor|Development-Strip-Editor]])
-
-The application follows a strict separation of concerns:
-
-```
-Qt GUI layer  (this project)
-  └── views / widgets / dialogs  — all Qt types, QWidget-derived
-  └── background workers          — QtConcurrent::run() wrappers
-  └── no domain logic             — domain lives in libplatemaker
-
-libplatemaker  (shared library)
-  └── WorkspaceSerializer, CanvasProfileMatcher, CanvasProfileMatcher
-  └── Scaler, ScaledStrip, Slicer, MarginCropper, TemplateGenerator
-  └── ThumbnailCache, ImageIO, CancellationToken
-```
-
-<!-- moved from docs/SPECIFICATION.md, lines 1434-1453 -->
-## 7. Cross-Platform Notes
+## Cross-platform notes
 
 - Tested on Windows 10/11 (MSVC + MSYS2 MinGW) and Ubuntu 22.04.
-- `libplatemaker.dll` and libvips runtime DLLs are copied next to the executable
-  by the CMake post-build step — no manual PATH setup needed.
-- Linux: RPATH embedded in the installed binary; no `LD_LIBRARY_PATH` needed after install.
+- `platemaker.dll` and the libvips runtime DLLs are copied next to the executable by the CMake
+  post-build step — no manual PATH setup needed.
+- Linux: the installed binary carries an RPATH (`$ORIGIN`, `$ORIGIN/../lib`), which
+  `qt_standard_project_setup()` adds; no `LD_LIBRARY_PATH` needed after install.
 - macOS: not tested yet.
 
 ---
 
-## 8. UI Style Conventions
+## UI style
 
-- **No custom QSS** unless strictly necessary — rely on the platform native style.
+- **The application is dark, whatever the OS is set to.** `app/main.cpp` forces the dark colour scheme
+  (`QStyleHints::setColorScheme`). Windows 11 keeps its native `windows11` style, which renders dark
+  from that scheme; Windows 10 and Linux get **Fusion** with an explicit dark palette, because the
+  Windows 10 native style has no dark theme and leaves controls, popups and menus light.
+  `PM_FORCE_FUSION` (an environment variable) previews the Fusion path on Windows 11.
+- **New widgets carry no colour stylesheet**: they take their colours from that palette, so they look the
+  same on both paths. Several older dialogs still hardcode a dark stylesheet in their `.ui`; that is
+  the pattern not to copy.
 - Dialog buttons: standard `QDialogButtonBox` with Ok / Cancel.
 - Destructive actions (delete profile, remove project): require a `QMessageBox::question` confirmation.
 - Errors from libplatemaker (pipeline, serialiser): shown as `QMessageBox::critical`.
-- Progress: `QProgressBar` in the bottom dock, range 0–100 (percent of output slices written).
+- Progress: `QProgressBar` in the Action dock, 0–100 (percent of output slices written).
 
 ---
 

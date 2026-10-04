@@ -1,9 +1,9 @@
 # Strip editor — the shell
 
-The dock, the tool rail, TOOL OPTIONS, the two columns, the cursor, the colour pair, seam-free rendering and page memory, and the grade. Moved word for word from the repository's former `docs/SPECIFICATION.md`.
+The dock, the tool rail, TOOL OPTIONS, the two columns, the cursor, the colour pair, seam-free
+rendering and page memory, and the grade.
 
-<!-- moved from docs/SPECIFICATION.md, lines 161-420 -->
-### 2.5 Strip Editor — `StripEdit::Editor`
+## The dock — `StripEdit::Editor`
 
 A per-project **floating dock** (`widgets/stripeditor/`, a `.ui`-defined `QWidget` inside a
 `QDockWidget`), opened from the Output tab's *View strip* button or from a Workflow-map card, via
@@ -15,14 +15,14 @@ input put through the library's page domain (EXIF-upright → canvas-profile mar
 output's target width) via `ProcessingPipeline::layoutPagesFromHeaders()` / `decodePageToRgba()`. Three
 consequences, and they are the whole reason for the design:
 
-- **It works before the first render.** A grade or a bubble has to be authored before it is baked, and
-  on the old output-slice feed there was nothing to look at until a render existed.
+- **It works before the first render.** A grade or a bubble has to be authored before it is baked; a
+  view of the output would have nothing to show until a render existed.
 - **Rendering does not change the view.** Edits are previewed against the *input*, so the render bakes
-  exactly what was on screen. On the old feed the render baked the grade into the output and the preview
-  then graded it a second time.
+  exactly what was on screen. Previewing over the output would grade, a second time, what the render
+  had already graded.
 - **The unit of work is the page**, which is the unit the grade's per-page exclusions and an overlay's
-  page anchor both address. An output slice can straddle two pages, so on that feed neither could be
-  honoured at display time at all.
+  page anchor both address. An output slice can straddle two pages, so neither could be honoured over
+  slices at all.
 
 Output *slices* are deliberately absent: they are a publishing artifact. What the author still needs is
 the slice **grid**, which the seam guides draw at every `sliceHeight` down the strip — the line a bubble
@@ -37,14 +37,14 @@ must not be split by.
   bar's close / double-click are resolved by `dockForTabBarTab()` (tab → dock **by window title**) rather
   than a raw index into any one list. `wireDockTabBars()` (re)applies this whenever a dock joins a group.
 
-#### 2.5.1 Editor shell
+## The two columns
 
 `editor.ui` lays out `[toolbar]` over `[toolColumn | graphicsView | rightPanel]`, with the two side
 columns each split vertically:
 
 ```
 toolColumn = QSplitter(V): [ tool tiles | TOOL OPTIONS ]      what the NEXT object will be
-rightPanel = QSplitter(V): [ OBJECT PROPERTIES | object stack ] what THIS object is
+rightPanel = QSplitter(V): [ OBJECT STATE | OBJECT STACK ]      what THIS object is
 ```
 
 **Each side answers one question, and only that one** — and they are two classes, not one class in two
@@ -63,8 +63,8 @@ of their own (`TailListEditor`, `TailEditor`). Each panel hands its own to `coll
 order.
 
 **`PresetStore`** is a model, not a panel's field. The tool's options pick a preset for the next
-object; an object's context menu applies one to what is selected (*Apply preset ▸*); a dialog will
-eventually import and export them. A model reachable only by going through a widget cannot be reached, so
+object; an object's context menu applies one to what is selected (*Apply preset ▸*); *Tools → Import bubble presets… /
+Export bubble presets…* move packs between machines (`MainWindow::onImportBubblePresets()`). A model reachable only by going through a widget cannot be reached, so
 `Editor` owns the store and hands a reference to each. It raises no dialogs: reading and writing a pack
 report what happened and leave the telling to whoever asked. `PresetStore::applied()` is the one place
 that knows what a preset does *not* carry — the lettering, the box, the tails and the style seed all
@@ -93,17 +93,16 @@ the only place the strip's contents can be seen and reordered. A tool changes wh
 
 Splitter positions are remembered in `QSettings` — a working preference that follows the artist rather
 than the comic, and written on every close, so a changed default only ever reaches someone who has not
-opened this editor before. The right column starts at **two thirds properties, one third object list**,
+opened this editor before. The right column starts at **two thirds OBJECT STATE, one third OBJECT STACK**,
 stated as sizes rather than left to the children's size hints (a list's hint is one row tall, which is
 how it ended up a sliver).
 
 - **A panel may not decide how wide its column is.** Both stacks — the tool's options and the object's
   properties — hold each panel in a `QScrollArea`, because a stacked widget's minimum is its pages'
-  minimum and a splitter may never take a child below that. Without it the right column grew the moment
-  something was selected and its controls appeared, sliding every row in the list sideways out from
-  under the pointer that had just come down on a mute checkbox — so the click landed on the row and the
-  mute took two attempts. It is also what lets a long set of properties scroll instead of squeezing the
-  object list.
+  minimum and a splitter may never take a child below that. Without it the right column would grow the
+  moment something was selected and its controls appeared, sliding every row in the stack sideways out
+  from under the pointer that had just come down on a mute checkbox. It is also what lets a long set of properties scroll instead of squeezing the
+  object stack.
 - **A side column is as wide as its panel needs, and cannot be dragged narrower.** Both are enforced as
   *minimums* and not only as starting sizes: a size is outvoted by whatever the artist last had saved,
   and someone whose saved layout predates this would go on reading half a spin box. Where the two
@@ -116,9 +115,10 @@ how it ended up a sliver).
     so at construction it has none and answers 55 — while the width has to be settled before anything is
     selected, and asking again afterwards would be the column widening under the pointer, which is the
     thing the scroll areas above exist to stop. So it carries a measured constant: with an object in it
-    the panel asks for 324 and stops needing a horizontal scroll bar at 332.
+    the panel asks for 324 and stops needing a horizontal scroll bar at 332; `k_rightColumnPx` is 340,
+    leaving room for the vertical one.
 - **The tools are never negotiable.** A flow layout's minimum is one tile, so a splitter was free to
-  shorten the rail until its last row of tools was simply not drawn. The rail's minimum height is now
+  shorten the rail until its last row of tools was simply not drawn. The rail's minimum height is
   whatever its own wrapping needs at its current width, recomputed whenever that width changes, and the
   tool options keep a floor of their own; no column can be collapsed out of existence by a drag.
 - **The handles are visible and 6 points wide.** Neither the native style nor Fusion paints anything on
@@ -126,17 +126,19 @@ how it ended up a sliver).
   palette — `Midlight` on a dark window, `Mid` on a light one — chosen the way `widgets/badge/` chooses
   a chip's lightness rather than named as a colour.
 
+## The tool rail and the pointer
+
 - **Tool rail** (left) — square checkable `QToolButton`s in an exclusive `QButtonGroup`, laid out by
   `FlowLayout` so they reflow to the rail's width (a flow layout cannot be expressed in a `.ui`). The
-  colour pair sits in **its own row underneath**, not in the flow: it took its turn in the grid as
-  though it were another tool, which worked and read as one.
-  Tools: **Select** (default — a drag on the bare strip rubber-bands what it covers), **Pan** (a drag
-  scrolls), **Grade**, **Bubble**, **Artwork**, **Text**, **Colour**, **Eyedropper**. **A row is a kind of object,
-  not a value of one of its properties**: Bubble and Text author the same record and differ in the one
-  thing that is structural — whether the object has a silhouette. *Caption box used to be a third
-  create tool and was a mistake*: a caption is one of nine silhouettes, so the rail offered two kinds
-  and one property value as peers. It is picked in the shape tiles like every other silhouette, and a
-  preset places one in a click. `dragMode` is a
+  colour pair sits in **its own row underneath**, not in the flow: in the grid it would read as another
+  tool.
+  Tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
+  **Pan** (a drag scrolls), **Colour correction** (the grade), **Bucket paint**, **Colour picker**,
+  **Speech bubble**, **Artwork**, **Text**. **A row is a kind of object, not a value of one of its
+  properties**: Speech bubble and Text author the same record and differ in the one thing that is
+  structural — whether the object has a silhouette. So there is no Caption tool: a caption is one of
+  nine silhouettes, picked in the shape tiles like every other, and a preset places one in a click.
+  `dragMode` is a
   single property, which is why Select and Pan are two rows rather than one tool: the rubber band and the
   hand both want the left button on the bare strip. Both only act on a press no item took, so dragging an
   object moves it under either. **The middle button scrolls under every tool** — implemented here rather
@@ -150,17 +152,15 @@ how it ended up a sliver).
   no object and no class per button; the record gains a hook the day a tool needs behaviour of its own.
   - A `Create` tool that fixes its shape (Text places none) says so in its row,
     and `BubbleToolOptions::prototype()` applies it over the artist's pick without disturbing it — which
-    is why switching Text → Bubble brings back the shape chosen before. It replaced two gates that each
-    existed to say *this tool makes a shapeless object*, one in the panel and one in `ObjectController`,
-    and the controller now knows nothing about which tool is armed.
-  - A tool that places one shape carries **no icon file**: its button is drawn by the rasteriser that
-    draws that shape, so it cannot misrepresent what pressing it gives you.
+    is why switching Text → Speech bubble brings back the shape chosen before. It is the one place that
+    says *this tool makes a shapeless object*, so `ObjectController` knows nothing about which tool is
+    armed.
 - **The pointer is decided in one place.** A cursor is a function of *(active tool, what is under the
   pointer)*, evaluated by `StripEdit::cursorFor()`; nothing else writes the viewport cursor. The tool row
   carries the data half — `cursor` over the bare strip, `cursorOnObject` over an object — so *Pan* shows a
   hand and a move cross, the authoring tools a crosshair, and a new tool still costs one row.
   - **The two resize corners and a tail tip are the canvas's**, whatever the tool: every object is movable
-    and resizable under every one of them. Because the cursor promises that, the colour tool lets a press
+    and resizable under every one of them. Because the cursor promises that, Bucket paint lets a press
     on a grip through to the canvas rather than painting.
   - **The view's drag mode still writes a cursor of its own** (`ScrollHandDrag`, under Pan). Rather than
     taking it away — its documented rule, *"only affects mouse clicks that are not handled by any item"*,
@@ -174,6 +174,8 @@ how it ended up a sliver).
     following the last *click* rather than the pointer. The re-decision after a **release** is queued:
     under `ScrollHandDrag` the view restores an open hand on every left release, even one an item took,
     and its handler runs after the filter.
+## Colour
+
 - **The colour pair is furniture** — `ColourPair`, under the tiles in the tool column, where it stays
   whichever tool is active. It is drawn the way every drawing application draws one: two **overlapping**
   swatches, primary in front, with *swap* and *reset to black and white* beside them, inside a panel of
@@ -185,7 +187,7 @@ how it ended up a sliver).
   colour of their own, which is what keeps them stateless. It is independent of the colours in OBJECT STATE —
   setting a balloon's fill does not touch the pair, and changing the pair does not touch any object — and
   it persists in `QSettings`, because it is a habit of the artist rather than a property of one comic.
-- **The colour tool** (`ToolKind::Apply`) spends the pair on what a press lands on: **left** with the
+- **Bucket paint** (`ToolKind::Apply`) spends the pair on what a press lands on: **left** with the
   primary, **Shift+left** with the secondary. `X` swaps the pair and `D` resets it to black and white,
   both scoped to the canvas so typing an *x* into a balloon stays typing an *x*.
   - **What changes is what is under the pointer** — the lettering, the outline band, or the fill —
@@ -195,18 +197,18 @@ how it ended up a sliver).
     press inside a balloon's box but outside its silhouette paints nothing; imported artwork takes
     nothing. One undo step per press, named after what it painted.
   - **The tool therefore has no "what am I painting" setting**: the picture is the setting, and the two
-    axes — which colour, which property — stay separate, which the first version did not manage.
-  - **The right button stays the context menu's.** Only the eyedropper takes it, and only because
+    axes — which colour, which property — stay separate.
+  - **The right button stays the context menu's.** Only the Colour picker takes it, and only because
     sampling two colours is what a pair is for.
   - **The press selects what it painted**, so OBJECT STATE shows the change that just happened rather than leaving
     an undo step describing something invisible.
   - Its **other face needed no code**: editing the selection's colours is `SkinEditor` in OBJECT STATE, which was
     already there because OBJECT STATE follows the selection and never the tool. A tool's "editor face" is a tool
     naming a property group some panel already shows.
-- **The eyedropper** (`ToolKind::Sample`) takes what is **drawn** at the press — one composited pixel of
+- **The Colour picker** (`ToolKind::Sample`) takes what is **drawn** at the press — one composited pixel of
   the scene: the page through its grade, with every balloon, caption and imported asset over it, each
-  with its own blend mode. Sampling the page pixmap alone was defensible and still wrong: clicking a
-  balloon gave the paper behind it, which is not what the artist sees. **Left fills the primary half,
+  with its own blend mode. Sampling the page pixmap alone would give, for a click on a balloon, the
+  paper behind it, which is not what the artist sees. **Left fills the primary half,
   right the secondary** (Ctrl+left does the same as right), and the right button opens no context menu
   while the tool is active, because it belongs to the tool.
   - **Chrome is not part of the picture.** Selection boxes, grips, tail handles and the seam guides are
@@ -215,10 +217,13 @@ how it ended up a sliver).
   - A page still showing its blurry proxy is **not** sampled: the page is requested instead, because a
     stand-in would answer with an average of the colours around the point rather than the colour at it.
   - The press is consumed, so sampling never changes the selection.
+## What the columns hold
+
 - **Tool options** (bottom-left, under the rail) — a `QStackedWidget`, one page per *page* rather than
-  per tool: `GradeToolOptions` for Grade, `BubbleToolOptions` for every tool that authors an `ObjectRecord`
-  (Bubble and Text), because they author the same object ([[objects|Development-Strip-Editor-Objects]]) and two copies of those controls
-  would drift. A tool with no options gets an empty page.
+  per tool: `GradeToolOptions` for Colour correction, `ArtworkToolOptions` for Artwork,
+  `BubbleToolOptions` for every tool that authors a lettered record (Speech bubble and Text), because
+  they author the same object ([[objects|Development-Strip-Editor-Objects]]) and two copies of those
+  controls would drift. A tool with no options gets the hint page (above).
 - **Object stack** (right-bottom) — `ui->objectStack`, the overlays as a **stack**: row 0 is the front-most
   object, and a row covers every row below it wherever they overlap. The library's composite order is the
   opposite (it draws `stripOverlays` in vector order, so the last element is on top), so the list is that
@@ -226,7 +231,7 @@ how it ended up a sliver).
   reads bottom-up is a surprise in every tool that has one, and the reversal belongs at the view rather
   than in a model the render shares.
 
-#### 2.5.2 Rendering (seam-free) and memory
+## Rendering (seam-free) and memory
 
 `QGraphicsView` + `QGraphicsScene`. The scene's coordinates **are** strip coordinates, 1:1 — which is
 what lets an overlay's scene position be its library placement plus its anchor page's top, with no
@@ -251,20 +256,18 @@ mapping layer.
 - **Zoom.** 100% default, plus fit-width / 100% / − / + and Ctrl+wheel; the default re-settles on resize
   until the user takes control.
 
-#### 2.5.3 Colour correction (Grade tool)
+## The grade (Colour correction tool)
 
-`GradeToolOptions` edits `Models::ColourCorrection` — brightness / contrast / saturation, with curves and the
-per-page exclusion UI still to come. It emits `changed()` continuously (live preview) and `committed()`
-debounced (persist + one undo step), which `MainWindow` routes to `Project::applyColourCorrection()`.
+`GradeToolOptions` edits `Models::ColourCorrection` — brightness, contrast and saturation (curves are run
+by the library but have no editor here). It emits `changed()` continuously (live preview) and `committed()`
+debounced (persist + one undo step), which `MainWindow` routes to `Project::applyColourCorrection()`. A
+page's exclusion is a checkbox in OBJECT STATE when that page is selected.
 
 The preview grades the **resident, ungraded page pixels** in place with
 `Core::ColourCorrector::applyToRgba()` — the same engine the render uses, so the preview is not an
 approximation. Because the colour step never influences how a page is *read*, no grade edit can
 invalidate a built page: re-grading what is resident is always enough, and a page fetched once stays a
 valid baseline for every grade tried on it. Excluded pages are skipped, matching the render.
-
-<!-- moved from docs/SPECIFICATION.md, lines 554-578 -->
-#### The grade is its own switch
 
 - **A colour grade is its own switch.** The library dropped `ColourCorrection::enabled`, so *graded*
   means *not neutral* — `Models::isNeutral()` is the one test the render, the staleness signature and
@@ -275,14 +278,13 @@ valid baseline for every grade tried on it. Excluded pages are skipped, matching
     and **−** removes what is there: every adjustment back to neutral, recorded as *Remove colour
     correction*. The page exclusions stay — they are each page's decision, and apply again once the strip
     is graded again.
-  - **The Grade tool is an image editor's colour menu, applied to the selected object.** Its TOOL OPTIONS page lists the
+  - **The Colour correction tool is an image editor's colour menu, applied to the selected object.** Its TOOL OPTIONS page lists the
     adjustments — *Brightness & contrast*, *Saturation* — with the applied ones in bold, and the chosen
     one's controls below, live, settling into one undo step named *Adjust …*; *Reset* takes that
-    adjustment off (*Reset …*) and leaves the others. Curves are run by the library but have no editor
-    here, so they are not listed. The panel edits only the shown adjustment's fields and switches nothing.
+    adjustment off (*Reset …*) and leaves the others. Curves are not listed. The panel edits only the shown adjustment's fields and switches nothing.
   - **It can act on the strip, and on nothing else yet** (a page's only colour decision is its exclusion).
     With a page, an overlay or nothing selected the list and controls are disabled and the panel says
-    why, with *Select the strip*. Picking the Grade tool with **nothing** selected selects the strip, as
+    why, with *Select the strip*. Picking the tool with **nothing** selected selects the strip, as
     an image editor always has an active layer for a colour tool; a selection the artist made is left alone.
   - **`ColourAdjustment` is the one mapping** between the names an artist knows and `ColourCorrection`'s fields, used by
     both panels: which adjustments exist, whether one is applied, its values, and the grade without it.

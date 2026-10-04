@@ -1,9 +1,9 @@
 # Strip editor — objects
 
-Bubbles and their tails, what every placed object shares, placement and creation, presets, and imported artwork. Moved word for word from the repository's former `docs/SPECIFICATION.md`.
+Bubbles and their tails, what every placed object shares, placement and creation, presets, and
+imported artwork.
 
-<!-- moved from docs/SPECIFICATION.md, lines 421-442 -->
-#### 2.5.4 Text & bubbles (Bubble / Text tools)
+## Bubbles and tails
 
 - **One object, two tools.** A bubble is an `ObjectRecord` (`widgets/objectrecord/`): shape, box, tails,
   text, font, colours, line style. The Text tool is the same object with `shape == None`. Nine silhouettes (`shapeOrder()`), plus `None`;
@@ -25,17 +25,23 @@ Bubbles and their tails, what every placed object shares, placement and creation
   - **A tail is addressed by position**, `ObjectController::selectedTail()`, not by an id: undo restores
     whole states and holds no tail by number. A feed that changes how many tails the bubble has cannot say
     which one went, so the selection moves up to the bubble.
+  - With **Ctrl**, a tail joins a selection instead of replacing it
+    ([[Selection|Development-Strip-Editor-Panels#selection]]).
 
-<!-- moved from docs/SPECIFICATION.md, lines 757-967 -->
+## Every placed thing is an object
+
 - **Every placed thing is a `StripEdit::Object`.** One `QGraphicsObject` per overlay, and everything an
   author does to one is the same whatever kind it is: select, move, drag a corner, mute, delete,
   reorder. That all lives on the base class, once — including the grips, the drag state machine and the
   "report only a settled drag" rule the undo stack depends on. A kind supplies only what it draws, how
   big that is, and any extra handle it offers.
   - **`BubbleObject`** — painted from the **authoring model** by `Painter::paintPaths()`, so typing
-    updates the strip with no file round-trip and the preview is the render because both go through one
-    function at one scale. Its tails are the object's handles.
-  - **`ArtworkObject`** — imported artwork, drawn from its own pixmap, with no parameters to edit. It
+    updates the strip with no file round-trip; the file is written from the same paths at the same
+    scale, so the preview is the render. A styled bubble shows the library's own rasterisation at rest
+    ([[Where a bubble lives|Development-Workspace-Ownership#where-a-bubble-lives-and-when-it-becomes-pixels]]).
+    Its tails are the object's handles.
+  - **`ArtworkObject`** — imported artwork, drawn from its own picture (an SVG through `QSvgRenderer`,
+    below), with no parameters to edit. It
     keeps aspect on a corner drag, because the record stores one width fraction and a distorted one is
     not expressible.
   - **What is clickable is the box, not the bounding rectangle.** `Object::shape()` is the box, plus the
@@ -45,25 +51,30 @@ Bubbles and their tails, what every placed object shares, placement and creation
     of two overlapping bubbles swallow presses meant for the lower. A tail's shaft is left out
     deliberately: it is a thin sliver far from anything anyone aims at.
   - **The split is a correctness measure, not tidiness.** One item class switching on whether a pixmap
-    had been handed to it forces every caller to re-derive the same distinction from the model
-    (`m_records.contains(uid)`) — and the ones that get it wrong persist a *default* bubble over
-    imported artwork, or make Duplicate write a blank balloon. With two types none of that is
-    expressible. Three model-side asks remain and all three are legitimate: choosing which object to
+    had been handed to it would force every caller to re-derive the same distinction from the model —
+    and a caller that gets it wrong persists a *default* bubble over imported artwork, or makes
+    Duplicate write a blank balloon. With two types none of that is expressible. Three model-side asks remain and all three are legitimate: choosing which object to
     build, naming a row before the scene has a layout, and comparing records in
     `Project::applyOverlays()`.
+## Placement and creation
+
 - **Placement is resolution-independent.** Every coordinate and the artwork's width are stored as
   fractions of the render's target width, so re-profiling a chapter moves and resizes every object
-  proportionally and nothing has to remember what the numbers used to mean. `Layout::targetWidth()` is
+  proportionally and nothing has to remember what the numbers used to mean. `StripLayout::targetWidth()` is
   that unit on the GUI side — the strip's width, which *is* the target width because the page domain
-  scales every page to it — and `Layout::pixels()` / the write-back in `onOverlayGeometryCommitted()` are
+  scales every page to it — and `StripLayout::pixels()` / the write-back in `onOverlayGeometryCommitted()` are
   the only two places a placement crosses between the two forms.
 - **Placement is page-anchored.** An overlay stores `anchorInputUid` plus an offset from that page's top;
-  the viewer resolves it against the layout it just built, exactly as `ProcessingPipeline::run()` does.
-  Dragging across a page boundary silently re-anchors. An overlay whose page is not in the strip is shown
-  greyed and listed as an orphan — never re-homed, never deleted.
-- **Creation is the library's.** The viewer emits `recordCreated()`; `Project::createOverlay()` writes
+  the editor resolves it against the layout it just built, exactly as `ProcessingPipeline::run()` does.
+  Dragging across a page boundary silently re-anchors. An overlay whose page is not in the strip is
+  **unanchored**: drawn faint, not selectable on the strip (there is nothing to select it *on*, so it is
+  picked in the object stack), never re-homed by itself and never deleted. *Re-anchor to ▸* on its menu
+  puts it on a page ([[Inputs and anchoring|Development-Anchoring]]).
+- **Creation is the library's.** The editor emits `recordCreated()`; `Project::createOverlay()` writes
   the SVG and calls `ProjectItem::addOverlay()`, which mints the uid, hashes the file and dedups identical
   content. Every other edit arrives as the complete new state on `overlaysCommitted()`.
+## Presets
+
 - **Which preset an object looks like is computed, never stored.** `PresetStore::matching()` restyles
   the object by each preset in turn and keeps the one that changes nothing; `lookLabel()` names it, or
   says *Custom*. A remembered "this came from Shout" would be a field that goes stale on the next edit
@@ -71,8 +82,8 @@ Bubbles and their tails, what every placed object shares, placement and creation
   an exact match, and answers *Mixed* when a selection disagrees.
   - **Only the groups a preset fills are compared** — shape, fill & outline, line style, text style. The
     box, the tails and the lettering are the object's own and `applied()` copies them across, and the
-    style seed belongs to no group: comparing whole records would make a re-rolled outline report as a
-    different look.
+    style seed belongs to no group: comparing whole records would make two balloons that match in
+    every visible way report as different looks.
   - It is shown where it answers something: **OBJECT STATE** says what the selection *is* (*Mixed* when they
     disagree, nothing at all for a tail), and **the OBJECT STACK** names the preset on a row **only when it matches
     one** — *Custom* on every hand-made balloon would be a column of chips reporting that there is
@@ -94,41 +105,37 @@ Bubbles and their tails, what every placed object shares, placement and creation
   application config (`QSettings`, key `bubblePresets`) because restyling follows the artist, not the
   chapter. A *pack* is the same array in a file, marked with `platemakerBubblePresets`, imported by
   replacing same-named presets rather than accumulating them.
+## What an object is, and who answers
+
 - **Both axes have a name, and one place each.** *Which silhouette* an object wears is a property;
   *whether it has one* is `ObjectRecord::hasSilhouette()`, the one structural question — it decides
   which property groups the object carries at all. *Whether we author the object* is
   `ObjectController::isParametric()`: true for something whose drawing we generate from a record, false
-  for imported artwork. Both were written out by hand at every call site — the silhouette test twenty
-  times in eight files, in both polarities, and the authored test eight times. The review counted the
-  second as the missing abstraction behind two shipped bugs (E6a, E6a.1), and a third had survived into
-  this refactor: OBJECT STATE bound a **default balloon** to a selected picture, because `ObjectRecord::Map::value()`
-  returns one for a uid it does not hold — so the panel offered a shape, a fill and a line style for a
-  photograph, and swallowed every edit, since only a `BubbleObject` is ever written to.
+  for imported artwork. Written out by hand at each call site instead, either test is a place to get
+  it wrong — and the wrong answer is quiet: `ObjectRecord::Map::value()` returns a **default balloon**
+  for a uid it does not hold, so a panel bound that way offers a shape, a fill and a line style for a
+  photograph and swallows every edit.
   - **`carriesGroup(record, group)` is the one answer to "which sections apply".** The lettering is
     the group every kind carries; shape, fill, line style and tails all need a silhouette to sit on;
     `TailItem` belongs to a tail, which is not a record. OBJECT STATE writes it out for a single subject and for a
-    set, and the object menu measures a selection by it — the panel used to carry two copies, one of
-    which enumerated the groups it wanted by name, so a group added to one was missing from the other.
-    A pure function of a record and header-only, which is what lets it be a test rather than a comment.
+    set, and the object menu measures a selection by it — one answer, so a group added to it reaches
+    every surface. A pure function of a record and header-only, which is what lets it be a test rather than a comment.
     What each surface *does* with the answer stays that surface's: OBJECT STATE shows a set the **union**, the
     menu offers only the **intersection**, and a set is never offered Shape or Tails because giving
     several objects one shape is a conversion.
   - **One write path, and pairing is stated rather than inferred.** `applyRecords(uids, records, …)`
-    writes whichever kind each object is. There were three paths — one balloon, several balloons, one
-    picture — differing in a `qobject_cast` and in what the history step was called, and the two that
-    took only a balloon dropped a picture without saying so. The multi-object one also matched its
-    records to the selection **by position** and refused whenever the two lengths disagreed, which is
-    what made a mixed selection uneditable. OBJECT STATE's own signals carry records and no uids, so the objects
+    writes whichever kind each object is, so no path can take only a balloon and drop a picture
+    without saying so. Records are never matched to the selection **by position** — that refuses
+    whenever the two lengths disagree, which makes a mixed selection uneditable. OBJECT STATE's own signals carry records and no uids, so the objects
     it was bound to are remembered in `m_panelSubjects` at the moment of binding: a selection that has
     changed since cannot make the right records land on the wrong objects.
   - **A set of several binds whatever kinds it holds.** The panel sorts records into roles — skin and
     line style to the objects with a silhouette, the lettering to all of them — and writes each group
     back only to the objects it was bound from, so the union is what shows and nothing is written to an
     object that has no place for it.
-  - **The objects hold the state; the controller holds no second copy.** `ObjectController` used to
-    keep an `ObjectRecord::Map` beside the objects and write both at every edit — ten hand-maintained sync
-    points, and a write path that updated one of them left the other describing something that is not
-    on screen. What is left is a *seed*: the records the last feed brought, read only to build an
+  - **The objects hold the state; the controller holds no second copy.** A map kept beside the objects
+    would have to be written at every edit, and a write path that updated only one would leave the other
+    describing something that is not on screen. What the controller keeps is a *seed*: the records the last feed brought, read only to build an
     object that does not exist yet and to answer for a uid that has none. Every other read goes through
     `recordFor()`, and what goes out on `overlaysCommitted()` is `currentRecords()`, derived from the
     objects at the moment it is asked for. A record reaches an object in exactly two places — its
@@ -136,25 +143,22 @@ Bubbles and their tails, what every placed object shares, placement and creation
     from outside.
   - **Every object carries an authoring record, and `Object::record()` is how anything asks for
     it.** A balloon's is everything about it; a picture's says which file it is and what words are over
-    it. The accessor used to be declared once per subclass, so a caller had to prove which subclass it
-    held before it could read a record — twenty-three `qobject_cast`s, against one use of `kind()` —
-    and a write path that proved only one of them dropped the other without saying so. What remains
-    cast is what only one kind *has*: a picture's pixmap, a balloon's library rasterisation.
+    it, on the base class — so no caller has to prove which subclass it holds before reading a record.
+    What is still cast is what only one kind *has*: a picture's pixmap, a balloon's library
+    rasterisation.
   - **The object is the authority on what a picture is.** `ArtworkObject` keeps its record describing
     the file it loaded, at that file's own pixels (`describePicture()`), so asking any object for a
     record can never hand back the default *speech balloon* that `ObjectRecord::Map::value()` returns for a
-    uid it does not hold — the value behind four shipped defects. A record placed before pictures had
+    uid it does not hold. A record placed before pictures had
     one, or one whose size was guessed at import, is repaired the moment the object adopts it. The box
     matters because `Svg::write()` refuses an empty one, so an unrepaired picture silently cannot
     be lettered; the size itself is read by the one loader that asks an SVG rather than the image
     plugin, and carried on the import signal because the far end sees only the copy it just wrote.
-  - **A row names a picture by its lettering, or by its file.** `ArtworkObject::label()` returned the
-    constant *"(imported artwork)"*, which made every picture's row identical and two comments about
-    it false.
-  - **One OBJECT STATE for every kind of object.** A picture was given a panel of its own, on the grounds that
-    it had no property groups; V5 gave it lettering, and what was left was `ObjectState` with its
-    sections hidden — which is what deciding *which* sections apply already does (`carriesGroup()`).
-    So a picture is bound like any other object: its file names it, its lettering is the same section a
+  - **A row names a picture by its lettering, or by its file** (`ArtworkObject::label()`), so no two
+    pictures' rows read the same.
+  - **One OBJECT STATE for every kind of object.** A picture needs no panel of its own: deciding
+    *which* sections apply (`carriesGroup()`) already hides the ones it lacks. So a picture is bound
+    like any other object: its file names it, its lettering is the same section a
     balloon's is, and its one extra question is a row. **Its size is a percentage of its own pixels**,
     where 100% is one image pixel per strip pixel — a percentage rather than a width because the
     artist's question is *how much bigger than I drew it*, and because the stored form is a fraction of
@@ -166,10 +170,12 @@ Bubbles and their tails, what every placed object shares, placement and creation
     *Apply from tool options ▸* and the two colour entries are **absent** — not greyed — unless
     **every** selected object can take them: greying says *not now*, and these never apply to a picture
     somebody else drew. The intersection rather than the union, the same rule *Convert to ▸* follows
-    (Q32) and for the same reason — offering *Fill with primary colour* over a balloon and a picture
+    and for the same reason — offering *Fill with primary colour* over a balloon and a picture
     would be offering to do it to both and quietly doing it to one. In their place artwork has two of its own, **Original size** (100%) and **Fit to strip
     width**, which a balloon does not get: a balloon has no size of its own, since its drawing is
     generated at whatever size it is given.
+## Imported artwork
+
 - **Placing artwork is a tool, not a menu entry.** The **Artwork** tool's options (TOOL OPTIONS) hold one picture
   — chosen once, previewed, and remembered in `QSettings`. There are two ways to put it down, and they
   differ in the one thing artwork cares about:
@@ -180,9 +186,8 @@ Bubbles and their tails, what every placed object shares, placement and creation
   - **Dragged on the strip** with the tool armed, it is fitted to the box drawn.
 
   Arming the tool with nothing chosen asks for a file there and then, before any drag, so a dialog
-  never interrupts one. It exists because importing used to be
-  reachable only from the object list's context menu, which is not where anyone looks to *add*
-  something. *Import artwork…* stays on that menu for the case with no tool armed.
+  never interrupts one. A tool, because the object menu is not where anyone looks to *add*
+  something; *Import artwork…* stays on that menu for the case with no tool armed.
   - **An imported SVG that carries a recipe comes home as a balloon.** Our own files hold the parameters
     they were drawn from in the `pm:` namespace, and `Svg::read()` reads them back — so a bubble
     sent by a collaborator, or copied out of another chapter, arrives re-typable instead of being filed

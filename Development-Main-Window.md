@@ -1,21 +1,21 @@
 # Main window — the application shell
 
-The main window, the project view, the image tile, the profile dialogs, the application state, thumbnails and threads. Moved word for word from the repository's former `docs/SPECIFICATION.md`.
+The main window, the project view, the image tile, the profile dialogs, the application state,
+thumbnails and threads.
 
-<!-- moved from docs/SPECIFICATION.md, lines 43-160 -->
-## 2. Main Window Architecture
+## The shell — `MainWindow`
 
-### 2.1 Shell — `MainWindow`
-
-Dock-based host window.  Holds:
+Dock-based host window. Holds:
 
 | Area | Widget | Purpose |
 |---|---|---|
 | Workspace panel | Left dock | Lists projects in the open workspace, profile buttons |
 | Project docks | `QDockWidget` per open project | Each holds a `Project` widget, tabbed with the workspace panel (opened via `openProjectDock()`) |
-| Bottom dock | Log / progress | Pipeline output, progress bar, cancel button |
+| Action dock | Right column | Pipeline log, project status, progress bar, *Stop* |
 | Menu bar | File / Edit / View / Canvas / Output / Tools / Render / Help | All application actions (below) |
-| Status bar | — | Current workspace path + dirty indicator |
+| Status bar | — | Advisories ([[Advisories|Development-Advisories]]) and short notices |
+
+The window title names the workspace file, with an asterisk while it has unsaved changes.
 
 One `MainWindow` instance = one open workspace.  Switching workspace closes the
 current one (with save prompt) and re-opens with the new file.
@@ -46,7 +46,7 @@ to every strip editor (`StripEdit::Editor(PresetStore&, …)`), so a preset save
 one is offered in all at once — every picker follows the store's `changed()`. Presets follow the artist,
 not the chapter: they live in the application's settings, and opening or closing a workspace does not
 touch them. Importing and exporting a pack moves a file, so it is in *Tools*, not in the editor's panel,
-whose `⋯` keeps only *Delete preset*.
+whose `⋯` holds only *Delete preset*.
 
 Every dock — Workspace, project, strip **and Action** — wears the same **custom title bar**, the
 reusable `DockTitleBar` widget (`widgets/docktitlebar/`), installed via
@@ -61,7 +61,7 @@ tabified, so those buttons show only while a dock floats or is docked alone; a t
 by double-clicking its tab. The Action dock keeps its fixed-width grip content underneath the bar. See
 [[the strip editor's shell|Development-Strip-Editor-Shell]] for the shared dock tab-bar handling.
 
-### 2.2 Project View — `Project`
+## The project view — `Project`
 
 A dock widget, tabbed alongside the workspace panel (one dock per open project).  Represents one
 `ProjectItem` — created lazily by `MainWindow::openProjectDock()`, holding a `Workspace&` reference.
@@ -78,51 +78,52 @@ A dock widget, tabbed alongside the workspace panel (one dock per open project).
   canvas profile button, output profile selector.
 - A **Workflow** tab renders the pipeline as a read-only map of `StageCard`s
   (`widgets/stagecard/`), built from the live `ProjectItem`: Inputs → Margin crop → **Colour
-  correction** → Resize → Slice → **Text & bubbles** → Output. The two optional stages draw as smaller,
-  greyed cards with a green **+** on hover; activating one opens the strip editor ([[shell|Development-Strip-Editor-Shell]]). It is an
+  correction** → Resize → Slice → **Text & bubbles** → Output. The two optional stages draw greyed with
+  a dashed border until active, and carry their actions on the right: a green **+** on hover where a
+  step can be activated in place, *Edit* (or a double-click) to open the strip editor
+  ([[shell|Development-Strip-Editor-Shell]]), and **−** to clear it. It is an
   honest map of a **fixed, non-reorderable** pipeline — deliberately not a node graph, because the
   library's steps are typed and ordered by design, and a draggable canvas would imply a freedom that
   does not exist.
 
-### 2.3 Image Tile — `ImageTile`
+## The image tile — `ImageTile`
 
 Single card in the project grid.  Shows:
 
-- Thumbnail (loaded asynchronously via `ThumbnailCache + QtConcurrent`)
-- Filename (short)
+- Thumbnail (loaded asynchronously via `ThumbnailCache` + `QtConcurrent`)
+- Filename
 - Processing status badge with a colour-coded left border, keyed on `FileStatus` plus, for a Processed
   input, whether a canvas profile was applied:
   Pending (grey) / Processed / Done (green) / Modified (orange) / Missing (red) /
   Desynchronized "Out of sync" (amber) / **Skipped (violet)** — the render did not include this page
-  (missing / load error) / **"Processed (no canvas profile)" (cyan)** — the page was rendered
+  (missing / load error) / **Unverified (rose)** — `FileStatus::Error`, rendered but its hash could not
+  be checked / **"Processed (no canvas profile)" (cyan)** — the page was rendered
   implicitly, without a matching canvas profile (no margins). The cyan state is not a `FileStatus`: it
   is derived from `InputFile::canvasProfileId` being empty on a Processed input, so it persists across
   reopen
-- Contribution indicator (which output slices this file feeds into)
 
 `ImageTile::setStatus(FileStatus, bool renderedWithoutProfile)` repaints only the badge + border (no
 thumbnail reload), so the tile can be updated live during a render (see *Run Pipeline* in [[Workflows|Development-Workflows]]) without re-running the
 async thumbnail load. The `renderedWithoutProfile` flag drives the cyan "Processed (no canvas profile)"
 state.
 
-### 2.4 Profile Dialogs
+## Profile dialogs
 
 | Dialog | Library type | Trigger |
 |---|---|---|
 | `CanvasProfileDialog` | `CanvasProfile` | Add / Edit in ManageCanvasProfilesDialog |
 | `OutputProfileDialog` | `OutputProfile` | Add / Edit in ManageOutputProfilesDialog |
 | `ManageCanvasProfilesDialog` | `Workspace::canvasProfiles()` | *Canvas → Manage profiles…* |
-| `ManageOutputProfilesDialog` | `Workspace::outputProfiles()` | "Output Profiles…" action |
+| `ManageOutputProfilesDialog` | `Workspace::outputProfiles()` | *Output → Manage profiles…* |
 
-`ManageCanvasProfilesDialog` also emits `generateTemplatesRequested(QList<CanvasProfile>)`
-when the user requests template PNG generation.
+`ManageCanvasProfilesDialog` also emits `generateTemplatesRequested(CanvasProfile)` when the user asks
+for the selected profile's template PNG.
 
 The dialogs edit **copies**; the workspace is mutated only on accept, and only through the lib's
 `Infrastructure::WorkspaceEditor` (the palettes are private in the model — see the library's [Canvas Profiles](https://github.com/ShadobaDev/PlateMaker/wiki/Canvas-Profiles) page). The
 GUI does not mint ids, deduplicate, preserve `templateInfo`, or strip presets itself; the editor does.
 
-<!-- moved from docs/SPECIFICATION.md, lines 1210-1270 -->
-## 3. Application State
+## Application state
 
 All persistent state is stored in `Platemaker::Models::Workspace` — the GUI
 never has its own parallel data model.  `MainWindow` owns the single live `m_workspace` (the whole
@@ -154,8 +155,8 @@ keep in step, and one more thing to lose separately from the artwork it describe
 
 The assets live in an `overlays/` folder beside the workspace file, which follows the storage split the
 rest of the app runs on (the library is a complete, OS-path-agnostic tool; the GUI decides where things
-live), so a folder holding the workspace and its `overlays/` copies as one — though not every workspace
-is confined to its own folder (see *Nothing is deleted during a session* in [[Workspace folder ownership|Development-Workspace-Ownership]]). Deliberately **not** in
+live), so a folder holding the workspace and its `overlays/` copies as one — a folder holds one
+workspace ([[Workspace folder ownership|Development-Workspace-Ownership]]). Deliberately **not** in
 `.platemaker-cache/`, which is regenerable and safe to delete. Each `Project` holds its own slice and
 pushes changes back via `Project::recordsChanged`.
 
@@ -181,34 +182,35 @@ list of all open projects update at once, without a manual refresh.
 - Successful pipeline run → `m_dirty = true` (hashes updated)
 - File → Save → `WorkspaceSerializer::save()` → `m_dirty = false`
 
-<!-- moved from docs/SPECIFICATION.md, lines 1403-1433 -->
-## 5. Thumbnail Loading Policy
+## Thumbnail loading
 
 - Thumbnails are **never** loaded on the main thread.
-- Each `ImageTile` requests its thumbnail via `QtConcurrent::run()` on first paint.
+- Each `ImageTile` requests its thumbnail via `QtConcurrent::run()` as soon as it is given its file
+  (`setFileInfo()`).
 - `ThumbnailCache::getOrGenerate(filePath)` is the only call made in the worker.
-- On completion the worker emits a signal back to the tile; the tile calls `update()`.
-- A placeholder grey rect is shown while loading.
-- Failed thumbnails show an error icon; the tile remains interactive.
+- A `QFutureWatcher` brings the result back to the GUI thread, where the tile sets its pixmap.
+- A thumbnail that fails leaves the tile without one; the tile remains interactive.
 - **During a render, output thumbnails are pre-warmed by the library, not read from the output file.**
   The pipeline writes each slice's thumbnail into the same cache from the in-RAM slice before `sliceSaved`
   ([[Workflows|Development-Workflows]]), so the output tile's `getOrGenerate()` is a cache hit. File-reading generation (`getOrGenerate`
   opening the source) is therefore only for **input** tiles and **at-rest** output tiles (reopening a
   workspace) — never for an output while a render is writing it, which is what avoids the read/write race.
-- **The strip editor ([[shell|Development-Strip-Editor-Shell]]) reuses these same output thumbnails as low-res proxies** — an instant blurry
-  fill drawn under each slice while its full-resolution decode runs, so scrolling never shows a gap.
+- **The strip editor ([[shell|Development-Strip-Editor-Shell]]) reuses the input tiles' thumbnails as
+  low-res proxies** — an instant blurry fill drawn for each page while its full-resolution decode runs,
+  so scrolling never shows a gap.
 
 ---
 
-## 6. Background Thread Model
+## Background threads
 
 | Operation | Mechanism | Thread safety notes |
 |---|---|---|
 | Thumbnail loading | `QtConcurrent::run()` per tile | `ThumbnailCache` is thread-safe |
 | Strip-editor page build | `QtConcurrent::run()` per page (proxy + sharp) | The sharp tier runs the library's page domain (`decodePageToRgba`); the proxy tier reads `ThumbnailCache`. Both are thread-safe; `QPixmap` is built on the GUI thread in the watcher, and a generation counter drops results from a superseded rebuild |
-| Bubble rasterising | GUI thread | `Painter::paint()` on a small `QImage`; it runs on a settled edit, not per keystroke, and a bubble is a few hundred pixels — not worth a thread |
-| Pipeline run | Single `QFuture` via `QtConcurrent::run()` | `CancellationToken` is atomic |
-| Template generation | `QtConcurrent::run()` per profile | `TemplateGenerator` is stateless |
+| Writing a bubble's file | GUI thread | `Svg::write()` on a settled edit, not per keystroke; a styled bubble's preview is rasterised by the library (`rasterizeSvgRgba()`), cached by document — a bubble is a few hundred pixels, not worth a thread |
+| Pipeline run | `RenderWorker` moved to its own `QThread` | `CancellationToken` is atomic |
+| Package export / unpack | `QtConcurrent::run()` behind a `QProgressDialog` | Cancellable; nothing in the open workspace is touched |
+| Template generation | GUI thread | One PNG per request, generated in `TemplatesDialog` |
 | All UI updates | `QMetaObject::invokeMethod()` or signal/slot | Never touch widgets from worker |
 
 ---

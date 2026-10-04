@@ -41,6 +41,10 @@ resolves the scope to a dock — the project dock, or that project's strip edito
 `showDockAttention()`, which shows it, raises it, focuses it, and outlines it for about a second and a
 half.
 
+**The scope is recorded with the step, by whoever made it** (`EditScope`). It answers *where to look*, not
+*which half*: a colour grade is a project step, but only the strip editor edits it, so undoing one stays in
+the strip editor rather than bringing the project dock forward.
+
 **The outline appears only when that dock was not already the focused one.** That condition is the whole
 effect: a flash on the window being looked at teaches nothing, and a flash that fires every time stops
 being read at all. The colour is the palette's highlight — "the colour this theme uses for *look here*"
@@ -60,8 +64,7 @@ One command per **settled** edit:
 | `committed()` | the control settled, or a discrete action fired | **one step** |
 
 A per-keystroke or per-mouse-move history is unusable, so geometry is reported on mouse release and text
-edits are debounced. This is already how the existing panels behave; the framework turns a copied idiom
-into machinery.
+edits are debounced. Every editor and panel spells the pair the same way.
 
 A command holds the **whole of its half** before and after — `OverlayState` for a lettering step, the
 library's project snapshot for a project one — rather than a description of what changed. Restoring a
@@ -81,11 +84,15 @@ know what the other did.
 Making that true took work, because the library's project snapshot carries the overlays — they are part
 of the project:
 
-- **A project step** snapshots the library's project state and no authoring records. On restore it lifts
-  the overlays out and puts them back, so undoing a page reorder cannot rewind every bubble to where it
+- **A project step** snapshots the library's project state (`fullSnapshot()`) and no authoring records. On
+  restore (`applyProjectSnapshot()`) it lifts the overlays out and puts them back, so undoing a page reorder cannot rewind every bubble to where it
   stood at the time of the reorder.
 - **A lettering step** carries `OverlayState` — `stripOverlays` plus the authoring records, typed rather
-  than serialised — and touches nothing else.
+  than serialised — and touches nothing else. The two halves of *it* are never split: an overlay says
+  which file renders, its record says what that file contains.
+
+**Which half a step covers is decided by what the operation changes**, not by which window triggered it:
+*Clear text & bubbles* is a button on the project dock and records a lettering step.
 
 Two properties then hold for free:
 
@@ -124,10 +131,11 @@ Two cases fall out rather than being handled:
   `scrollToItem()` are both no-ops on something already visible, the same "don't shout at someone who is
   already looking" rule the outline follows.
 
-A list rather than a single uid, because one step can touch several objects — today the first survivor is
-selected; when multi-selection lands (T7) the rest are already being carried.
+A list rather than a single uid, because one step can touch several objects. Only the first survivor is
+selected, although the canvas can now hold several; the rest are carried, so selecting all of them is a
+change in one place (`ObjectController::setSource()`).
 
-## What to try when this lands
+## What to try
 
 Each row is one interleaving of the two step kinds, with the expected result stated so that a wrong one
 is recognisable rather than merely surprising.
@@ -143,9 +151,9 @@ is recognisable rather than merely surprising.
 | 7 | Close the project dock, letter for a while, undo several times | every step is there; the project dock reappears only when a step of its kind is undone |
 | 8 | **Replace file…** on page 4 → undo/redo across it | nothing unanchors in either direction |
 | 9 | Leave objects unanchored → Render | the gate appears; each of its four buttons does what it says |
-| 10 | Move a balloon → scroll three pages away → **undo** | the strip scrolls back to it, and it is selected in the canvas and in the object list |
+| 10 | Move a balloon → scroll three pages away → **undo** | the strip scrolls back to it, and it is selected in the canvas and in the object stack |
 | 11 | Place a balloon → **undo** | it is gone and nothing is selected — not a ghost row, not the previous selection |
-| 12 | Edit a balloon's text → **undo** | the balloon is selected; the object panel shows the restored text |
+| 12 | Edit a balloon's text → **undo** | the balloon is selected; OBJECT STATE shows the restored text |
 
 Rows 3 and 4 are the ones that demonstrate the single history: everything undoes in the order it was
 done. Rows 5 and 6 demonstrate the attention rule, and 6 is the one that fails loudest if the "already
@@ -161,100 +169,6 @@ silently**: the editor kept the edited state, showed it, and diverged from the m
 
 The intent was right and the missing half was telling anyone. Tying the history and the editing machinery
 to the session rather than to a window removes the case instead of announcing it.
-
-<!-- moved from docs/SPECIFICATION.md, lines 443-532 -->
-## One history per project — in full
-
-- **A project has one history, and it belongs to no window.** `MainWindow` owns it, keyed by
-  `ProjectItem::uid` and alive for the session; the `QUndoGroup` makes it the active stack while either
-  of that project's docks — the project dock or its strip editor — is in front. One rather than one per
-  window because both edit the same document in the same train of thought: with a history per window,
-  Ctrl+Z reaches past the last thing done to undo the one before it, which is a stranger thing to
-  explain than an undo whose effect is elsewhere.
-  - **The answer to "undo did something I cannot see" is to show it, not to split the history.**
-    `Project::historyStepApplied(EditScope, uids)` is emitted by the restores only — an edit is already
-    on screen where it was made — and names both the dock that shows the step and the objects it moved.
-    `showDockAttention()` raises and focuses that dock, outlining it for about a second and a half
-    **only when it was not already the focused dock**; a flash on the window being looked at teaches
-    nothing and would cost the effect its meaning.
-    - **The objects are named by diffing the two overlay states**, not tracked per operation, so every
-      kind of edit reports what it moved without any of them being taught to. Records are compared
-      alongside placements: a text edit rewrites a bubble's asset, and reading that as "changed"
-      through the placement alone would rest on the hash having settled.
-    - The signal is emitted **before** the state reaches the views: it arms `Editor::selectAfterFeed()`,
-      and the feed that follows is what consumes the arming — the objects do not exist in the editor
-      until that feed builds them. The first named object still standing is selected and scrolled into
-      view in the canvas and the object stack; a step that removed everything it touched clears the
-      selection instead of pointing at a ghost. `ensureVisible()` moves nothing that is already
-      visible, so an undo of what is in front of you stays perfectly still.
-  - **A step still reaches only into its own half of the document**, which is what keeps restores cheap
-    and stops two steps treading on each other. `fullSnapshot()` carries the library's project snapshot
-    and no authoring records; `applyProjectSnapshot()` lifts the overlays out and puts them back around
-    the restore, because the library's snapshot carries them as part of the project. `OverlayState` —
-    `stripOverlays` plus the authoring records — is the other half, typed rather than serialised, and
-    the two halves of *it* are never split from each other: an overlay's record says which file renders,
-    its record says what that file contains.
-  - **Which half a step covers is decided by what the operation changes**, not by which window triggered
-    it: *Clear text & bubbles* is a button on the project dock and records an overlay step.
-  - **Closing a dock keeps everything.** A project dock hides rather than being destroyed, because an
-    open strip editor goes on sending it edits that need its records, its overlay directory and its
-    history. Removing the project drops its history, and so does closing the workspace; both snapshot
-    commands hold a `QPointer` so one that outlives its project does nothing rather than reaching into
-    freed memory.
-- **Advisories: the application says what is set up wrongly, and offers the way out.** `Advisories`
-  (owned by `MainWindow`) holds every standing advisory, keyed `"<condition>/<project uid>"` — by uid
-  and never by index, since removing a project shifts every index after it. An `Advisory` carries a
-  level, four words for its badge, the sentence behind it, and **the action that fixes it**: *"grade not
-  run"* is an annoyance, *"grade not run — turn the step on"* is help.
-  - **A condition is derived, so it is re-evaluated and never remembered.** `refreshAdvisoriesFor()`
-    recomputes everything this window can observe about one project and raises or withdraws to match,
-    called from anything that changes a project rather than from each place that could make one true —
-    the arrangement where a condition is eventually forgotten and a badge outlives its cause. Re-raising
-    an unchanged advisory is silent, which is what makes calling it on every edit affordable.
-  - **A thing that merely happened is not an advisory.** *"Converted 2 texts to bubbles"* can never stop
-    being true, so nothing could withdraw it; those belong in the status bar's temporary message, which
-    expires by itself and needs no registry.
-  - **One condition today:** *N objects unanchored* (Error — an overlay whose anchor names no page, or
-    names a page not in the input list; its action opens the strip editor with them picked out, and its
-    resolution deletes them).
-  - **An advisory carries a way to look and, separately, a way to resolve.** The action is one click on
-    a chip. The resolution may destroy work, so it is only ever offered inside a question — never on a
-    chip.
-  - **The render gate is one rule: a render stops and asks while any Error stands for the chapter.**
-    Every button is an advisory's — each one's action (which ends the render) and resolution (which
-    renders afterwards) — plus *Render anyway* and *Cancel*, which is the default. A resolution returns
-    `RenderGate::Again`, which re-runs `startRender()` from the top: deleting objects changed the chapter
-    every earlier derivation was made from. The gate sits after "up to date" and before the settings
-    question, and a batch does not ask — it skips the chapter and the summary says why.
-  - **The surface is a widget, `AdvisoryBar`, and there are two hosts.** `MainWindow` keeps one in the
-    status bar; the strip editor keeps one along its own bottom edge, live **only while its dock is
-    floating** — a floating dock is a top-level window with no status bar, and maximised it covers the
-    one behind it, so the advisories would be missing from the window where the work is done. The rule
-    is the owner's: `MainWindow` connects `QDockWidget::topLevelChanged` to
-    `Editor::setAdvisoriesActive()`, because a widget cannot know what other surfaces its window has.
-  - **One chapter at a time** — the one whose dock was last raised, or failing that the one selected in
-    the project list. Chips are ordered worst first; one whose advisory carries an action is clickable
-    and says so with a pointing-hand cursor. The bar is exactly as wide as its chips, so where it sits
-    is the host's to state — bottom right in both, the corner permanent status items live in. A bar with
-    nothing to say takes no room at all, margins included.
-- **A page is its uid, not its file, and removing one says what it strands.**
-  - **Replace file…** on an input tile swaps the file and keeps the uid, so nothing anchored to the page
-    unanchors. The swap is `ProjectEditor::replaceInputFile()`, the library's, because the project's
-    lookup tables are keyed by path. A file that is already another page is refused — case-insensitively,
-    the way adding files de-duplicates — since a rescan matches by path and would fold the two.
-  - **Removing inputs goes through one `Project::removeInputs()`**, for *Clear* and *Remove* alike. When
-    objects are anchored to a page being removed, the confirmation says how many and offers *Remove, keep
-    them* (the default) or *Remove with the objects*; the latter is **one undo step** — a `QUndoStack`
-    macro around the project step and the overlay step.
-  - **Re-anchor to ▸** on the selection lists every page as `p.NN — file name`, current one checked, and
-    changes only the anchor: the object keeps its offset from the page top. Pages are listed, never
-    pre-chosen, because a guess could only go on position and position is what a deletion shifts.
-- **An event is told once; a condition is shown until it is fixed.** A badge is derived from state, so
-  whoever raises it re-evaluates and clears it — *unanchored*, *grade not run*. *"Converting hid 2
-  tails"* has already happened and nothing can make it stop being true, so it is not a badge: the strip
-  editor emits `noted()`, and the main window shows it in the status bar's **temporary message area**,
-  which expires on its own. The advisories keep the bar's right-hand side, where a badge lives exactly
-  as long as its condition does.
 
 ---
 

@@ -3,7 +3,7 @@
 How the application tells the artist that something is set up in a way that will not do what they meant
 — without a modal dialog, and without a warning nobody can clear.
 
-> **Status — built (T4).** `widgets/badge/`, the registry, `AdvisoryBar` and its two hosts, and the
+> **Status — built.** `widgets/badge/`, the registry, `AdvisoryBar` and its two hosts, and the
 > render gate. See [[Inputs and anchoring|Development-Anchoring]] for the gate's prompt.
 
 ## An advisory
@@ -31,7 +31,11 @@ stray click away.
 unanchored — **show them**”* is help. An advisory that cannot say what to do about itself is usually not
 worth raising.
 
-> **One condition stands today**, and that is not a gap to be filled. The other candidate — *a grade is
+> **Two conditions stand today.** *N objects unanchored*, an Error: an overlay whose anchor names no
+> page, or a page not in the input list; its action opens the strip editor with them picked out, its
+> resolution deletes them. *N fonts missing*, a Warning: lettering in a family this computer does not
+> have. The render is unaffected — the words are outlines in the file — but an edit would set them in a
+> stand-in; its action shows the objects, and it has no resolution. A third candidate — *a grade is
 > set but its render step is off* — was raised, built, and then **designed out**: the library dropped
 > `ColourCorrection::enabled`, so a grade that is not neutral always runs and a neutral one is no grade.
 > There is no state in between for anyone to be warned about. A warning deleted by making its condition
@@ -57,13 +61,18 @@ The key is a string, built by the emitter as `"<condition>/<project uid>"`. **By
 index**, because removing a project shifts every index after it and an advisory would slide onto a
 chapter it was never about.
 
+**A condition is derived, so it is re-evaluated and never remembered.** `MainWindow::refreshAdvisoriesFor()`
+recomputes everything it can observe about one project and raises or withdraws to match. It is called from
+anything that changes a project, rather than from each place that could make a condition true — the
+arrangement in which a condition is eventually forgotten and a badge outlives its cause.
+
 **Re-raising an advisory that has not changed says nothing.** Conditions are re-evaluated on anything
 that touches a project, so without that the status bar would be rebuilt on every keystroke that reaches
 one.
 
 It is **not** part of the tool framework, and the reason is concrete: a condition a tool notices in the
 strip editor can have its cause in the Workflow tab, and neither window owns the other. Whoever can
-observe the condition raises it — and for today's condition that is `MainWindow`, which holds the whole
+observe the condition raises it — and for today's conditions that is `MainWindow`, which holds the whole
 workspace and needs no dock open to read it.
 
 **An advisory says which project it is about.** The status bar shows one chapter's at a time — the one
@@ -80,9 +89,9 @@ change does not accumulate duplicates.
 | Level | Tone | Example | Effect on a render |
 |---|---|---|---|
 | **Error** | red | *3 objects unanchored* | **stops and asks** |
-| **Warning** | yellow | — | none |
+| **Warning** | yellow | *2 fonts missing* | none |
 | **Info** | blue | — | none |
-| *neutral* | palette | *blend · muted · Shout* — the reporting badges on object rows | none |
+| *neutral* | palette | *multiply · Shout* — the blend and preset chips on object rows | none |
 
 "Stops and asks" is a property of the level rather than a special case, so the render gate is one rule —
 *prompt while any Error stands* — rather than a growing list of checks. It asks rather than refuses; see

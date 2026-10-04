@@ -81,11 +81,11 @@ L1 stays free of `QWidget` for a second reason: it makes the ownership tests pla
 ├───────────────┤    selection chrome, handles,    │     [fill] [stroke]   │
 │ TOOL OPTIONS  │    placement ghost               ├───────────────────────┤
 │  preset ▾     │                                  │ OBJECT STACK (tree)   │
-│  [the groups  │                                  │  ▸ 🗨 "Nie wiem…"     │
+│  [the groups  │                                  │  ▸ 🗨 "Text…"         │
 │   it fills]   │                                  │  ▪ logo.svg           │
 │               │                                  │  ▸ ▬ STRIP            │
 ├───────────────┴──────────────────────────────────┴───────────────────────┤
-│ ready.                      (⛔ 3 objects unanchored) (⚠ grade not run) │
+│ ready.                    (⛔ 3 objects unanchored) (⚠ 2 fonts missing) │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 

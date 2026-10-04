@@ -3,7 +3,7 @@
 What happens to lettering when the page under it is removed, replaced or reordered — and why a render
 is allowed to stop and ask.
 
-> **Status — built (T4c-2).** Anchoring, the unanchored state, *Replace file…*, the delete-time
+> **Status — built.** Anchoring, the unanchored state, *Replace file…*, the delete-time
 > warning, *Re-anchor to ▸* and the render gate. One thing described below is deliberately not built:
 > pre-highlighting a page in *Re-anchor to ▸*.
 
@@ -112,8 +112,9 @@ Chapter 04: 3 of this chapter's objects are anchored to a page that is not in th
 ```
 
 *Show them* opens the strip editor and **ends the render** — the artist went to look. *Delete the 3
-objects* deletes them as one undoable step and **then renders**, re-deriving everything first, because
-deleting them changed the chapter the render was about to be computed from. *Cancel* is the default
+objects* deletes them as one undoable step and **then renders**, re-deriving everything first (a
+resolution returns `RenderGate::Again`, which runs `startRender()` from the top), because deleting them
+changed the chapter the render was about to be computed from. *Cancel* is the default
 button: a dialog standing between the artist and a wrong deliverable must not be dismissed into
 rendering by a reflexive Enter.
 
