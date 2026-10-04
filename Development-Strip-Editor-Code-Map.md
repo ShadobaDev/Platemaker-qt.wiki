@@ -3,7 +3,7 @@
 Where the code for each part of the screen lives, what each folder may use, and how the parts talk.
 The *why* is in [[the tool framework|Development-Strip-Editor]]; the file-by-file recipes for adding a
 tool, a shape or a kind of object are in
-[EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md).
+[*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#extending-the-strip-editor).
 
 ## The screen is the folder tree
 

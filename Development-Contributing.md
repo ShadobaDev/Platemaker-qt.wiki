@@ -14,8 +14,8 @@ this page tells you how to make it easy to accept — but please open an issue f
 whether it is wanted before doing significant work.
 
 To extend the strip editor (a tool, a balloon shape, a kind of object), start with
-[EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md) in the
-repository: it lists the files each one touches and the tests that tell you what you missed.
+[*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#extending-the-strip-editor) in the
+repository's specification outline: it lists the files each one touches and the tests that tell you what you missed.
 
 By opening a pull request you agree to the
 [Contributor License Agreement](https://github.com/ShadobaDev/Platemaker-qt/blob/main/CLA.md).

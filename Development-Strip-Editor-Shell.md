@@ -146,7 +146,7 @@ how it ended up a sliver).
   rail entry — id, icon, tooltip, `ToolKind` (`Select`, `Pan`, `Create`, `Grade`, `Sample`, `Apply`), the shape a `Create` tool
   places, and which options page it shows — and the rail, the options stack, the drag mode and the cursor
   are all read off it. **A tool that reuses an existing `ToolKind` and options page is a row there and
-  nothing else**; a new options page or `ToolKind` reaches the editor itself (`docs/EXTENDING.md`). A tool is stateless, so it needs
+  nothing else**; a new options page or `ToolKind` reaches the editor itself ([*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#extending-the-strip-editor)). A tool is stateless, so it needs
   no object and no class per button; the record gains a hook the day a tool needs behaviour of its own.
   - A `Create` tool that fixes its shape (Text places none) says so in its row,
     and `BubbleToolOptions::prototype()` applies it over the artist's pick without disturbing it — which

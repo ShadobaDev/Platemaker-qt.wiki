@@ -75,7 +75,7 @@ These pages cover the GUI. For the library itself, the
 
 | Document | Covers |
 |---|---|
-| `docs/SPECIFICATION.md` | The domain model, the pipeline, profile matching and its error semantics |
+| [its wiki](https://github.com/ShadobaDev/PlateMaker/wiki) | The domain model, the pipeline, profile matching and its error semantics |
 | `docs/CHEATSHEET.md` | Copy-paste build commands for every preset |
 | `docs/CODING_STYLE.md` | Naming, Doxygen format and file layout — shared by both projects |
 | `docs/TODO.md` | Planned library work, including anything the GUI is waiting on |
@@ -97,7 +97,7 @@ small unit-test target covering the property model (`tests/gui-unit-tests/`, off
 manually. The project is also not currently seeking
 contributors, which is not a rule against contributions — see [[Contributing|Development-Contributing]]
 before starting work you would like merged, and
-[EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md) before
+[*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#extending-the-strip-editor) before
 extending the strip editor.
 
 ---

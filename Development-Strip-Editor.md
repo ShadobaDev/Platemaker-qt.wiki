@@ -2,7 +2,7 @@
 
 How the strip editor is put together: what a tool is, what an object is, and which panel is allowed
 to talk about which. To **add** a tool, a shape or a kind of object, the file-by-file recipes are in
-[EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md) in the
+[*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#extending-the-strip-editor) in the
 repository; this page is the why behind them. Where each part lives in the code is the
 [[code map|Development-Strip-Editor-Code-Map]].
 
