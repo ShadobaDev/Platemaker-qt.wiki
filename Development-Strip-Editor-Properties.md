@@ -33,26 +33,25 @@ their groups — so every existing `ObjectRecord::Shape::Speech` still compiles 
 is untouched.
 
 **Two properties belong to no group**, which is what stops a preset copying them: `box`, which belongs
-to the object rather than to its look, and `styleSeed`, which is set once when a balloon is placed. A
-seed inside `StyleProperties` would be written by every applyTo(), and a chapter of marker balloons
-would wear one repeated wobble.
+to the object rather than to its look, and `styleSeed`, minted the first time a balloon is styled (`topUpStyleSeed()`)
+and kept from then on. A seed inside `StyleProperties` would be written by every applyTo(), and a
+chapter of marker balloons would wear one repeated wobble; a balloon with no style has no wobble to seed.
 
 Groups arrived **with their editors**, not as a rename landing ahead of the code that would use them:
 a struct with no owner is a rename; a struct with an owner is the contract.
 
-An object is its groups plus its children. `TextProperties` is **shared** by a bubble, a caption and a
-standalone text object rather than each kind carrying its own copy of the same six fields —
+An object is its groups plus its children. `TextProperties` is **shared** by a balloon, standalone lettering and a
+lettered picture rather than each kind carrying its own copy of the same six fields —
 parameterising rather than duplicating with specialisation.
 
 Assembling an editor from an object's groups is the **framework's** job. No kind writes out its own
 panel.
 
-### What this costs
+### What it cost
 
-- **The file format does not change.** The SVG round-trip and the JSON snapshot read and write the same
-  attribute names either way; `recordsvg.cpp` gains one level of indirection.
-- `operator==`, the snapshot and the rasteriser take the same indirection — mechanical, five files.
-- It is the **enabling** change: multi-selection, presets, conversion and the ownership tests all reduce
+- **Nothing in the file format.** The SVG and the JSON snapshot read and write the same attribute names
+  as before the groups existed; `recordsvg.cpp` reaches them through the groups.
+- It was the **enabling** change: multi-selection, presets, conversion and the ownership tests all reduce
   to *copy this group*, which is only expressible once a group is a thing.
 
 ## Ownership
@@ -61,33 +60,34 @@ One group owns each property. Nothing else may write it.
 
 | Group | Owns | Present on |
 |---|---|---|
-| **Placement** | position, anchor page | every placed object |
-| **Size** | box / width fraction | bubbles, captions, assets |
-| **Compositing** | mute, blend | every placed object |
+| *Placement* | position, anchor page — on the overlay, no editor | every placed object |
+| *Size* | width fraction — on the overlay, no editor | every placed object |
+| *Compositing* | mute, blend — on the overlay, no editor | every placed object |
 | **Shape** | `shape` | bubbles |
-| **Skin** | `fill`, `stroke`, `strokeWidth` | bubbles, captions |
-| **Style** | `style`, `amount` — **not the seed** | bubbles, captions |
-| **Text** | text, family, size, bold, align, colour, outline + width | bubbles, captions, standalone text |
+| **Skin** | `fill`, `stroke`, `strokeWidth` | objects with a silhouette |
+| **Style** | `style`, `amount` — **not the seed** | objects with a silhouette |
+| **Text** | text, family, size, bold, align, colour | every kind: balloons, standalone lettering, pictures |
 | **Tail** | the list — how many, and each tail's values when one is added | bubbles |
 | **TailItem** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |
-| **Colour correction** | brightness, contrast, saturation, curves | the strip object |
+| **Colour correction** | curves, brightness/contrast, saturation | the strip |
 | **Page exclusion** | one flag | each page object |
 
 Three of these rows are decisions rather than bookkeeping:
 
-- **Placement, Size and Compositing belong to every placed object**, not to bubbles. Imported artwork
-  therefore gets a properties panel with something in it, and `blend` — plumbed through the model, the
-  compositor and the preview but unreachable from the GUI since the day it was written — becomes
-  reachable at no cost.
+- **Placement, Size and Compositing belong to the object, not to its look.** They live on the overlay
+  (`StripOverlay`), never in the record, so no editor writes them and no preset carries them. The enum
+  keeps their names (`propertygroup.hpp`) only because a section's number is persisted. Blend and an
+  imported picture's scale are rows in OBJECT STATE that act on the overlay.
 - **Text colour belongs to Text, not Skin.** Editing a balloon's frame does not edit its lettering, so
   the colour tool's two swatches are fill and stroke.
 - **The style seed belongs to no editor.** It is set once when an object is placed and seeds the
   filter's noise; applying a preset must *preserve* it, or every restyled balloon in a chapter wears
   identical wobble.
 
-### The text outline
+### The text outline — designed, not built
 
-Colour and width, in strip-scale pixels like `fontPixelSize`, so it means the same thing in the preview
+`TextProperties` has no outline yet; this is the design for when it lands (`docs/TODO.md`). Colour and
+width, in strip-scale pixels like `fontPixelSize`, so it means the same thing in the preview
 and in the output. It is occasional in a balloon and necessary for standalone text — a dark character
 whose balloon and lettering are both black, with only the letters' outline in violet.
 
@@ -114,7 +114,10 @@ public:
     //! Write ONLY this group's properties into `target`. The single write path.
     virtual void applyTo(ObjectRecord& target) const = 0;
 
-    //! The single-subject case, which is every caller until multi-selection lands.
+    //! Only what the artist touched since bind() — the multi-selection write path.
+    virtual void applyEditedTo(ObjectRecord& target) const;
+
+    //! The single-subject case.
     void bindOne(const ObjectRecord& subject);
 
 signals:
@@ -123,14 +126,17 @@ signals:
 };
 ```
 
-The framework's write path, in full:
+The write path, in outline:
 
 ```cpp
-for (Object* o : selection) {
-    auto next = o->properties();                   // re-read every time
-    editor->applyTo(next);                         // only this group
-    undoStack->push(new SetProperties(o, next));   // one history step
-}
+// OBJECT STATE, on any control change (ObjectState::onControlChanged)
+for (ObjectRecord& r : boundRecords)              // the records it was bound to, re-read
+    for (editor : the groups r carries)
+        editor->applyEditedTo(r);                 // only this group, only what was touched
+emit changed(records) or committed(records);      // live preview, or one history step
+
+// ObjectController::applyPanelRecords: onto the objects it was bound to (m_panelSubjects);
+// a commit leaves as overlaysCommitted -> MainWindow -> one undo step
 ```
 
 Two guarantees, structural rather than by discipline:
@@ -148,16 +154,15 @@ them. That is what a **role** is, built rather than described.
 **Reading the target is allowed; writing outside the group is not.** `TailListEditor::applyTo()` reads
 the shape, because a shapeless record has nothing to grow a tail from, and still writes only the tails.
 `TailEditor::applyTo()` reads its tail's tip, so a spin box cannot undo a drag made since, and writes only
-that tail.
+that tail. One level down, **`TailProperties`** is one tail by index: its `applyTo()` writes that tail and
+no other, and an index the balloon no longer has writes nothing, so a deleted tail cannot come back.
 
 One ordering rule follows from that, and it is the only one: **apply Shape before Tails.** Nothing else
 in the five can collide, because no property has two owners.
-   time.
 
-The second matters because the current panel does the opposite: it keeps a whole copy of the selected
-object and writes the whole copy back on every control change, which is why the controller has to push a
-fresh copy into it by hand after a canvas resize. Every additional editor would multiply those
-hand-written re-syncs, and each one is a place to forget.
+The second guarantee is the one that matters in practice: an editor holding a copy of the whole record
+would write back stale values for properties it never touched — a canvas resize during an edit being the
+obvious way in.
 
 `bind()` takes a **list**, not a pointer, **from the first line of code**. Retrofitting many-subject
 support into nine editors later is the expensive version. It is a `QList` rather than a `std::span`
@@ -170,33 +175,32 @@ A property carries a **role** — its identity across kinds — and a multi-sele
 by group. *Text colour* means the same thing in a balloon and in a standalone text, so selecting one of
 each and recolouring is a single action.
 
-| Role | Bubble | Standalone text | Asset | Tail |
+| Role | Balloon | Standalone lettering | Picture | Tail |
 |---|---|---|---|---|
 | *position* | placement | placement | placement | tip |
 | *fill colour* | `skin.fill` | — | — | — |
 | *outline colour* | `skin.stroke` | — | — | — |
-| *text colour* | `text.colour` | `text.colour` | — | — |
-| *text outline* | `text.outline` | `text.outline` | — | — |
-| *typeface* | `text.family` | `text.family` | — | — |
+| *text colour* | `text.colour` | `text.colour` | `text.colour` | — |
+| *typeface* | `text.family` | `text.family` | `text.family` | — |
 
 Two consequences:
 
 - **Position is the one role every object has.** A tail of one balloon and the body of another can still
   be moved together, because a move is the same offset applied to whatever each object calls its
   position.
-- **An empty object-state panel is a legitimate state.** It means "these things have nothing in common
-  but where they are" — not a failure, and not something to hide.
+- **A panel with no sections is a legitimate state.** Objects and tails selected together have only
+  *position* in common, and position is edited by dragging, so OBJECT STATE says so and shows nothing.
 
 ## Multi-selection
 
-The panel shows the roles the selection has **in common** — the intersection, not the union. A property
-whose value differs across the selection reads **Mixed**; editing it writes to every selected object.
-A selection with nothing in common shows an empty panel saying so, which is a legitimate state.
+OBJECT STATE shows the **union**: a section is there when at least one selected object carries its group
+(`carriesGroup()`), bound to the objects that carry it and written back only to those — the skin to the
+ones with a silhouette, the lettering to all. A value that differs across them reads **Mixed**; editing it
+writes to every object that carries it.
 
-The intersection rather than the union, because the panel describes what the selection *is*: showing a
-fill for a group of objects only some of which have one would be the greyed-control lie again, one level
-up. What the union is for has a better home — an **applicator tool** applies its value to everything it
-hits that can take it, which is the bulk operation without the dishonest panel.
+The **object menu** offers the **intersection** instead, because an entry that acts on part of a
+selection is an entry that lied about its subject. The panel used to show the intersection too, which hid
+the lettering from a balloon and a lettered picture selected together — the one thing they share.
 
 Editing still writes to every selected object at once, which is the half of Figma's behaviour worth
 having: a letterer selecting five balloons to recolour them expects one action, not Blender's *edit the
@@ -228,8 +232,8 @@ the values are still the preset's.
 ## Tests
 
 The ownership table above is the first thing in this GUI that the build can enforce, and the mechanism
-is ordinary **GoogleTest** — the same framework the library's tests use, built and run with the same
-`msvc-release` preset.
+is ordinary **GoogleTest**, the framework the library's tests use. `tests/gui-unit-tests/` links `Qt6::Gui`
+and nothing else, so anything it can reach is free of `QWidget` by construction.
 
 No Qt Creator, no GUI, no event loop: `applyTo` is a pure function from properties to properties, so a
 test builds one struct, applies one group, and asserts that every property outside that group is
@@ -245,7 +249,10 @@ For each group G:
 
 It catches exactly the class of bug that has shipped three times in this editor already: code writing a
 field that was not its own. It needs one small CMake target and the discipline of keeping L1 free of
-`QWidget` — and it is written at **T1**, with the first group, when it is one test rather than nine.
+`QWidget` — and it was written with the first group, when it was one test rather than nine. There are
+51 now, in five files: the property groups (one per group, the two colour groups' boundary, the seed,
+the file format, conversion and import, which groups a record carries), presets, colour adjustments,
+and the workspace folder and its lock.
 
 The target is `tests/gui-unit-tests/`, off by default so an ordinary Qt Creator build is unaffected:
 
@@ -254,36 +261,6 @@ cmake -S . -B build/tests -DPLATEMAKER_GUI_BUILD_TESTS=ON
 cmake --build build/tests --target platemaker-gui-tests
 ctest --test-dir build/tests
 ```
-
-<!-- moved from docs/SPECIFICATION.md, lines 731-756 -->
-## Property groups — in full
-
-- **A balloon's editable state is five property groups.** A group is a named struct with exactly one
-  editor responsible for it; the editor reads through `bind()` and writes through `applyTo()`, which
-  touches only that group. `ObjectRecord` composes them — `ShapeProperties`, `SkinProperties`,
-  `StyleProperties`, `TextProperties`, `TailsProperties` — and `StripEdit::PropertyGroupEditor` is the
-  contract their editors implement. One level down, **`TailProperties`** is one tail by index: its
-  `applyTo()` writes that tail and no other, and an index the balloon no longer has writes nothing, so a
-  deleted tail cannot come back.
-  - **The base is re-read before every patch**, and each editor writes one member. An editor holding a
-    copy of the whole record would write back stale values for properties it never touched — a canvas
-    resize during an edit being the obvious way in.
-  - **Two properties belong to no group**, so no editor and no preset can copy them: `box` (the
-    object's, not the look's) and `styleSeed` (per balloon, minted the first time it is styled and
-    never re-rolled — a preset carrying it would give a chapter one repeated wobble, and a balloon
-    with no style has no wobble to seed).
-  - **Reading the target is allowed; writing outside the group is not.** `TailListEditor::applyTo()`
-    reads the shape, because a shapeless record has nothing to grow a tail from; `TailEditor::applyTo()`
-    reads the tail's tip, so a spin box cannot undo a drag made since.
-  - **The enums live with their groups** — `ShapeProperties::Kind`, `StyleProperties::Kind` — with
-    `ObjectRecord::Shape` and `::Style` kept as aliases, so every existing spelling still compiles and
-    the persisted names are untouched.
-  - The rule that makes it work: **an editor never knows which surface it is in.** A surface asks an
-    editor to be compact; an editor never asks where it is, or the two surfaces drift into showing the
-    same thing.
-  - `tests/gui-unit-tests/` links `Qt6::Gui` and nothing else, so anything it can reach is free of
-    `QWidget` by construction. Thirty tests: one per group, the two colour groups' boundary, the seed,
-    the file format, the conversion and import rules, and which groups a record carries at all.
 
 ---
 
