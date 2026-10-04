@@ -93,8 +93,7 @@ change does not accumulate duplicates.
 This is the distinction that decides what is a badge at all.
 
 - A **condition** is derived from state, so whoever raised it re-evaluates and clears it. *Objects
-  unanchored* and *grade not run* are conditions: they disappear when the artist fixes them, and nothing
-  has to remember to clear them.
+  unanchored* is one: it disappears when the artist fixes it, and nothing has to remember to clear it.
 - An **event** has no condition to re-evaluate. *“Conversion dropped 2 tails”* already happened; nothing
   can make it stop being true, so nothing can clear it.
 
@@ -132,10 +131,10 @@ in, and a chip that moves when you undock a window is a chip you have to look fo
 empty strip is chrome reporting that all is well, which nobody asked for.
 
 Events are therefore **not badges**. They go to the status bar's temporary message area —
-`showMessage(text, 5000)` — while badges live on the right through `addPermanentWidget()`. The lifetime
-question answers itself: a message expires, a badge is recomputed. Nothing raises an event yet, and
-nothing needs building for when something does: `showMessage()` is the whole mechanism, and a thing that
-expires by itself has no registry to belong to.
+`showMessage(text, k_noticeMs)` — while badges live on the right through `addPermanentWidget()`. The
+lifetime question answers itself: a message expires, a badge is recomputed. One thing raises an event
+today: *Convert to ▸* hiding tails, which the strip editor reports as `noted()` and `MainWindow` shows.
+That is the whole mechanism; a thing that expires by itself has no registry to belong to.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -192,15 +191,22 @@ and today's painter already derives the border as `colour.darker(150)`. `fill` c
 reason, ahead of `detail`, which is the only field order in which an old two-argument call still means
 what it used to.
 
+**One delegate paints every badged row.** `BadgeItemDelegate` draws a row as its text followed by its
+chips, with an optional dimmed second line and chips of its own — the profile picker's shape and the
+object stack's, from one class. It reads them from **the model**, at roles far above `Qt::UserRole`
+(`+900` to `+902`) so they cannot collide with what a host keeps there: indexing a flat vector by
+`index.row()` is an assumption only a list can keep, and the object stack is a tree. A row with nothing
+to report is handed straight back to `QStyledItemDelegate`, so a view gains the delegate without gaining
+a new look. The style still draws the background, the selection, the check indicator and the icon; only
+the text and the chips are ours.
+
 `layOutBadges()` **paints or measures from one code path** — pass a null painter to measure. That is
 what lets a view answer "which chip is under the cursor" without a second copy of the layout
 arithmetic, and a second copy is exactly the thing that drifts and puts the wrong sentence on a chip.
 
-It also fixes a bug on the way. The current painter writes the chip's label in a literal
-`QColor(0x11,0x11,0x11)`, commented *“dark text on the light chip”* — a hardcoded colour in an
-application that has none anywhere else, correct only for as long as every chip stays light. A red error
-badge would print unreadable dark on dark. Choosing black or white from the fill's luminance is one line
-and removes the assumption.
+**The label is near-black or near-white, by the fill's perceived luminance** (`textColour` left
+invalid). It used to be a fixed dark grey, which was correct only while every chip stayed light: a red
+error badge printed dark on dark.
 
 The four semantic tones are defined in **exactly one place**, derived against `QPalette::Base` so they
 read in both light and dark themes. Nothing else in the codebase names a badge colour.
@@ -226,38 +232,13 @@ to do. Neither is optional for an Error.
 Tool::availability() → Available | Unavailable(reason)
 ```
 
-Greys a tool and explains itself in a tooltip. It is one line in the base class and is declared, but has
-**no implementation on day one**: its obvious candidate — greying the grade tool when its render step is
+Would grey a tool and explain itself in a tooltip. It was planned as one line on the tool and is **not
+declared**: its obvious candidate — greying the grade tool when its render step is
 off — turns out to be unnecessary, because the preview is ungraded too and therefore nothing lies. A
 badge says it better than a disabled control, and greying would also remove the convenience that
 touching the grade turns its step on.
 
 The first tool that genuinely cannot run will bring its own reason.
-
-<!-- moved from docs/SPECIFICATION.md, lines 533-553 -->
-## Badges — in full
-
-- **Badges are one widget, shared.** `widgets/badge/` owns the rounded chip: a `Badge` is a label, a
-  required fill and three colours derived from it (border, gradient, label), plus the sentence behind
-  it. `paintBadge()` draws one, `layOutBadges()` a run of them, and `makeBadge()` hands one out as a
-  widget — an item delegate cannot give out widgets and a status bar cannot host a delegate, so what
-  they share is the description and the painter rather than the surface.
-  - **`layOutBadges()` paints or measures through one code path** (a null painter measures), which is
-    how `QStyledItemDelegate::helpEvent()` answers the tooltip for the chip under the cursor: a painted
-    badge is not a widget, and a second copy of the layout arithmetic would drift from the first and
-    put the wrong sentence on a chip.
-  - **One delegate paints every badged row.** `BadgeItemDelegate` (`widgets/badge/`) draws a row as its
-    text followed by its chips, with an optional dimmed second line and chips of its own — the profile
-    picker's shape and the object list's, from one class. It reads them from **the model**, at roles far
-    above `Qt::UserRole` so they cannot collide with what a host keeps there: indexing a flat vector by
-    `index.row()` is an assumption only a list can keep, and the object list is a tree. A row with
-    nothing to report is handed straight back to `QStyledItemDelegate`, so a view gains the delegate
-    without gaining a new look. The style still draws the background, the selection, the check
-    indicator and the icon; only the text and the chips are ours.
-  - **The four tones — Info, Warning, Error and neutral — are named in exactly one place**, and their
-    lightness is derived against `QPalette::Base` so the hue carries the meaning and the theme carries
-    the rest. The label is black or white by the fill's perceived luminance rather than a fixed dark
-    grey, which was correct only while every chip stayed light.
 
 ---
 
