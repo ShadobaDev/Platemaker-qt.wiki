@@ -92,6 +92,54 @@ Slots that respond to a control are named for the event: `onAddFiles()`, `onRend
 Connections use the pointer-to-member form (`&Class::signal`), never the string-based `SIGNAL`/
 `SLOT` macros, so that a mismatch is a compile error rather than a silent runtime no-op.
 
+<!-- moved from docs/SPECIFICATION.md, lines 13-42 -->
+## 1. Overview
+
+**Platemaker GUI** is a cross-platform Qt 6 desktop application for comic artists.
+It exposes all capabilities of `libplatemaker` through a visual interface:
+
+- Managing workspaces (`.platemaker.json` files)
+- Managing projects (chapters) within a workspace
+- Visualising source image sets as scrollable tile grids
+- Running the strip-processing pipeline with live progress
+- Managing canvas profiles and generating margin-overlay templates
+- Managing output profiles (format, slice size, JPEG options)
+- Authoring the pipeline's two **optional** steps on a continuous strip of the chapter — a project-wide
+  colour grade and text/bubble overlays ([[strip editor|Development-Strip-Editor]])
+
+The application follows a strict separation of concerns:
+
+```
+Qt GUI layer  (this project)
+  └── views / widgets / dialogs  — all Qt types, QWidget-derived
+  └── background workers          — QtConcurrent::run() wrappers
+  └── no domain logic             — domain lives in libplatemaker
+
+libplatemaker  (shared library)
+  └── WorkspaceSerializer, CanvasProfileMatcher, CanvasProfileMatcher
+  └── Scaler, ScaledStrip, Slicer, MarginCropper, TemplateGenerator
+  └── ThumbnailCache, ImageIO, CancellationToken
+```
+
+<!-- moved from docs/SPECIFICATION.md, lines 1434-1453 -->
+## 7. Cross-Platform Notes
+
+- Tested on Windows 10/11 (MSVC + MSYS2 MinGW) and Ubuntu 22.04.
+- `libplatemaker.dll` and libvips runtime DLLs are copied next to the executable
+  by the CMake post-build step — no manual PATH setup needed.
+- Linux: RPATH embedded in the installed binary; no `LD_LIBRARY_PATH` needed after install.
+- macOS: not tested yet.
+
+---
+
+## 8. UI Style Conventions
+
+- **No custom QSS** unless strictly necessary — rely on the platform native style.
+- Dialog buttons: standard `QDialogButtonBox` with Ok / Cancel.
+- Destructive actions (delete profile, remove project): require a `QMessageBox::question` confirmation.
+- Errors from libplatemaker (pipeline, serialiser): shown as `QMessageBox::critical`.
+- Progress: `QProgressBar` in the bottom dock, range 0–100 (percent of output slices written).
+
 ---
 
 **See also:** [[Building|Development-Building]] · [[Contributing|Development-Contributing]] · [[Concepts|Manual-Concepts]]

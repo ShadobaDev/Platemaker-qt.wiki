@@ -139,7 +139,7 @@ expires by itself has no registry to belong to.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Converted 2 texts to bubbles.                    (⛔ 3 objects unanchored) │
+│ Converted 2 texts to bubbles.                  (⛔ 3 objects unanchored) │
 └──────────────────────────────────────────────────────────────────────────┘
   temporary, expires                              permanent, recomputed
 ```
@@ -233,6 +233,31 @@ badge says it better than a disabled control, and greying would also remove the 
 touching the grade turns its step on.
 
 The first tool that genuinely cannot run will bring its own reason.
+
+<!-- moved from docs/SPECIFICATION.md, lines 533-553 -->
+## Badges — in full
+
+- **Badges are one widget, shared.** `widgets/badge/` owns the rounded chip: a `Badge` is a label, a
+  required fill and three colours derived from it (border, gradient, label), plus the sentence behind
+  it. `paintBadge()` draws one, `layOutBadges()` a run of them, and `makeBadge()` hands one out as a
+  widget — an item delegate cannot give out widgets and a status bar cannot host a delegate, so what
+  they share is the description and the painter rather than the surface.
+  - **`layOutBadges()` paints or measures through one code path** (a null painter measures), which is
+    how `QStyledItemDelegate::helpEvent()` answers the tooltip for the chip under the cursor: a painted
+    badge is not a widget, and a second copy of the layout arithmetic would drift from the first and
+    put the wrong sentence on a chip.
+  - **One delegate paints every badged row.** `BadgeItemDelegate` (`widgets/badge/`) draws a row as its
+    text followed by its chips, with an optional dimmed second line and chips of its own — the profile
+    picker's shape and the object list's, from one class. It reads them from **the model**, at roles far
+    above `Qt::UserRole` so they cannot collide with what a host keeps there: indexing a flat vector by
+    `index.row()` is an assumption only a list can keep, and the object list is a tree. A row with
+    nothing to report is handed straight back to `QStyledItemDelegate`, so a view gains the delegate
+    without gaining a new look. The style still draws the background, the selection, the check
+    indicator and the icon; only the text and the chips are ours.
+  - **The four tones — Info, Warning, Error and neutral — are named in exactly one place**, and their
+    lightness is derived against `QPalette::Base` so the hue carries the meaning and the theme carries
+    the rest. The label is black or white by the fill's perceived luminance rather than a fixed dark
+    grey, which was correct only while every chip stayed light.
 
 ---
 

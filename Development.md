@@ -39,8 +39,11 @@ Full setup: [[Environment|Development-Environment]].
 | [Environment](Development-Environment) | Toolchain install, Qt Creator kits |
 | [Building](Development-Building) | Configuring, linking libplatemaker, running |
 | [Architecture](Development-Architecture) | How the code is organised and why |
+| [Main window](Development-Main-Window) | The shell, the project view, application state, thumbnails, threads |
+| [Workflows](Development-Workflows) | Open, create, render, cancel, templates, canvas profiles, step by step |
 | [Releasing](Development-Releasing) | Versioning, installer, publishing a release |
 | [Contributing](Development-Contributing) | Branching, style, pull requests |
+| [Windows hardening](Development-Windows-Hardening) | The DLL search path, and what is deferred |
 
 ## Strip editor and the tool framework
 
@@ -51,6 +54,8 @@ groups relate, and which panel is allowed to talk about which.
 |---|---|
 | [Tool framework](Development-Strip-Editor) | Vocabulary, layers, the regions |
 | [Code map](Development-Strip-Editor-Code-Map) | Which folder holds which region, what may include what |
+| [Shell](Development-Strip-Editor-Shell) | The dock, rail, columns, cursor, colour pair, rendering, the grade |
+| [Objects](Development-Strip-Editor-Objects) | Bubbles, tails, placement, presets, imported artwork |
 | [Property groups](Development-Strip-Editor-Properties) | The structs, ownership, roles, the write contract, the tests |
 | [Object state and tool options](Development-Strip-Editor-Panels) | What each panel contains, presets and their badge |
 | [History and undo](Development-Strip-Editor-History) | One undo history per project, and how a step shows itself |

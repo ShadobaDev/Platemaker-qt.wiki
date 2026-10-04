@@ -39,13 +39,18 @@
 - [[Environment|Development-Environment]]
 - [[Building|Development-Building]]
 - [[Architecture|Development-Architecture]]
+- [[Main window|Development-Main-Window]]
+- [[Workflows|Development-Workflows]]
 - [[Releasing|Development-Releasing]]
 - [[Contributing|Development-Contributing]]
+- [[Windows hardening|Development-Windows-Hardening]]
 
 **Strip editor**
 
 - [[Tool framework|Development-Strip-Editor]]
 - [[Code map|Development-Strip-Editor-Code-Map]]
+- [[Shell|Development-Strip-Editor-Shell]]
+- [[Objects|Development-Strip-Editor-Objects]]
 - [[Property groups|Development-Strip-Editor-Properties]]
 - [[Object state & tool options|Development-Strip-Editor-Panels]]
 - [[History & undo|Development-Strip-Editor-History]]

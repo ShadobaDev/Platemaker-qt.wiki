@@ -255,6 +255,36 @@ cmake --build build/tests --target platemaker-gui-tests
 ctest --test-dir build/tests
 ```
 
+<!-- moved from docs/SPECIFICATION.md, lines 731-756 -->
+## Property groups — in full
+
+- **A balloon's editable state is five property groups.** A group is a named struct with exactly one
+  editor responsible for it; the editor reads through `bind()` and writes through `applyTo()`, which
+  touches only that group. `ObjectRecord` composes them — `ShapeProperties`, `SkinProperties`,
+  `StyleProperties`, `TextProperties`, `TailsProperties` — and `StripEdit::PropertyGroupEditor` is the
+  contract their editors implement. One level down, **`TailProperties`** is one tail by index: its
+  `applyTo()` writes that tail and no other, and an index the balloon no longer has writes nothing, so a
+  deleted tail cannot come back.
+  - **The base is re-read before every patch**, and each editor writes one member. An editor holding a
+    copy of the whole record would write back stale values for properties it never touched — a canvas
+    resize during an edit being the obvious way in.
+  - **Two properties belong to no group**, so no editor and no preset can copy them: `box` (the
+    object's, not the look's) and `styleSeed` (per balloon, minted the first time it is styled and
+    never re-rolled — a preset carrying it would give a chapter one repeated wobble, and a balloon
+    with no style has no wobble to seed).
+  - **Reading the target is allowed; writing outside the group is not.** `TailListEditor::applyTo()`
+    reads the shape, because a shapeless record has nothing to grow a tail from; `TailEditor::applyTo()`
+    reads the tail's tip, so a spin box cannot undo a drag made since.
+  - **The enums live with their groups** — `ShapeProperties::Kind`, `StyleProperties::Kind` — with
+    `ObjectRecord::Shape` and `::Style` kept as aliases, so every existing spelling still compiles and
+    the persisted names are untouched.
+  - The rule that makes it work: **an editor never knows which surface it is in.** A surface asks an
+    editor to be compact; an editor never asks where it is, or the two surfaces drift into showing the
+    same thing.
+  - `tests/gui-unit-tests/` links `Qt6::Gui` and nothing else, so anything it can reach is free of
+    `QWidget` by construction. Thirty tests: one per group, the two colour groups' boundary, the seed,
+    the file format, the conversion and import rules, and which groups a record carries at all.
+
 ---
 
 **See also:** [[Strip editor|Development-Strip-Editor]] · [[Object state and tool options|Development-Strip-Editor-Panels]] · [[History and undo|Development-Strip-Editor-History]]
