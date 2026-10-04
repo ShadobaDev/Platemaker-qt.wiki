@@ -89,7 +89,7 @@ margins — see [[Templates|Manual-Templates]].
 
 Bubble presets are shared by every open strip editor — one imported or saved here (or from a strip
 editor's own tool options) is offered in all of them. See
-[[Object state and tool view|Development-Strip-Editor-Panels]] for how presets are stored.
+[[Object state and tool options|Development-Strip-Editor-Panels]] for how presets are stored.
 
 → [[Workspaces|Manual-Workspaces]]
 

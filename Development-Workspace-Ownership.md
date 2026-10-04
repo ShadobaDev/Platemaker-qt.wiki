@@ -125,12 +125,12 @@ installed — silently, every time.
 - **The record keeps the family it was meant to have.** `TextEditor` writes a family only when the
   artist picks one.
 - **A file always names a font.** An empty family is written as the application's own default
-  (`artifactDefaultFamily()` — Segoe UI on Windows 11), never as whatever the platform happens to
+  (`Painter::defaultFamily()` — Segoe UI on Windows 11), never as whatever the platform happens to
   substitute, so "no font chosen" and "the chosen font is missing" read identically as a missing
   font on a machine with a different default. `PresetStore::matching()` treats an empty family and
   the default's name as the same font, so a bubble reloaded from its file still matches the preset
   it came from.
-- **A stand-in bake says so.** When the record's family is not available, `artifactToSvg()` also
+- **A stand-in bake says so.** When the record's family is not available, `Svg::write()` also
   writes `pm:fontFallback` naming the family Qt actually used (`QFontInfo`) — without it, a stand-in
   bake and a real one would carry the same `pm:fontFamily` and be indistinguishable.
 - **Only what a step changed is re-emitted.** `rewriteOverlayAssets(uids)` takes the uids an undo

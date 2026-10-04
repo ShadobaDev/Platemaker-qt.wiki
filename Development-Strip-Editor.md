@@ -3,7 +3,8 @@
 How the strip editor is put together: what a tool is, what an object is, and which panel is allowed
 to talk about which. To **add** a tool, a shape or a kind of object, the file-by-file recipes are in
 [EXTENDING](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/EXTENDING.md) in the
-repository; this page is the why behind them.
+repository; this page is the why behind them. Where each part lives in the code is the
+[[code map|Development-Strip-Editor-Code-Map]].
 
 > **Status — built.** The property groups and their editors, the tool registry, both panels, the preset
 > store, one history per project, advisories, multi-selection with roles, and the object stack as a tree
@@ -71,64 +72,67 @@ L1 stays free of `QWidget` for a second reason: it makes the ownership tests pla
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  ⓪ TOP BAR — document & view: seams, zoom, fit, render preview, undo     │
+│  TOP BAR — document & view: seams, zoom, fit, render preview, undo       │
 ├───────────────┬──────────────────────────────────┬───────────────────────┤
-│ ① TOOL        │                                  │ ③ OBJECT STATE        │
-│   SELECTION   │                                  │  bubble#7             │
-│   (rail)      │                                  │  ▸ Placement          │
-│ ▣ ▣ ▣ ▣     │          ② STRIP / CANVAS        │  ▾ Skin      [Shout]  │
-│ ▣ ▣          │                                  │     [fill] [stroke]   │
-├───────────────┤    selection chrome, handles,    │  ▸ Text               │
-│ ④ TOOL VIEW   │    placement ghost               ├───────────────────────┤
-│  preset ▾     │                                  │ ⑤ OBJECT STACK (tree) │
+│ TOOL RAIL     │                                  │ OBJECT STATE          │
+│ ▣ ▣ ▣ ▣     │                                  │  bubble#7             │
+│ ▣ ▣          │          CANVAS                  │  ▸ Placement          │
+│ ■/□ colours   │                                  │  ▾ Skin      [Shout]  │
+├───────────────┤    selection chrome, handles,    │     [fill] [stroke]   │
+│ TOOL OPTIONS  │    placement ghost               ├───────────────────────┤
+│  preset ▾     │                                  │ OBJECT STACK (tree)   │
 │  [the groups  │                                  │  ▸ 🗨 "Nie wiem…"     │
 │   it fills]   │                                  │  ▪ logo.svg           │
-│  ■/□ colours  │                                  │  ▸ ▬ STRIP            │
+│               │                                  │  ▸ ▬ STRIP            │
 ├───────────────┴──────────────────────────────────┴───────────────────────┤
 │ ready.                      (⛔ 3 objects unanchored) (⚠ grade not run) │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Region | Subject | Empty when |
-|---|---|---|
-| ⓪ Top bar | the document and the view | never |
-| ① Rail | — | never |
-| ② Canvas | the strip | never |
-| ③ **Object state** | **the selection** | nothing selected, or the selection has nothing in common |
-| ④ **Tool view** | **the active tool's options** | the tool has none |
-| ⑤ **Object stack** | the document | never — the strip is always there |
-| ⑥ **Status bar** | the document | nothing to report |
+| Region | Subject | Empty when | Code |
+|---|---|---|---|
+| Top bar | the document and the view | never | `editor.ui` |
+| Tool rail | — | never | `toolrail/` |
+| Canvas | the strip | never | `canvas/`, and what is on it in `objects/` |
+| **Object state** | **the selection** | nothing selected, or the selection has nothing in common | `objectstate/` |
+| **Tool options** | **the active tool's options** | the tool has none | `tooloptions/` |
+| **Object stack** | the document | never — the strip is always there | `objectstack/` |
+| **Status bar** | the document | nothing to report | the main window's |
+
+The folders are under `widgets/stripeditor/`; the [[code map|Development-Strip-Editor-Code-Map]] lists
+their files and what each may include.
 
 Three rules follow, and they are the whole answer to the duplicated panel:
 
-- **③ and ④ may use the same editor class, never the same instance, and never the same subject.**
-  ④ is bound to what the tool will make; ③ is bound to what is selected.
-- **③ belongs to the selected object, whichever tool is active.** Selecting a tool that authors nothing
+- **OBJECT STATE and TOOL OPTIONS may use the same editor class, never the same instance, and never
+  the same subject.** TOOL OPTIONS is bound to what the tool will make; OBJECT STATE is bound to what
+  is selected.
+- **OBJECT STATE belongs to the selected object, whichever tool is active.** Selecting a tool that authors nothing
   does not empty it and does not hide it. Hiding it resizes the canvas, which makes the strip jump
   sideways when the tool changes; that was fixed on 2026-09-12 and must not come back.
-- **④ belongs to the active tool.** "What the next object will be" is the most common kind of tool
+- **TOOL OPTIONS belongs to the active tool.** "What the next object will be" is the most common kind of tool
   option, not the only kind — a transform tool's snapping settings live there too.
 
 ## Where a tool becomes visible
 
-A tool has **two faces**. The colour tool is the clearest case: in ③ it edits the selection's fill and
+A tool has **two faces**. The colour tool is the clearest case: in OBJECT STATE it edits the selection's fill and
 stroke; on the rail it carries the application's colour pair and applies it to whatever you click. One
 tool, one property group, two bindings.
 
 | Surface | A tool contributes | A property group contributes | An object contributes |
 |---|---|---|---|
-| ① Rail | its icon, always | — | — |
-| ④ Tool view | its tool-view face while active | the groups a preset fills, and the preset badge | — |
-| ③ Object state | its editor face, bound to the selection | its section | which groups exist; the breadcrumb |
-| ⑤ Object stack | — | reporting badges (blend, unanchored, preset) | a row each, nested |
-| ② Canvas | placement ghost, rubber band, cursor | — | selection chrome, handles |
-| ⑥ Status bar | advisories it raises | — | advisories about it |
+| Tool rail | its icon, always | — | — |
+| Tool options | its options page while active | the groups a preset fills, and the preset badge | — |
+| Object state | its editor face, bound to the selection | its section | which groups exist; the breadcrumb |
+| Object stack | — | reporting badges (blend, unanchored, preset) | a row each, nested |
+| Canvas | placement ghost, rubber band, cursor | — | selection chrome, handles |
+| Status bar | advisories it raises | — | advisories about it |
 | Context menu | tool actions, *Convert to ▸*, *Re-anchor to ▸* | *apply this group* | delete, reorder |
 
 ## Selection
 
 Selection is a **set of paths** — `strip/bubble#7/tail#2` — shown in three places at once and always
-agreeing: the tree row, the canvas chrome, and a breadcrumb at the top of ③. With several objects
+agreeing: the tree row, the canvas chrome, and a breadcrumb at the top of OBJECT STATE. With several objects
 selected the breadcrumb reads `3 objects` and hovering lists them.
 
 Canvas clicks select **outermost first**: click a bubble and you get the bubble; click again, or click a
@@ -148,8 +152,9 @@ bubble changes its number of tails moves up to the bubble.
 
 | Page | Covers |
 |---|---|
+| [Code map](Development-Strip-Editor-Code-Map) | Which folder holds which region, what may include what, how the parts talk |
 | [Property groups](Development-Strip-Editor-Properties) | The structs, ownership, roles, the write contract, the tests |
-| [Object state and tool view](Development-Strip-Editor-Panels) | What ③, ④ and ⑤ contain, presets and their badge |
+| [Object state and tool options](Development-Strip-Editor-Panels) | What OBJECT STATE, TOOL OPTIONS and OBJECT STACK contain, presets and their badge |
 | [History and undo](Development-Strip-Editor-History) | One history per project, typed steps, dock attention |
 | [Advisories and badges](Development-Advisories) | The registry, the status bar, `widgets/badge/` |
 | [Inputs and anchoring](Development-Anchoring) | Replacing a page, unanchored objects, the render gate |

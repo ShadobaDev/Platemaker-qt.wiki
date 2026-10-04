@@ -28,8 +28,8 @@ struct TailsProperties { QList<Tail> items; };
 struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
 ```
 
-`Artifact` composes them, and keeps `Shape` and `Style` as aliases for the enums that moved into
-their groups — so every existing `Artifact::Shape::Speech` still compiles and every persisted name
+`ObjectRecord` composes them, and keeps `Shape` and `Style` as aliases for the enums that moved into
+their groups — so every existing `ObjectRecord::Shape::Speech` still compiles and every persisted name
 is untouched.
 
 **Two properties belong to no group**, which is what stops a preset copying them: `box`, which belongs
@@ -50,7 +50,7 @@ panel.
 ### What this costs
 
 - **The file format does not change.** The SVG round-trip and the JSON snapshot read and write the same
-  attribute names either way; `artifactsvg.cpp` gains one level of indirection.
+  attribute names either way; `recordsvg.cpp` gains one level of indirection.
 - `operator==`, the snapshot and the rasteriser take the same indirection — mechanical, five files.
 - It is the **enabling** change: multi-selection, presets, conversion and the ownership tests all reduce
   to *copy this group*, which is only expressible once a group is a thing.
@@ -96,7 +96,7 @@ whose balloon and lettering are both black, with only the letters' outline in vi
   comic-lettering convention, and it is one extra stroke over a path the painter already caches.
 - **In the SVG, encode it as two draws — stroked, then filled — rather than relying on `paint-order`.**
   The render goes through librsvg; correctness there outranks elegance.
-- **It joins presets with no code.** Presets persist by dropping the content keys from the artifact's
+- **It joins presets with no code.** Presets persist by dropping the content keys from the record's
   JSON, precisely so a new styling field is not listed twice.
 
 ## The write contract
@@ -104,7 +104,7 @@ whose balloon and lettering are both black, with only the letters' outline in vi
 ```cpp
 class PropertyGroupEditor : public QWidget {
 public:
-    using Subjects = QList<const Artifact*>;
+    using Subjects = QList<const ObjectRecord*>;
 
     virtual PropertyGroup group() const = 0;
 
@@ -112,13 +112,13 @@ public:
     virtual void bind(const Subjects& subjects) = 0;
 
     //! Write ONLY this group's properties into `target`. The single write path.
-    virtual void applyTo(Artifact& target) const = 0;
+    virtual void applyTo(ObjectRecord& target) const = 0;
 
     //! The single-subject case, which is every caller until multi-selection lands.
-    void bindOne(const Artifact& subject);
+    void bindOne(const ObjectRecord& subject);
 
 signals:
-    void edited();     //!< continuous — live preview, no history step
+    void changed();    //!< continuous — live preview, no history step
     void committed();  //!< settled — one history step
 };
 ```
@@ -146,7 +146,7 @@ group to the objects that carry it: the skin group to the shaped ones, the lette
 them. That is what a **role** is, built rather than described.
 
 **Reading the target is allowed; writing outside the group is not.** `TailListEditor::applyTo()` reads
-the shape, because a shapeless artifact has nothing to grow a tail from, and still writes only the tails.
+the shape, because a shapeless record has nothing to grow a tail from, and still writes only the tails.
 `TailEditor::applyTo()` reads its tail's tip, so a spin box cannot undo a drag made since, and writes only
 that tail.
 
@@ -222,7 +222,7 @@ This is the same reconcile-by-key the editor already does for scene items by uid
 
 A preset is a **set of group values**: `{Shape, Skin, Style, Text minus its content}` — everything a
 balloon *is*, minus everything it *says*. It populates those groups and nothing is locked afterwards;
-see [[Object state and tool view|Development-Strip-Editor-Panels]] for the badge that reports whether
+see [[Object state and tool options|Development-Strip-Editor-Panels]] for the badge that reports whether
 the values are still the preset's.
 
 ## Tests
@@ -257,4 +257,4 @@ ctest --test-dir build/tests
 
 ---
 
-**See also:** [[Strip editor|Development-Strip-Editor]] · [[Object state and tool view|Development-Strip-Editor-Panels]] · [[History and undo|Development-Strip-Editor-History]]
+**See also:** [[Strip editor|Development-Strip-Editor]] · [[Object state and tool options|Development-Strip-Editor-Panels]] · [[History and undo|Development-Strip-Editor-History]]

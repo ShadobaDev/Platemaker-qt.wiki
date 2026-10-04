@@ -56,7 +56,7 @@ One command per **settled** edit:
 
 | Signal | Meaning | History |
 |---|---|---|
-| `edited()` | a control is moving — live preview | none |
+| `changed()` | a control is moving — live preview | none |
 | `committed()` | the control settled, or a discrete action fired | **one step** |
 
 A per-keystroke or per-mouse-move history is unusable, so geometry is reported on mouse release and text
@@ -106,7 +106,7 @@ selection at all.
 
 **The objects are found by diffing the two overlay states**, in `Project::restoreOverlayState()`, rather
 than being tracked per operation. So every kind of edit reports what it moved without any of them being
-taught to, and a kind added later reports correctly on the day it is added. Artifacts are compared
+taught to, and a kind added later reports correctly on the day it is added. Records are compared
 alongside placements: a text edit rewrites a bubble's asset, and reading that as "changed" through the
 placement alone would rest on the hash having settled.
 

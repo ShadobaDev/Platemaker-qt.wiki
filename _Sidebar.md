@@ -45,8 +45,9 @@
 **Strip editor**
 
 - [[Tool framework|Development-Strip-Editor]]
+- [[Code map|Development-Strip-Editor-Code-Map]]
 - [[Property groups|Development-Strip-Editor-Properties]]
-- [[Object state & tool view|Development-Strip-Editor-Panels]]
+- [[Object state & tool options|Development-Strip-Editor-Panels]]
 - [[History & undo|Development-Strip-Editor-History]]
 - [[Advisories & badges|Development-Advisories]]
 - [[Inputs & anchoring|Development-Anchoring]]

@@ -1,20 +1,21 @@
-# Object state and tool view
+# Object state and tool options
 
 The two panels that used to be one, the tree that used to be a list, and the rule that keeps them from
 becoming the same thing again.
 
-> **Status — ③ and ④ built; ⑤ nests the strip's pages and a bubble's tails.** `ObjectStatePanel`,
-> `StripStatePanel`, `ToolOptionsPanel`, `PresetStore` and the tree exist; the strip is pinned last with its
+> **Status — built; the OBJECT STACK nests the strip's pages and a bubble's tails.** `ObjectState`,
+> `StripState`, `BubbleToolOptions`, `PresetStore` and the tree exist; the strip is pinned last with its
 > pages under it, and a bubble's tails under it. A bubble's text gets **no** row: it is a property group
-> (Q38). A selected tail shows only its own section in ③ — width, bend, *Delete tail*. See
-> [[the framework overview|Development-Strip-Editor]].
+> (Q38). A selected tail shows only its own section in OBJECT STATE — width, bend, *Delete tail*. See
+> [[the framework overview|Development-Strip-Editor]]; where each lives in the code, the
+> [[code map|Development-Strip-Editor-Code-Map]].
 
 ## Two questions, two panels
 
 | | Answers | Subject |
 |---|---|---|
-| **④ Tool view**, under the rail | *what will the next object be?* | the active tool's options |
-| **③ Object state**, top right | *what is this object?* | the selection |
+| **Tool options**, under the rail | *what will the next object be?* | the active tool's options |
+| **Object state**, top right | *what is this object?* | the selection |
 
 They used to be one widget answering both, meaning the selection when there was one and the next
 placement when there was not, with nothing on screen saying which. That is why the preset picker was
@@ -25,7 +26,7 @@ the grounds that a balloon's colours mean the same thing either way — which is
 two panels that looked identical. **The two panels must differ in what they contain**, not only in what
 they mean.
 
-## ③ Object state
+## Object state
 
 A breadcrumb naming the subject, then one **collapsible section per property group** the selection has.
 No tabs: there is only one kind of thing in this panel, so a tab strip would be navigation without a
@@ -67,7 +68,7 @@ What it never does:
   screen, because the subject of an edit changed, not the object. Picking the Text tool does not strip a
   selected balloon down to its lettering — that was real, and it was an effect with no visible cause.
 
-## ④ Tool view
+## Tool options
 
 The active tool's options. For a tool that creates objects, those options are "what the next object will
 be": a preset picker, the groups the preset fills, and the application's primary/secondary colour pair.
@@ -75,8 +76,8 @@ For a tool that creates nothing — a transform mode — they are its own settin
 keeps aspect.
 
 **The colour pair is global to the tools**, and it lives in the tool **column**, under the tiles —
-not on ④'s page, which swaps with the tool: furniture that vanishes under the Grade tool is not
-furniture. It is entirely independent of the per-object colours in ③: setting a balloon's fill does
+not on the TOOL OPTIONS page, which swaps with the tool: furniture that vanishes under the Grade tool is not
+furniture. It is entirely independent of the per-object colours in OBJECT STATE: setting a balloon's fill does
 not change the pair, and changing the pair does not touch any object. The **eyedropper** is how a
 colour moves from the canvas into it, and it takes what is drawn — through the grade, and from the
 balloons on the page as readily as from the paper. The **colour tool** is how a colour moves back
@@ -110,14 +111,14 @@ the data model.
 time it is drawn needs no per-object field, cannot go stale, and self-heals if the artist happens to
 edit back to an exact match. It is also the only design with an honest answer for a multi-selection.
 
-The same badge appears beside the group in ③ and on the object's row in ⑤.
+The same badge appears beside the group in OBJECT STATE and on the object's row in the OBJECT STACK.
 
 This is what finally removes the original complaint — *a combo box shows a name that stopped being true
 the moment you touched a control*. The badge does not prevent the edit; it stops lying about it.
 
-## ⑤ Object stack — a tree
+## Object stack — a tree
 
-One tree, in one place. An earlier draft had a tree inside ③ **and** a flat list in ⑤: two widgets
+One tree, in one place. An earlier draft had a tree inside OBJECT STATE **and** a flat list in the OBJECT STACK: two widgets
 showing overlapping truths, which is the duplicated-panel mistake one level up.
 
 ```
@@ -136,22 +137,22 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 - **Everything is collapsed by default** and expands manually. Forty pages under the strip would
   otherwise be forty rows of noise.
 - **The strip is an object**, pinned at the bottom — it cannot be moved, deleted or muted, but it can be
-  selected. Selecting it shows in ③ its pages and the colour adjustments applied to it, each with *Edit*
+  selected. Selecting it shows in OBJECT STATE its pages and the colour adjustments applied to it, each with *Edit*
   (reopens it in the Grade tool) and *Remove*; expanding it lists the pages, and selecting a page is how
-  that page is excluded from the grade. The strip and its pages get their own panel, `StripStatePanel`,
-  because nothing about them is an `Artifact`.
-- **The Grade tool's ④ page is an image editor's colour menu**: the adjustments listed, the chosen one's controls
+  that page is excluded from the grade. The strip and its pages get their own panel, `StripState`,
+  because nothing about them is an `ObjectRecord`.
+- **The Grade tool's TOOL OPTIONS page is an image editor's colour menu**: the adjustments listed, the chosen one's controls
   below, applied live to the selection. It can act on the strip only; with anything else selected it
   says why and offers *Select the strip*, and picked with nothing selected it selects the strip itself.
 - **Rows carry reporting badges** — blend mode when it is not `Over`, muted, the preset name, unanchored.
   These use a neutral tone: they report, they do not advise.
-- **Imported artwork is an `AssetObject`, not a bubble with nothing filled in.** *Import artwork…* copies
+- **Imported artwork is an `ArtworkObject`, not a bubble with nothing filled in.** *Import artwork…* copies
   the file into `overlays/` as `art-<sha16>.<ext>` and registers it with a picture record — no authoring
   sidecar, so its drawing is not ours to re-type — but it is otherwise placed, moved, re-anchored, muted,
-  resized, lettered and rendered like any other object, and ③ shows it the same `ObjectStatePanel` as
+  resized, lettered and rendered like any other object, and OBJECT STATE shows it the same `ObjectState` panel as
   everything else, gated by which property groups the record carries.
 
-Selecting a row, clicking the object on the canvas, and the breadcrumb in ③ are three views of one
+Selecting a row, clicking the object on the canvas, and the breadcrumb in OBJECT STATE are three views of one
 selection and always agree.
 
 ## The rule that has to hold

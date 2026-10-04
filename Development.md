@@ -50,8 +50,9 @@ groups relate, and which panel is allowed to talk about which.
 | Page | Covers |
 |---|---|
 | [Tool framework](Development-Strip-Editor) | Vocabulary, layers, the regions |
+| [Code map](Development-Strip-Editor-Code-Map) | Which folder holds which region, what may include what |
 | [Property groups](Development-Strip-Editor-Properties) | The structs, ownership, roles, the write contract, the tests |
-| [Object state and tool view](Development-Strip-Editor-Panels) | What each panel contains, presets and their badge |
+| [Object state and tool options](Development-Strip-Editor-Panels) | What each panel contains, presets and their badge |
 | [History and undo](Development-Strip-Editor-History) | One undo history per project, and how a step shows itself |
 | [Advisories and badges](Development-Advisories) | Status-bar advisories, `widgets/badge/` — application-wide |
 | [Inputs and anchoring](Development-Anchoring) | Replacing a page, unanchored objects, the render gate |
