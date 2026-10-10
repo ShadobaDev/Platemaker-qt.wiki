@@ -5,9 +5,10 @@ rendering and page memory, and the grade.
 
 ## The dock — `StripEdit::Editor`
 
-A per-project **floating dock** (`widgets/stripeditor/`, a `.ui`-defined `QWidget` inside a
-`QDockWidget`), opened from the Output tab's *View strip* button or from a Workflow-map card, via
-`MainWindow::openStripEditorDock()`. It is the authoring surface for the pipeline's two optional steps —
+A per-project **dock** (`widgets/stripeditor/`, a `.ui`-defined `QWidget` inside a `QDockWidget`),
+opened as a tab beside the Workspace — free to float or split out from there — from the Output tab's
+*View strip* button, a Workflow-map card or *View → Strip editor*, via `MainWindow::openStripEditorDock()`.
+It is the authoring surface for the pipeline's two optional steps —
 colour correction and text/bubble overlays — and it shows the chapter as one continuous strip.
 
 **The strip is built from the project's INPUT pages, not from its rendered output.** It stacks each

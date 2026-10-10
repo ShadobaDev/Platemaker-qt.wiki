@@ -75,8 +75,8 @@ strip editor can have its cause in the Workflow tab, and neither window owns the
 observe the condition raises it — and for today's conditions that is `MainWindow`, which holds the whole
 workspace and needs no dock open to read it.
 
-**An advisory says which project it is about.** The status bar shows one chapter's at a time — the one
-whose dock was last raised, or failing that the one selected in the project list — because *"3 objects
+**An advisory says which project it is about.** The status bar shows one chapter's at a time — the open
+one in front (`currentProjectIndex()`), and none while no chapter has a window open — because *"3 objects
 unanchored"* over three open chapters is a sentence with no subject. The render gate asks about one
 project for the same reason.
 

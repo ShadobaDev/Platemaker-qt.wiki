@@ -136,7 +136,7 @@ for (ObjectRecord& r : boundRecords)              // the records it was bound to
 emit changed(records) or committed(records);      // live preview, or one history step
 
 // ObjectController::applyPanelRecords: onto the objects it was bound to (m_panelSubjects);
-// a commit leaves as overlaysCommitted -> MainWindow -> one undo step
+// a commit leaves as overlaysCommitted → MainWindow → one undo step
 ```
 
 Two guarantees, structural rather than by discipline:
