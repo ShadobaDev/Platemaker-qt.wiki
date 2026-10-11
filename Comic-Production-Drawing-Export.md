@@ -8,8 +8,10 @@ Create the canvas at the canvas profile's **absolute size** — the full figure 
 not the area you draw in. If you defined the profile in safe area mode, that is the "Absolute
 size" the dialog reports back to you.
 
-Then import the generated template into that canvas and draw underneath it. The template shows
-where the margins begin, so you can see what will survive the crop.
+Or skip that step: generate the template as a PSD (the default) and open it — it is the canvas,
+at the profile's size and resolution, with the template on its own layer. With a PNG template,
+import it into the canvas instead. Draw underneath it. The template shows where the margins begin,
+so you can see what will survive the crop.
 
 → [[Canvas profiles|Manual-Canvas-Profiles]], [[Templates|Manual-Templates]]
 

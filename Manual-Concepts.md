@@ -61,7 +61,7 @@ Nothing is processed page by page.
 
 ```
 Workspace  (.platemaker.json)
-├── Canvas profiles ────── generate ──► Templates  (<workspace>/templates/*.png)
+├── Canvas profiles ────── generate ──► Templates  (<workspace>/templates/*.psd|*.png)
 ├── Output profiles
 └── Projects (chapters)
     ├── input files (ordered)  ──┐

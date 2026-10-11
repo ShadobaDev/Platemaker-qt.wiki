@@ -65,6 +65,7 @@ the profile you probably meant to link. Assign it and re-render to get the crop.
 | **Profile name** | A label; it also becomes the template's filename |
 | **Canvas size** — Width / Height | The page size in pixels (see *Safe area mode* below) |
 | **Margins** — Top / Bottom / Left / Right | The border cropped off before the page joins the strip |
+| **Resolution (dpi)** | The resolution you draw at, 300 by default. The template records it, so your drawing app sizes the canvas as intended; rendering works in pixels and ignores it |
 | **Visual / margin colour** | The colour the margins are drawn in on a generated template |
 | **Background colour** | The template's background; leave it empty for transparent |
 

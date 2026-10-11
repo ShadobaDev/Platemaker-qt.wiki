@@ -1,10 +1,16 @@
 # Templates
 
-A template is a transparent PNG generated from a canvas profile, at that profile's full
-absolute size, with the margins filled in semi-transparently.
+A template is generated from a canvas profile, at that profile's full absolute size and
+resolution, with the margins filled in semi-transparently. It is a margin overlay, nothing more:
+it shows you where the margins begin.
 
-It is a margin overlay, nothing more. You import it into a canvas you have already created
-at the profile's absolute size, and it shows you where the margins begin.
+It comes in two forms:
+
+- **PSD** (the default) — open it in your drawing app and it *is* the canvas: exactly the
+  profile's size and resolution, with the template on its own layer. There is nothing to place,
+  so nothing the app can resize by a pixel on the way in.
+- **PNG** — one transparent image, to import into a canvas you have already created at the
+  profile's absolute size.
 
 ![The template manager](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-templates/template-manager.png)
 
@@ -21,10 +27,12 @@ place inside a margin is cropped away.
 The usual sequence:
 
 1. Define the canvas profile in Platemaker, with its margins
-2. Generate its template
-3. In your drawing app, create a canvas at the profile's **absolute size**
-4. Import the template into that canvas and keep it on its own layer
-5. Draw underneath it, keeping anything that matters clear of the shaded margins
+2. Generate its template (PSD)
+3. Open the PSD in your drawing app — that is your canvas, the template already on its own layer
+4. Draw underneath it, keeping anything that matters clear of the shaded margins
+
+With a PNG template, steps 3–4 become: create a canvas at the profile's **absolute size**,
+import the template into it and keep it on its own layer.
 
 <!-- TODO: add the practical note about hiding or deleting the template layer before export -->
 
@@ -38,9 +46,22 @@ The usual sequence:
 
 | Column | Shows |
 |---|---|
-| Canvas profile | The profile this template belongs to |
+| Canvas profile | The profile this template belongs to, with a **PSD** or **PNG** chip for the generated file |
 | Status | Whether the template is current — see below |
 | Generated | When it was last written |
+
+## Template settings
+
+Below the table, for the selected profile:
+
+| Setting | Meaning |
+|---|---|
+| **Format** | PSD (opens as the canvas) or PNG (an image to place). Saved with the profile. |
+| **Empty layer above the template** | PSD only: adds an empty layer named *Layer* above the template, ready to draw on |
+| **Resolution** | The profile's resolution, shown here; it is set in the canvas profile, because the template is an image of that canvas |
+
+A PSD whose canvas is larger than **16384 px** on a side gets a warning: Procreate does not open
+canvases that large (and some devices allow less). The file is still written — other apps open it.
 
 ## Status column
 
@@ -51,13 +72,19 @@ The usual sequence:
 | **Outdated** | The profile's canvas changed after the template was made | Regenerate |
 | **File missing** | The template was recorded but the file is gone from disk | Regenerate |
 
-Status tracks the **canvas only** — its dimensions and margins. Nothing in your output profile
-affects it, because a template contains nothing derived from the output profile.
+Status tracks the **canvas** — its dimensions, margins, template colours and resolution — and the
+**template settings**: a PNG on disk is *Outdated* once the profile asks for a PSD, and a PSD once its
+empty layer is switched. Nothing in your output profile affects it, because a template contains
+nothing derived from the output profile.
+
+Generating in the other format writes a new file next to the old one instead of overwriting it, so
+no overwrite question is asked.
 
 ## Generating a template
 
 Select a row and press **Generate**. There is a second way in that skips this dialog
-entirely: **Generate template from selected…** in **Canvas → Manage profiles…**.
+entirely: **Generate template from selected…** in **Canvas → Manage profiles…** — it writes the
+same file, with the profile's template settings.
 
 <!-- TODO: confirm the exact button label in the template manager and the confirmation message -->
 
@@ -67,6 +94,10 @@ entirely: **Generate template from selected…** in **Canvas → Manage profiles
 ## Generating all
 
 <!-- TODO: skips anything already up to date; reports how many were generated and lists failures -->
+
+**Regenerate all** is for changing every template at once: it applies the settings shown for the
+selected profile (format, empty layer) to all canvas profiles, after asking, and regenerates every
+template — up to date or not.
 
 ## Regenerating
 
@@ -85,7 +116,7 @@ Templates live in a `templates` folder next to your workspace file:
 ```
 <folder containing your .platemaker.json>/
 └── templates/
-    └── <profile name>.png
+    └── <profile name>.psd   (or .png)
 ```
 
 <!-- TODO: note the filename is derived from the profile name with unsafe characters stripped -->

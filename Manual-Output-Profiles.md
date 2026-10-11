@@ -31,8 +31,11 @@ lives in one place:
 
 ![The Output Profile dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit_Profile.png)
 
-**Slicing** holds Target width, Slice height and Start index; **Output format** holds the format
-and its options; **Last slice** is the tail policy below.
+**Slicing** holds Target width, Slice height, Start index and Resolution; **Output format** holds
+the format and its options; **Last slice** is the tail policy below.
+
+**Resolution (dpi)** is written into every slice, 72 by default (every preset uses 72). Screens and
+web platforms ignore it; it matters only if the files go to print.
 
 ## Last slice — if shorter than slice height
 

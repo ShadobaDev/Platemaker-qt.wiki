@@ -118,10 +118,15 @@ Canvas → Templates…  (TemplatesDialog)   OR   ManageCanvasProfilesDialog →
   → a profile not saved yet (no id)?  → "save the new profile first"
   → TemplatesDialog::confirmOverwrite()       // an existing template is replaced only on a yes
   → TemplatesDialog::generateTemplate():
-        TemplateGenerator::generate(profile, outputProfile, <workspace>/templates/<profile>.png)
+        TemplateGenerator::generate(profile, outputProfile, <workspace>/templates/<profile>.psd|.png,
+                                    TemplateGenerator::optionsFor(profile))   // dpi, format, empty layer
         // the output profile is required by the signature and unused
   → WorkspaceEditor::setCanvasProfileTemplateInfo(id, templateInfo)   // path + fingerprint
 ```
+
+The format combo and empty-layer box under the table write the selected profile's
+`templateSettings` through `WorkspaceEditor::replaceCanvasProfiles()`; the whole dialog is one undo
+step (*Edit templates*).
 
 *Canvas → Open templates folder* opens `templates/`.
 
