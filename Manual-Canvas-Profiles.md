@@ -62,7 +62,7 @@ the profile you probably meant to link. Assign it and re-render to get the crop.
 
 | Field | Meaning |
 |---|---|
-| **Profile name** | A label; it also becomes the template's filename |
+| **Profile name** | A label; it also becomes the template's filename. Names may repeat — see below |
 | **Canvas size** — Width / Height | The page size in pixels (see *Safe area mode* below) |
 | **Margins** — Top / Bottom / Left / Right | The border cropped off before the page joins the strip |
 | **Resolution (dpi)** | The resolution you draw at, 300 by default. The template records it, so your drawing app sizes the canvas as intended; rendering works in pixels and ignores it |
@@ -187,6 +187,14 @@ and some at another, assign both profiles, and render once.
 | **Generate template from selected…** | Generates a template for the selected profile without going through the template manager |
 
 ### The active profile
+
+### Profiles with the same name
+
+Names may repeat. Wherever profiles are listed, one that shares its name with a different profile
+shows a chip with what sets it apart — *2000×8080*, *72 dpi* — and the tooltip lists every difference.
+A profile identical in every setting to another of its name is marked **Duplicate**: a page matches
+either the same way, so one is enough. Saving a profile identical to another asks first; it does not
+refuse.
 
 One profile in the workspace is the **active** one, shown with a ★ and named under the list.
 This is what **Canvas → Edit active profile** acts on, so it is a shortcut rather than

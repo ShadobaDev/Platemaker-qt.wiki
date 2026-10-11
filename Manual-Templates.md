@@ -69,16 +69,28 @@ canvases that large (and some devices allow less). The file is still written —
 |---|---|---|
 | **Not generated** | No template exists for this profile yet | Generate it |
 | **Up to date** | The template matches the profile's current canvas | Nothing |
-| **Outdated** | The profile's canvas changed after the template was made | Regenerate |
+| **Outdated** | Something changed since the template was made — the reason follows (see below) | Regenerate |
 | **File missing** | The template was recorded but the file is gone from disk | Regenerate |
+
+*Outdated* always says why: the first reason in the column, every reason in its tooltip.
+
+| Reason | Meaning |
+|---|---|
+| *Canvas width 1600 → 1800*, *Resolution 25.4 → 300 dpi*, … | A setting of the profile changed — old value, new value |
+| *Changed outside Platemaker* | The file is not the one Platemaker wrote |
+| *Overwritten by another …* | A different profile of the same name wrote its own template over this one's file; regenerating gives each its own file |
+
+The status bar says the same for the profiles of the chapter you have open, with a button to this
+dialog. A template you never generated is not reported.
 
 Status tracks the **canvas** — its dimensions, margins, template colours and resolution — and the
 **template settings**: a PNG on disk is *Outdated* once the profile asks for a PSD, and a PSD once its
 empty layer is switched. Nothing in your output profile affects it, because a template contains
 nothing derived from the output profile.
 
-Generating in the other format writes a new file next to the old one instead of overwriting it, so
-no overwrite question is asked.
+Each profile keeps one template **per format**: generating in the other format writes a new file next
+to the old one, and both stay — each with its own chip by the profile's name and its own state in the
+chip's tooltip. The row's status is about the format the profile currently asks for.
 
 ## Generating a template
 
@@ -118,6 +130,10 @@ Templates live in a `templates` folder next to your workspace file:
 └── templates/
     └── <profile name>.psd   (or .png)
 ```
+
+Two profiles may share a name. Their files are then named after what sets them apart —
+`3p-m_2000x8080.psd` — so neither overwrites the other, and your drawing app tells them apart too. Two
+profiles identical in every setting share one file, which would be the same either way.
 
 <!-- TODO: note the filename is derived from the profile name with unsafe characters stripped -->
 
