@@ -9,7 +9,15 @@ imported artwork.
   text, font, colours, line style. The Text tool is the same object with `shape == None`. Nine silhouettes (`shapeOrder()`), plus `None`;
   each brings the rectangle its text may occupy (`textSafeArea()`), which is the half that takes the
   thought — a path is a few lines, knowing where words fit inside it is what stops them crossing a
-  stroke.
+  stroke. That rectangle is inset by the stroke and by `TextProperties::padding` (default 8 px), which
+  may be negative so the lettering can burst out of an impact balloon. It is the lettering's property —
+  how the words sit — so it is edited in TEXT, but only a balloon uses it: a text object (`None`) gets
+  its whole box, carries the value unused, and is not offered the row.
+- **The lettering is never wrapped.** `layOutText()` lays it out with `QTextOption::NoWrap`: the lines
+  are the author's line breaks, and the box width only places each line by its alignment. The layout
+  therefore does not depend on the box. `TextProperties::lineSpacing` (percent, default 100) sets a
+  proportional line height; at 100 the block format is left alone, because a proportional 100 is not the
+  same arithmetic as Qt's default single height.
 - **Tails are a list.** Each is a tip (in balloon coordinates, and free to fall *outside* the balloon), a
   base width and a bend. The base is found by casting a ray from the balloon's centre and binary-searching
   for where it crosses the silhouette with `QPainterPath::contains()` — shape-agnostic, so every shape
@@ -18,7 +26,7 @@ imported artwork.
 - **Each tail is an object of its own.** It shares nothing with its siblings: its width and bend are its
   own, and *Add tail* only seeds a new tail's starting values from the last one. It is selected in the
   object tree or by pressing its handle on the strip, which leaves the bubble selected there — its handles
-  exist only on a selected bubble — but hides its box and corner grips, which stop resizing while a tail is
+  are drawn only on a selected bubble — but hides its box and grips, which stop resizing while a tail is
   the subject; the selected tail's handle is drawn hollow. OBJECT STATE then shows only **Tail** (width, bend) and
   *Delete tail*, which removes that tail and selects its bubble. A press anywhere else on the bubble selects
   the bubble again.
@@ -31,10 +39,23 @@ imported artwork.
 ## Every placed thing is an object
 
 - **Every placed thing is a `StripEdit::Object`.** One `QGraphicsObject` per overlay, and everything an
-  author does to one is the same whatever kind it is: select, move, drag a corner, mute, delete,
-  reorder. That all lives on the base class, once — including the grips, the drag state machine and the
-  "report only a settled drag" rule the undo stack depends on. A kind supplies only what it draws, how
-  big that is, and any extra handle it offers.
+  author does to one is the same whatever kind it is: select, move, drag a grip, mute, delete,
+  reorder. That all lives on the base class, once — the drag state machine (`beginDrag()` / `dragTo()` /
+  `endDrag()`) and the "report only a settled drag" rule the undo stack depends on. A kind supplies only
+  what it draws, how big that is, and any extra handle it offers.
+  - **The selection chrome is one item above every object** (`SelectionChrome`): the dashed box, eight
+    grips (corners and edges, GIMP's model) and every tail handle of whatever is selected. Drawn by each
+    object it sat at that object's place in the stack, so an object above hid its grips and took presses
+    meant for them; drawn above everything, in scene units at a fixed screen size, it does neither, and a
+    picture's item scale no longer changes its grips' size. Its shape is the grips alone, so other presses
+    fall through; a press on a grip hands the drag to the object (`Object::beginDrag()`). It follows the
+    objects through `Object::chromeChanged()` and the zoom through `ObjectController::refreshChrome()`.
+  - **The resize maths is a pure function**, `resizedRect()` (`objects/resize.*`): the dragged corner or
+    edge moves, the opposite one is the anchor; **Shift** keeps the aspect (a corner follows the axis
+    pulled further), **Ctrl** anchors the centre. Sizes snap to one item unit before anchoring, so the
+    anchored side never drifts, and a box below 40 px is refused rather than clamped. An edge grip
+    answers along the whole edge and is drawn as a square at its middle; it is not offered on artwork
+    (`keepsAspect()`) nor on an edge shorter on screen than three grips.
   - **`BubbleObject`** — painted from the **authoring model** by `Painter::paintPaths()`, so typing
     updates the strip with no file round-trip; the file is written from the same paths at the same
     scale, so the preview is the render. A styled bubble shows the library's own rasterisation at rest
@@ -45,7 +66,9 @@ imported artwork.
     keeps aspect on a corner drag, because the record stores one width fraction and a distorted one is
     not expressible.
   - **What is clickable is the box, not the bounding rectangle.** `Object::shape()` is the box, plus the
-    tail tips (grabbable at any time) and the corner grips while selected. Qt's default would be
+    tail tips that are drawn (grabbable at any time); the grips are the chrome's. A tip inside its own
+    balloon draws no tail (`Painter::tailsDrawn()`), so it is not in the shape — a press there moves the
+    balloon — and is reachable only through the chrome, once the balloon is selected. Qt's default would be
     `boundingRect()`, which here is the *drawn extent* — balloon ∪ glyphs ∪ every tail tip, padded for
     grips — a rectangle largely made of empty page whenever a tail is long, and one that lets the upper
     of two overlapping bubbles swallow presses meant for the lower. A tail's shaft is left out

@@ -53,6 +53,8 @@ widgets/stripeditor/
 │   ├── artworkobject.*          imported artwork, raster or vector
 │   ├── objectcontroller.*       the objects, the selection, the drag, and every operation
 │   ├── placement.*              a Create tool's drag: the rubber band and what it places
+│   ├── resize.*                 the eight grips' resize maths, a pure function
+│   ├── selectionchrome.*        the selection's box, grips and tail handles, above every object
 │   └── striplayout.*            the strip's pages: where each sits, what an overlay anchors to
 ├── properties/                SHARED by TOOL OPTIONS and OBJECT STATE: one editor per group
 │   ├── propertygroup.*          the group list
