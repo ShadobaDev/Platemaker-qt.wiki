@@ -18,6 +18,19 @@ imported artwork.
   therefore does not depend on the box. `TextProperties::lineSpacing` (percent, default 100) sets a
   proportional line height; at 100 the block format is left alone, because a proportional 100 is not the
   same arithmetic as Qt's default single height.
+- **Fitting is geometry.** Because the layout does not depend on the box, `Painter::textBlockSize()`
+  measures the lettering once, and everything else is a comparison against `Painter::textArea()`:
+  `fits()` (half a pixel of slack, so whole-pixel rounding is not an overflow), `textOverflows()`, and
+  `fitBoxFor()` — the smallest box on both axes, a binary search per axis repeated until both settle
+  (a thought balloon's lobes follow the shorter side, so the axes are not independent), floored at the
+  grips' 40 px. *Fit to text* is `fittedBox()`, the two together. `fits()` and `fitBoxFor()` touch no
+  font, so they are unit-tested for every shape without a `QGuiApplication`. *Fix padding* is the
+  other way round — the box stays, the padding gives: `paddingToFit()` binary-searches the largest
+  padding not above the current one at which `fits()` holds, so it only ever lowers it, and asks
+  `fits()` rather than solving the shape formulas so it cannot disagree with the red outline.
+- **Overflow is shown, not prevented.** A selected object whose lettering does not fit has its text
+  area outlined in red by the selection chrome, measured when the object reports a change rather than
+  on every repaint. The lettering is still clipped to the text area.
 - **Tails are a list.** Each is a tip (in balloon coordinates, and free to fall *outside* the balloon), a
   base width and a bend. The base is found by casting a ray from the balloon's centre and binary-searching
   for where it crosses the silhouette with `QPainterPath::contains()` — shape-agnostic, so every shape
