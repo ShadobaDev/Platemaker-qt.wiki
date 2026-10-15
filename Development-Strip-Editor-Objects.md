@@ -28,6 +28,19 @@ imported artwork.
   other way round — the box stays, the padding gives: `paddingToFit()` binary-searches the largest
   padding not above the current one at which `fits()` holds, so it only ever lowers it, and asks
   `fits()` rather than solving the shape formulas so it cannot disagree with the red outline.
+- **The lettering does not move; the box moves around it.** Every record edit goes through
+  `ObjectController::applyRecords()`, and `settleBox()` there is the one rule: whenever the box
+  changes — *Fit to text*, *Convert to ▸* (which fits the box to the new kind) — the object moves by
+  the difference of `Painter::textAnchor()` before and after: the
+  aligned side of the block and its vertical middle keep their place on the strip. The tail tips move
+  back by the same amount. A grip drag keeps them too: `Object::setBoxSize()` carries the shift of the
+  box's corner, and a bubble moves its tips by it, scaling only their base width.
+  - **The panel's box and tips are not edits.** OBJECT STATE holds a copy of the record from when it was
+    bound, and no property group owns the box or the tips — so `applyPanelRecords()` takes both from
+    the object. Otherwise an edit after *Fit* or a grip drag would put back the box from before it.
+  - **Editing does not resize.** Growing the box on an edit was built and taken out: deleting letters
+    left it grown, and any edit to a box dragged smaller on purpose grew it back. The red outline says
+    the words do not fit; *Fit to text* and *Fix padding* answer it.
 - **Overflow is shown, not prevented.** A selected object whose lettering does not fit has its text
   area outlined in red by the selection chrome, measured when the object reports a change rather than
   on every repaint. The lettering is still clipped to the text area.
