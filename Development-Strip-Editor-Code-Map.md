@@ -81,6 +81,39 @@ widgets/objectrecord/          outside the editor: the project and the main wind
 └── recordstore.*              every open project's records, by project uid
 ```
 
+## How an overlay's SVG is made
+
+A balloon on disk is one SVG file, `<workspace>/overlays/ovl-<sha>.svg`, and the library renders that
+file and nothing else. Everything in it comes from the record, through two namespaces:
+
+```
+ObjectRecord                        objectrecord.hpp, propertygroups.hpp
+   │   what a balloon is: shape, box, tails, style, text, skin
+   ▼
+Svg::write(record)                  recordsvg.cpp
+   ├── pm:* attributes                the recipe, so the editor can read the balloon back (Svg::read)
+   ├── styleDefs()                    the <filter> for Marker and Ink                 recordsvg.cpp
+   ├── Painter::silhouette()  ──►  <path>  the outline with the tails united into it   recordpainter.cpp
+   │      └── outlineOf()               one case per shape: burstPath(), thoughtPath(), …
+   └── Painter::textOutline() ──►  <path>  the lettering as glyph outlines             recordpainter.cpp
+   ▼
+ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render time
+```
+
+- **The geometry is computed once, in `Painter`, and written as plain paths.** The SVG has no
+  `<ellipse>` and no `<text>`: any renderer draws it, and no font has to be installed to render it.
+- **The canvas draws the same paths.** `BubbleObject` caches `silhouette()` and `textOutline()` and
+  paints them with `Painter::paintPaths()`, so the preview and the file cannot disagree on a shape.
+- **A line style is the exception.** Marker and Ink are SVG filters, which Qt cannot run, so a styled
+  balloon is previewed by asking the library to rasterise its SVG (`ObjectController`, the "sharp"
+  raster). The filter's reach beyond the geometry is reserved by `Painter::styleMargin()`.
+- **`Painter` is the geometry as well as the drawing**, despite its name: the SVG writer uses it and
+  paints nothing. `recordpainter.cpp` holds the shapes' paths, the tails, the text layout and the
+  fit-to-text arithmetic, besides the QPainter code.
+- **The way back.** `Svg::read()` rebuilds the record from the `pm:*` attributes, and
+  `ObjectRecord::toJson()` is the same record in the undo history's form. A file without `pm:*` (drawn
+  by hand, or edited elsewhere) is kept as a flat picture.
+
 ## What may include what
 
 ```
@@ -112,27 +145,53 @@ when one is no longer used. Today they are:
 
 ## How the parts talk
 
+```mermaid
+flowchart TB
+    MW["MainWindow / Project<br/>persistence, one undo history per project"]
+    up1(["recordCreated · overlaysCommitted<br/>artworkImportRequested · colourCorrectionCommitted"])
+    down1(["setOverlaySource · setColourCorrection<br/>setPreviewSource"])
+
+    subgraph EDITOR["Editor: the only place the regions meet"]
+        direction TB
+        RAIL["TOOL RAIL"]
+        E["Editor"]
+        OPT["TOOL OPTIONS page"]
+        CI["CanvasInput"]
+        CP["ColourPair"]
+        PL["Placement"]
+        OC["ObjectController<br/>the model and the selection"]
+        OS["OBJECT STATE"]
+        STACK["OBJECT STACK,<br/>object menu"]
+        ci2e(["sampleRequested · colourApplyRequested<br/>artworkDropped · zoomStepRequested"])
+        os2oc(["changed · committed"])
+        oc2os(["boundToRecord · boundToTail<br/>boundToRecords…"])
+        st2oc(["reads getters,<br/>calls methods"])
+        oc2st(["stackChanged · selectionChanged<br/>subjectRowChanged"])
+    end
+
+    E --- up1 --> MW
+    MW --- down1 --> E
+
+    RAIL -->|"toolPicked"| E
+    E -->|"setTool"| OPT
+    E -->|"setTool"| CI
+    CI --- ci2e --> E
+    E -->|"sampleCanvas"| CP
+    E -->|"colour to apply"| OC
+
+    CI -->|"a Create drag"| PL
+    PL -->|"places"| OC
+
+    OS --- os2oc --> OC
+    OC --- oc2os --> OS
+    STACK --- st2oc --> OC
+    OC --- oc2st --> STACK
+
+    classDef signal font-size:12px,stroke-dasharray:3 3
+    class up1,down1,ci2e,os2oc,oc2os,st2oc,oc2st signal
 ```
-                 MainWindow / Project  (persistence, one undo history per project)
-                   ▲ recordCreated, overlaysCommitted,            │ setOverlaySource,
-                   │ artworkImportRequested,                      │ setColourCorrection,
-                   │ colourCorrectionCommitted                    ▼ setPreviewSource
-               ┌───────────────────────────── Editor ─────────────────────────────┐
-               │                                                                  │
- TOOL RAIL ── toolPicked ──► Editor::setTool ──► TOOL OPTIONS page, CanvasInput   │
-                                                                                  │
- CanvasInput ── a Create drag ─────────► Placement ──► ObjectController           │
-             ── sampleRequested ───────► Editor ──► sampleCanvas ──► ColourPair   │
-             ── colourApplyRequested ──► Editor ──► ObjectController              │
-             ── artworkDropped, zoomStepRequested ──► Editor                      │
-                                                                                  │
- OBJECT STATE ── changed / committed ──────────────────► ObjectController         │
-              ◄─ boundToRecord, boundToTail, boundToRecords… ─┘   (via Editor)    │
-                                                                                  │
- OBJECT STACK, object menu ── read the controller's getters, call its methods     │
-                           ◄─ stackChanged, selectionChanged, subjectRowChanged   │
-               └──────────────────────────────────────────────────────────────────┘
-```
+
+The dashed pills are the signals or calls that travel along an arrow.
 
 - **ObjectController is the model and the selection.** It holds no widget of any region. The stack
   and the menu are views of it, the way a list view is a view of a model. OBJECT STATE may not
@@ -149,6 +208,9 @@ when one is no longer used. Today they are:
 |---|---|
 | add a kind of object | `objects/` (a subclass of `Object`); its record in `widgets/objectrecord/` |
 | add or change a property | the struct in `widgets/objectrecord/propertygroups.hpp`, its editor in `properties/`, the group in `properties/propertygroup.hpp` |
+| add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); the path itself in `widgets/objectrecord/recordpainter.cpp` |
+| change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
+| change a line style (Marker, Ink) | `styleDefs()` in `recordsvg.cpp` (the filter) **and** `styleMargin()` in `recordpainter.cpp` (the room it needs): both hold its numbers |
 | add a tool | a row in `toolrail/toolregistry.cpp`; its page in `tooloptions/`, registered by the Editor (the stack asserts every tool has one) |
 | link a tool's options to an object's properties | `properties/propertygroupset.*` and the page's `prototype()` |
 | use the colour pair | `toolrail/colourpair.*`; it is read by the bucket (`canvas/canvasinput` → `ObjectController::applyColourAt`), written by the eyedropper (`canvas/sampling`), and read by the menu's Fill and Outline |
