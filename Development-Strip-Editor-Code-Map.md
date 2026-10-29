@@ -79,6 +79,7 @@ widgets/objectrecord/          outside the editor: the project and the main wind
 ├── fields.hpp                 a group's fields listed once, and the equality that walks them
 ├── geometry.hpp               what a record is as paths: silhouette, lettering, fit (namespace Geometry)
 ├── shapes.*                   every shape, one table entry each: names, tail, outline, text area
+├── styles.*                   every line style, one table entry each: names, the filter's recipe
 ├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
 ├── lettering.cpp              the words set and outlined, the text area, fitting
 ├── recordpainter.*            draws a record on a QPainter (namespace Painter)
@@ -97,7 +98,8 @@ ObjectRecord                        objectrecord.hpp, propertygroups.hpp
    ▼
 Svg::write(record)                  recordsvg.cpp
    ├── pm:* attributes                the recipe, so the editor can read the balloon back (Svg::read)
-   ├── styleDefs()                    the <filter> for Marker and Ink                 recordsvg.cpp
+   ├── styleDefs()                    the <filter>, from styleInfo(kind).noise         recordsvg.cpp
+   │      └── one table entry per style: the Marker and Ink recipes                   styles.cpp
    ├── Geometry::silhouette()  ──►  <path>  the outline with the tails united into it  silhouette.cpp
    │      └── shapeInfo(kind).outline       one table entry per shape: burstPath(), …   shapes.cpp
    └── Geometry::textOutline() ──►  <path>  the lettering as glyph outlines            lettering.cpp
@@ -109,9 +111,10 @@ ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render tim
   `<ellipse>` and no `<text>`: any renderer draws it, and no font has to be installed to render it.
 - **The canvas draws the same paths.** `BubbleObject` caches `silhouette()` and `textOutline()` and
   paints them with `Painter::paintPaths()`, so the preview and the file cannot disagree on a shape.
-- **A line style is the exception.** Marker and Ink are SVG filters, which Qt cannot run, so a styled
-  balloon is previewed by asking the library to rasterise its SVG (`ObjectController`, the "sharp"
-  raster). The filter's reach beyond the geometry is reserved by `Geometry::styleMargin()`.
+- **A line style with a filter is the exception.** Marker and Ink are SVG filters, which Qt cannot
+  run, so a balloon wearing one (`Geometry::hasFilter()`) is previewed by asking the library to
+  rasterise its SVG (`ObjectController`, the "sharp" raster). The filter's reach beyond the geometry is
+  reserved by `Geometry::styleMargin()`, read from the same recipe the filter is written from.
 - **`Geometry` is what is drawn; `Painter` only draws it.** The SVG writer uses `Geometry` and paints
   nothing; the canvas, the row glyphs and the shape tiles go through `Painter`.
 - **The way back.** `Svg::read()` rebuilds the record from the `pm:*` attributes, and
@@ -214,7 +217,8 @@ The dashed pills are the signals or calls that travel along an arrow.
 | add or change a property | the struct in `widgets/objectrecord/propertygroups.hpp` and one line in its `fields()` list (that saves and compares it), its editor in `properties/`, the group in `properties/propertygroup.hpp` |
 | add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); the shape itself is one entry in `widgets/objectrecord/shapes.cpp` |
 | change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
-| change a line style (Marker, Ink) | `styleDefs()` in `recordsvg.cpp` (the filter) **and** `styleMargin()` in `silhouette.cpp` (the room it needs): both hold its numbers |
+| change a line style (Marker, Ink) | its recipe in `widgets/objectrecord/styles.cpp`: the filter and the room it needs both read it |
+| add a line style | a value in `StyleProperties::Kind` (append only, move `k_lastKind`) and an entry in `styles.cpp`'s table |
 | add a tool | a row in `toolrail/toolregistry.cpp`; its page in `tooloptions/`, registered by the Editor (the stack asserts every tool has one) |
 | link a tool's options to an object's properties | `properties/propertygroupset.*` and the page's `prototype()` |
 | use the colour pair | `toolrail/colourpair.*`; it is read by the bucket (`canvas/canvasinput` → `ObjectController::applyColourAt`), written by the eyedropper (`canvas/sampling`), and read by the menu's Fill and Outline |
