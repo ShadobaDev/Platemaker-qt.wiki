@@ -167,7 +167,7 @@ selection and always agree.
     make. The toggle is made against the grade the editor last showed and goes out as one undo step,
     named *Exclude page from colour correction* or *Include page in colour correction*.
   - **Every row wears the object it stands for.** The glyph is the object's own silhouette — *this*
-    balloon with *its* tails — scaled into `k_rowGlyphPx` points from `Painter::silhouette()`, filled in the object's
+    balloon with *its* tails — scaled into `k_rowGlyphPx` points from `Geometry::silhouette()`, filled in the object's
     colour and outlined in the palette's, so it survives both themes. There is no rendering and no library
     round-trip: the path is already geometry. The lettering is left out because the row's text *is* the
     lettering — the first `k_labelChars` characters of it. A shapeless object wears **Aa** (drawn as

@@ -76,7 +76,11 @@ widgets/stripeditor/
 widgets/objectrecord/          outside the editor: the project and the main window use it too
 ├── objectrecord.hpp           what a bubble is: the record an overlay is rendered from
 ├── propertygroups.hpp         the groups a record is made of: Shape, Skin, Style, Text, Tails
-├── recordpainter.*            draws a record (namespace Painter)
+├── geometry.hpp               what a record is as paths: silhouette, lettering, fit (namespace Geometry)
+├── shapes.*                   every shape, one table entry each: names, tail, outline, text area
+├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
+├── lettering.cpp              the words set and outlined, the text area, fitting
+├── recordpainter.*            draws a record on a QPainter (namespace Painter)
 ├── recordsvg.*                a record as SVG and back (namespace Svg)
 └── recordstore.*              every open project's records, by project uid
 ```
@@ -93,23 +97,22 @@ ObjectRecord                        objectrecord.hpp, propertygroups.hpp
 Svg::write(record)                  recordsvg.cpp
    ├── pm:* attributes                the recipe, so the editor can read the balloon back (Svg::read)
    ├── styleDefs()                    the <filter> for Marker and Ink                 recordsvg.cpp
-   ├── Painter::silhouette()  ──►  <path>  the outline with the tails united into it   recordpainter.cpp
-   │      └── outlineOf()               one case per shape: burstPath(), thoughtPath(), …
-   └── Painter::textOutline() ──►  <path>  the lettering as glyph outlines             recordpainter.cpp
+   ├── Geometry::silhouette()  ──►  <path>  the outline with the tails united into it  silhouette.cpp
+   │      └── shapeInfo(kind).outline       one table entry per shape: burstPath(), …   shapes.cpp
+   └── Geometry::textOutline() ──►  <path>  the lettering as glyph outlines            lettering.cpp
    ▼
 ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render time
 ```
 
-- **The geometry is computed once, in `Painter`, and written as plain paths.** The SVG has no
+- **The geometry is computed once, in `Geometry`, and written as plain paths.** The SVG has no
   `<ellipse>` and no `<text>`: any renderer draws it, and no font has to be installed to render it.
 - **The canvas draws the same paths.** `BubbleObject` caches `silhouette()` and `textOutline()` and
   paints them with `Painter::paintPaths()`, so the preview and the file cannot disagree on a shape.
 - **A line style is the exception.** Marker and Ink are SVG filters, which Qt cannot run, so a styled
   balloon is previewed by asking the library to rasterise its SVG (`ObjectController`, the "sharp"
-  raster). The filter's reach beyond the geometry is reserved by `Painter::styleMargin()`.
-- **`Painter` is the geometry as well as the drawing**, despite its name: the SVG writer uses it and
-  paints nothing. `recordpainter.cpp` holds the shapes' paths, the tails, the text layout and the
-  fit-to-text arithmetic, besides the QPainter code.
+  raster). The filter's reach beyond the geometry is reserved by `Geometry::styleMargin()`.
+- **`Geometry` is what is drawn; `Painter` only draws it.** The SVG writer uses `Geometry` and paints
+  nothing; the canvas, the row glyphs and the shape tiles go through `Painter`.
 - **The way back.** `Svg::read()` rebuilds the record from the `pm:*` attributes, and
   `ObjectRecord::toJson()` is the same record in the undo history's form. A file without `pm:*` (drawn
   by hand, or edited elsewhere) is kept as a flat picture.
@@ -208,9 +211,9 @@ The dashed pills are the signals or calls that travel along an arrow.
 |---|---|
 | add a kind of object | `objects/` (a subclass of `Object`); its record in `widgets/objectrecord/` |
 | add or change a property | the struct in `widgets/objectrecord/propertygroups.hpp`, its editor in `properties/`, the group in `properties/propertygroup.hpp` |
-| add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); the path itself in `widgets/objectrecord/recordpainter.cpp` |
+| add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); the shape itself is one entry in `widgets/objectrecord/shapes.cpp` |
 | change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
-| change a line style (Marker, Ink) | `styleDefs()` in `recordsvg.cpp` (the filter) **and** `styleMargin()` in `recordpainter.cpp` (the room it needs): both hold its numbers |
+| change a line style (Marker, Ink) | `styleDefs()` in `recordsvg.cpp` (the filter) **and** `styleMargin()` in `silhouette.cpp` (the room it needs): both hold its numbers |
 | add a tool | a row in `toolrail/toolregistry.cpp`; its page in `tooloptions/`, registered by the Editor (the stack asserts every tool has one) |
 | link a tool's options to an object's properties | `properties/propertygroupset.*` and the page's `prototype()` |
 | use the colour pair | `toolrail/colourpair.*`; it is read by the bucket (`canvas/canvasinput` → `ObjectController::applyColourAt`), written by the eyedropper (`canvas/sampling`), and read by the menu's Fill and Outline |

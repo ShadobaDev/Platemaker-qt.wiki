@@ -22,7 +22,7 @@ artwork every renderer can draw carries, in a private `pm:` namespace every rend
 parameters the editor re-solves from. Losing those attributes degrades a bubble to
 flat-but-still-rendering art rather than to nothing.
 
-**The GUI resolves a bubble's geometry; the library composites the file.** `Painter` turns a record
+**The GUI resolves a bubble's geometry; the library composites the file.** `Geometry` turns a record
 into paths — `silhouette()` and `textOutline()` — and everything that shows a bubble draws from them:
 
 - **Preview** — `BubbleObject` resolves the paths when its record changes and draws them on every
@@ -184,7 +184,7 @@ installed — silently, every time.
 - **The record keeps the family it was meant to have.** `TextEditor` writes a family only when the
   artist picks one; the file's `pm:fontFamily` is always that.
 - **A file always names a font.** An empty family is written as the application's own default
-  (`Painter::defaultFamily()` — Segoe UI on Windows 11), never as whatever the platform happens to
+  (`Geometry::defaultFamily()` — Segoe UI on Windows 11), never as whatever the platform happens to
   substitute (Tahoma on Windows), so "no font chosen" and "the chosen font is missing" read
   identically as a missing font on a machine with a different default. Presets keep an empty family —
   a preset that picks no font means *the default*, wherever it is used — and `PresetStore::matching()`

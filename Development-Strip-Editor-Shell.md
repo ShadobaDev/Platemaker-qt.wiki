@@ -192,8 +192,8 @@ how it ended up a sliver).
   primary, **Shift+left** with the secondary. `X` swaps the pair and `D` resets it to black and white,
   both scoped to the canvas so typing an *x* into a balloon stays typing an *x*.
   - **What changes is what is under the pointer** — the lettering, the outline band, or the fill —
-    answered by `Painter::partAt()` off the same two paths the scene draws (`Painter::silhouette()`,
-    `Painter::textOutline()`), topmost first. A few screen pixels of slack make a hairline outline and a
+    answered by `Geometry::partAt()` off the same two paths the scene draws (`Geometry::silhouette()`,
+    `Geometry::textOutline()`), topmost first. A few screen pixels of slack make a hairline outline and a
     thin letter hittable, converted through the zoom so they do not swallow the fill when magnified. A
     press inside a balloon's box but outside its silhouette paints nothing; imported artwork takes
     nothing. One undo step per press, named after what it painted.

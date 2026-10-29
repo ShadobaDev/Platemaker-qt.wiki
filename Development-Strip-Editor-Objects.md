@@ -18,8 +18,8 @@ imported artwork.
   therefore does not depend on the box. `TextProperties::lineSpacing` (percent, default 100) sets a
   proportional line height; at 100 the block format is left alone, because a proportional 100 is not the
   same arithmetic as Qt's default single height.
-- **Fitting is geometry.** Because the layout does not depend on the box, `Painter::textBlockSize()`
-  measures the lettering once, and everything else is a comparison against `Painter::textArea()`:
+- **Fitting is geometry.** Because the layout does not depend on the box, `Geometry::textBlockSize()`
+  measures the lettering once, and everything else is a comparison against `Geometry::textArea()`:
   `fits()` (half a pixel of slack, so whole-pixel rounding is not an overflow), `textOverflows()`, and
   `fitBoxFor()` — the smallest box on both axes, a binary search per axis repeated until both settle
   (a thought balloon's lobes follow the shorter side, so the axes are not independent), floored at the
@@ -31,7 +31,7 @@ imported artwork.
 - **The lettering does not move; the box moves around it.** Every record edit goes through
   `ObjectController::applyRecords()`, and `settleBox()` there is the one rule: whenever the box
   changes — *Fit to text*, *Convert to ▸* (which fits the box to the new kind) — the object moves by
-  the difference of `Painter::textAnchor()` before and after: the
+  the difference of `Geometry::textAnchor()` before and after: the
   aligned side of the block and its vertical middle keep their place on the strip. The tail tips move
   back by the same amount. A grip drag keeps them too: `Object::setBoxSize()` carries the shift of the
   box's corner, and a bubble moves its tips by it, scaling only their base width.
@@ -47,7 +47,7 @@ imported artwork.
 - **Tails are a list.** Each is a tip (in balloon coordinates, and free to fall *outside* the balloon), a
   base width and a bend. The base is found by casting a ray from the balloon's centre and binary-searching
   for where it crosses the silhouette with `QPainterPath::contains()` — shape-agnostic, so every shape
-  grew a working tail for free and a tail may leave any edge. `Painter::bounds()` therefore computes what
+  grew a working tail for free and a tail may leave any edge. `Geometry::bounds()` therefore computes what
   the record actually covers; `box` is the balloon alone.
 - **Each tail is an object of its own.** It shares nothing with its siblings: its width and bend are its
   own, and *Add tail* only seeds a new tail's starting values from the last one. It is selected in the
@@ -93,7 +93,7 @@ imported artwork.
     not expressible.
   - **What is clickable is the box, not the bounding rectangle.** `Object::shape()` is the box, plus the
     tail tips that are drawn (grabbable at any time); the grips are the chrome's. A tip inside its own
-    balloon draws no tail (`Painter::tailsDrawn()`), so it is not in the shape — a press there moves the
+    balloon draws no tail (`Geometry::tailsDrawn()`), so it is not in the shape — a press there moves the
     balloon — and is reachable only through the chrome, once the balloon is selected. Qt's default would be
     `boundingRect()`, which here is the *drawn extent* — balloon ∪ glyphs ∪ every tail tip, padded for
     grips — a rectangle largely made of empty page whenever a tail is long, and one that lets the upper
