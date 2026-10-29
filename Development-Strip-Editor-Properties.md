@@ -23,7 +23,8 @@ there is exactly one and it can be emptied but not removed.
 struct ShapeProperties { enum class Kind { None, Speech, … }; Kind kind; };
 struct SkinProperties  { QColor fill, stroke; int strokeWidth; };
 struct StyleProperties { enum class Kind { Clean, Marker, Ink }; Kind kind; qreal amount; };
-struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour; };
+struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
+                         int lineSpacing, padding; };
 struct TailsProperties { QList<Tail> items; };
 struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
 ```
@@ -51,6 +52,38 @@ panel.
 
 - **Nothing in the file format.** The SVG and the JSON snapshot read and write the same attribute names
   as before the groups existed; `recordsvg.cpp` reaches them through the groups.
+
+### Every field listed once
+
+A group of scalars lists its fields in a static `fields()`: the key each is saved under, and a pointer
+to the member.
+
+```cpp
+template <class V> static void fields(V&& v)
+{
+    v("fill",        &SkinProperties::fill);
+    v("stroke",      &SkinProperties::stroke);
+    v("strokeWidth", &SkinProperties::strokeWidth);
+}
+```
+
+Three things are walks over that list, each written once: the group's `operator==`
+(`Fields::equal()`, `fields.hpp`), its keys in the undo snapshot's JSON (`writeJson()`/`readJson()`,
+`objectrecord.cpp`), and its `pm:` attributes (`groupAttrs()`/`readGroup()`, `recordsvg.cpp`). So a new
+property is one line in its group's list, and it cannot be saved without being compared, or compared
+without being saved.
+
+- **The key is the persisted name**, the same in the JSON and the SVG. It may differ from the member:
+  `TextProperties` saves `body`, `family`, `pixelSize` and `colour` as `text`, `fontFamily`, `fontSize`
+  and `textColour`, the names the files already used. A key never changes once a file carries it.
+- **What is not a group of scalars is written by hand**: the box, the tails, the artwork's file name and
+  the style seed. So is `pm:fontFallback`, which says what the lettering was set in rather than being a
+  property, and the family a file records (`fileFontFamily()`), which is the default's real name where
+  the record says "the default".
+- **The walk sets the order** of the `pm:` attributes, group by group: Shape, then the record's box
+  and tails, Text, Skin, Style. XML gives the order no meaning.
+- `Fields.EveryFieldIsComparedAndSaved` changes each field on its own and checks it breaks equality and
+  comes back from both files; `Fields.EveryKeyIsUnique` checks no two fields share a key.
 - It was the **enabling** change: multi-selection, presets, conversion and the ownership tests all reduce
   to *copy this group*, which is only expressible once a group is a thing.
 
