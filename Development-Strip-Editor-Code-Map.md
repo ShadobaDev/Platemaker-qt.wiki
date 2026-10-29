@@ -79,7 +79,8 @@ widgets/objectrecord/          outside the editor: the project and the main wind
 ├── fields.hpp                 a group's fields listed once, and the equality that walks them
 ├── geometry.hpp               what a record is as paths: silhouette, lettering, fit (namespace Geometry)
 ├── shapes.*                   every shape, one table entry each: names, tail, outline, text area
-├── styles.*                   every line style, one table entry each: names, the filter's recipe
+├── styles.*                   every line style, one table entry each: names, a filter's recipe or
+│                              strokes of its own (the flash's ink)
 ├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
 ├── lettering.cpp              the words set and outlined, the text area, fitting
 ├── recordpainter.*            draws a record on a QPainter (namespace Painter)
@@ -102,6 +103,8 @@ Svg::write(record)                  recordsvg.cpp
    │      └── one table entry per style: the Marker and Ink recipes                   styles.cpp
    ├── Geometry::silhouette()  ──►  <path>  the outline with the tails united into it  silhouette.cpp
    │      └── shapeInfo(kind).outline       one table entry per shape: burstPath(), …   shapes.cpp
+   ├── Geometry::ink()         ──►  <path>  a style's own strokes (the flash), in the   styles.cpp
+   │                                        stroke colour; the solid outline is then left off
    └── Geometry::textOutline() ──►  <path>  the lettering as glyph outlines            lettering.cpp
    ▼
 ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render time
@@ -109,8 +112,9 @@ ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render tim
 
 - **The geometry is computed once, in `Geometry`, and written as plain paths.** The SVG has no
   `<ellipse>` and no `<text>`: any renderer draws it, and no font has to be installed to render it.
-- **The canvas draws the same paths.** `BubbleObject` caches `silhouette()` and `textOutline()` and
-  paints them with `Painter::paintPaths()`, so the preview and the file cannot disagree on a shape.
+- **The canvas draws the same paths.** `BubbleObject` caches `silhouette()`, `ink()` and
+  `textOutline()` and paints them with `Painter::paintPaths()`, so the preview and the file cannot
+  disagree on a shape. A flash is plain paths too, so it is drawn locally like a clean balloon.
 - **A line style with a filter is the exception.** Marker and Ink are SVG filters, which Qt cannot
   run, so a balloon wearing one (`Geometry::hasFilter()`) is previewed by asking the library to
   rasterise its SVG (`ObjectController`, the "sharp" raster). The filter's reach beyond the geometry is
