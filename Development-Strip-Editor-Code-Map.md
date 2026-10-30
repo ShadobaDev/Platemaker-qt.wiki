@@ -100,7 +100,7 @@ ObjectRecord                        objectrecord.hpp, propertygroups.hpp
 Svg::write(record)                  recordsvg.cpp
    ├── pm:* attributes                the recipe, so the editor can read the balloon back (Svg::read)
    ├── styleDefs()                    the <filter>, from styleInfo(kind).noise         recordsvg.cpp
-   │      └── one table entry per style: the Marker and Ink recipes                   styles.cpp
+   │      └── one table entry per style: the Marker and Ink recipes, the flash's ink  styles.cpp
    ├── Geometry::silhouette()  ──►  <path>  the outline with the tails united into it  silhouette.cpp
    │      └── shapeInfo(kind).outline       one table entry per shape: burstPath(), …   shapes.cpp
    ├── Geometry::ink()         ──►  <path>  a style's own strokes (the flash), in the   styles.cpp
@@ -222,6 +222,7 @@ The dashed pills are the signals or calls that travel along an arrow.
 | add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); the shape itself is one entry in `widgets/objectrecord/shapes.cpp` |
 | change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
 | change a line style (Marker, Ink) | its recipe in `widgets/objectrecord/styles.cpp`: the filter and the room it needs both read it |
+| change the flash | its strokes (`flashInk()`) in `styles.cpp`; a parameter is a `flash…` member of `StyleProperties` plus its line in `fields()`, and its panel row in `k_flashRows` (`properties/styleeditor.cpp`); its direction per shape is `flashStretch` in `shapes.cpp` |
 | add a line style | a value in `StyleProperties::Kind` (append only, move `k_lastKind`) and an entry in `styles.cpp`'s table |
 | add a tool | a row in `toolrail/toolregistry.cpp`; its page in `tooloptions/`, registered by the Editor (the stack asserts every tool has one) |
 | link a tool's options to an object's properties | `properties/propertygroupset.*` and the page's `prototype()` |

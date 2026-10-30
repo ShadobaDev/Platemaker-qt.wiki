@@ -34,8 +34,8 @@ into paths — `silhouette()` and `textOutline()` — and everything that shows 
   placing it does not give you.
 
 Because the scene is the strip at 1:1, the preview and the file are the same geometry at the same
-scale — the preview is not *consistent with* the render, it is the same drawing. A styled bubble is the
-exception (below).
+scale — the preview is not *consistent with* the render, it is the same drawing. A bubble whose line
+style is a filter is the exception (below).
 
 **A bubble owns one file for its lifetime.** `Svg::writeFile()` names a *new* overlay by the content
 hash of the bytes about to be written (so identical bubbles share one file, matching the library's own
@@ -53,12 +53,13 @@ A text or styling edit therefore rewrites the asset **and** the record's `sha256
 rewrites neither, only the placement. `Project::applyOverlays()` re-emits exactly the overlays whose
 authoring record actually changed.
 
-**A styled bubble is previewed by the library.** Marker and Ink are SVG filters, which Qt cannot draw,
-so `ObjectController` rasterises the bubble's document with the render's own
+**A bubble whose line style is a filter is previewed by the library.** Marker and Ink are SVG filters,
+which Qt cannot draw (`Geometry::hasFilter()`), so `ObjectController` rasterises the bubble's document with the render's own
 `StripOverlayCompositor::rasterizeSvgRgba()` and `BubbleObject` shows that image while at rest, falling
 back to its own paths mid-drag. It renders from the **document in hand**, not from
 the file just written: on a synced drive a file read back immediately after a write may still return the
-previous content, which would pin pre-edit artwork on screen for a whole session.
+previous content, which would pin pre-edit artwork on screen for a whole session. A Flash is plain paths,
+so it is drawn locally like a clean bubble.
 
 ## A folder holds one workspace
 

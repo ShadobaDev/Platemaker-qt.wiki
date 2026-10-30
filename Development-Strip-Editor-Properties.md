@@ -22,7 +22,8 @@ there is exactly one and it can be emptied but not removed.
 ```cpp
 struct ShapeProperties { enum class Kind { None, Speech, … }; Kind kind; };
 struct SkinProperties  { QColor fill, stroke; int strokeWidth; };
-struct StyleProperties { enum class Kind { Clean, Marker, Ink }; Kind kind; qreal amount; };
+struct StyleProperties { enum class Kind { Clean, Marker, Ink, Flash }; Kind kind; qreal amount;
+                         qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
                          int lineSpacing, padding; };
 struct TailsProperties { QList<Tail> items; };
