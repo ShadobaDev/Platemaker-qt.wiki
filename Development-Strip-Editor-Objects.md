@@ -6,8 +6,12 @@ imported artwork.
 ## Bubbles and tails
 
 - **One object, two tools.** A bubble is an `ObjectRecord` (`widgets/objectrecord/`): shape, box, tails,
-  text, font, colours, line style. The Text tool is the same object with `shape == None`. Nine silhouettes (`shapeOrder()`), plus `None`;
-  each brings the rectangle its text may occupy (`textSafeArea()`), which is the half that takes the
+  text, font, colours, line style. The Text tool is the same object with `shape == None`. Five kinds of silhouette (`shapeOrder()`),
+  plus `None`, some with parameters (the corner radius of a Box and a Polygon, the nodes of a Polygon and
+  a Curve, relative to the box); the picker offers **templates** of them (`shapeTemplates()`: the speech
+  balloon and the caption box are Boxes; the shout, diamond, caption plate and banner are Polygons; the
+  scroll is a Curve; the thought balloon is a Cloud, its lobes and their size parameters). Each kind brings the rectangle its text may occupy (`textSafeArea()`; a Polygon
+  and a Curve compute it from the outline), which is the half that takes the
   thought — a path is a few lines, knowing where words fit inside it is what stops them crossing a
   stroke. That rectangle is inset by the stroke and by `TextProperties::padding` (default 8 px), which
   may be negative so the lettering can burst out of an impact balloon. It is the lettering's property —
@@ -76,6 +80,20 @@ imported artwork.
     picture's item scale no longer changes its grips' size. Its shape is the grips alone, so other presses
     fall through; a press on a grip hands the drag to the object (`Object::beginDrag()`). It follows the
     objects through `Object::chromeChanged()` and the zoom through `ObjectController::refreshChrome()`.
+  - **Shape editing** (`Object::setShapeEditing()`) swaps the box and its grips for the outline, traced,
+    and the shape's own handles: `ShapeInfo::handles()` lists them in balloon coordinates (a Box's radius
+    arrow; a Polygon's nodes, its radius arrow and a "+" per edge; a Cloud's lobe size, the same arrow at
+    its first lobe's centre; a Curve's picked node's two tangent
+    handles, its nodes and a "+" halfway along each segment) and `ShapeInfo::dragHandle()` is the
+    inverse, both in `shapes.cpp`. A Curve's handle drag keeps its node's type (`keepType()`); its "+"
+    splits the segment by de Casteljau (`withVertexAdded()`), so the outline does not change. A press on one is `Grip::Shape`; `BubbleObject` drags it against the
+    record as it was at the press, grows the box to a node pulled past it (tips and nodes re-measured, so
+    nothing else moves) and reports one settled drag, *Edit shape* on the undo stack. The controller
+    owns which object is edited: a double-click or the menu enters it, another double-click, Esc, the
+    menu or any other selection leaves it, Delete takes the picked node, *Point type ▸* sets a Curve node's type
+    (`withNodeType()`), and a press on the words asks OBJECT STATE for the caret (`textFocusRequested()`).
+    A kind without `handles` is not offered it. *Convert to curve* (`curveOf()`) turns any other kind's
+    outline into the Curve that draws it, element by element, and enters shape editing.
   - **The resize maths is a pure function**, `resizedRect()` (`objects/resize.*`): the dragged corner or
     edge moves, the opposite one is the anchor; **Shift** keeps the aspect (a corner follows the axis
     pulled further), **Ctrl** anchors the centre. Sizes snap to one item unit before anchoring, so the

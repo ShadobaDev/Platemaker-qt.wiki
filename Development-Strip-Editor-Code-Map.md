@@ -78,7 +78,7 @@ widgets/objectrecord/          outside the editor: the project and the main wind
 ├── propertygroups.hpp         the groups a record is made of: Shape, Skin, Style, Text, Tails
 ├── fields.hpp                 a group's fields listed once, and the equality that walks them
 ├── geometry.hpp               what a record is as paths: silhouette, lettering, fit (namespace Geometry)
-├── shapes.*                   every shape, one table entry each: names, tail, outline, text area
+├── shapes.*                   every kind, one table entry each: names, outline, text area; the templates
 ├── styles.*                   every line style, one table entry each: names, a filter's recipe or
 │                              strokes of its own (the flash's ink)
 ├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
@@ -219,10 +219,10 @@ The dashed pills are the signals or calls that travel along an arrow.
 |---|---|
 | add a kind of object | `objects/` (a subclass of `Object`); its record in `widgets/objectrecord/` |
 | add or change a property | the struct in `widgets/objectrecord/propertygroups.hpp` and one line in its `fields()` list (that saves and compares it), its editor in `properties/`, the group in `properties/propertygroup.hpp` |
-| add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); the shape itself is one entry in `widgets/objectrecord/shapes.cpp` |
+| add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); a ready-made outline of an existing kind is one row of `shapeTemplates()`, a new kind one entry in `k_shapes` plus a template, both in `widgets/objectrecord/shapes.cpp` |
 | change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
 | change a line style (Marker, Ink) | its recipe in `widgets/objectrecord/styles.cpp`: the filter and the room it needs both read it |
-| change the flash | its strokes (`flashInk()`) in `styles.cpp`; a parameter is a `flash…` member of `StyleProperties` plus its line in `fields()`, and its panel row in `k_flashRows` (`properties/styleeditor.cpp`); its direction per shape is `flashStretch` in `shapes.cpp` |
+| change the flash | its strokes (`flashInk()`) in `styles.cpp`; a parameter is a `flash…` member of `StyleProperties` plus its line in `fields()`, and its panel row in `k_flashRows` (`properties/styleeditor.cpp`), built by `FieldRows` (`properties/fieldrows.hpp`); its direction per shape is `flashStretch` in `shapes.cpp` |
 | add a line style | a value in `StyleProperties::Kind` (append only, move `k_lastKind`) and an entry in `styles.cpp`'s table |
 | add a tool | a row in `toolrail/toolregistry.cpp`; its page in `tooloptions/`, registered by the Editor (the stack asserts every tool has one) |
 | link a tool's options to an object's properties | `properties/propertygroupset.*` and the page's `prototype()` |

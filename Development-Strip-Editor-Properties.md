@@ -20,7 +20,8 @@ there is exactly one and it can be emptied but not removed.
 ## The structs
 
 ```cpp
-struct ShapeProperties { enum class Kind { None, Speech, … }; Kind kind; };
+struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; qreal cornerRadius;
+                         QList<QPointF> nodes; };
 struct SkinProperties  { QColor fill, stroke; int strokeWidth; };
 struct StyleProperties { enum class Kind { Clean, Marker, Ink, Flash }; Kind kind; qreal amount;
                          qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch; };

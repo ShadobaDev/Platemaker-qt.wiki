@@ -138,7 +138,7 @@ how it ended up a sliver).
   **Speech bubble**, **Artwork**, **Text**. **A row is a kind of object, not a value of one of its
   properties**: Speech bubble and Text author the same record and differ in the one thing that is
   structural — whether the object has a silhouette. So there is no Caption tool: a caption is one of
-  nine silhouettes, picked in the shape tiles like every other, and a preset places one in a click.
+  the shape tiles, picked like every other, and a preset places one in a click.
   `dragMode` is a
   single property, which is why Select and Pan are two rows rather than one tool: the rubber band and the
   hand both want the left button on the bare strip. Both only act on a press no item took, so dragging an

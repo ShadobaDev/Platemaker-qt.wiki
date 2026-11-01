@@ -41,7 +41,10 @@ disclosure arrow over a content widget, rather than a checkable `QGroupBox`, who
 - **Empty is a legitimate state.** Nothing selected, or a selection with no roles in common, shows a
   short line saying so. It is not hidden and the panel does not become something else. A multi-selection
   reads *N objects* and shows the union of its sections — see [Selection](#selection), below.
-- **Mixed values** are shown as `Mixed` rather than as one object's value standing in for all.
+- **Mixed values** are shown as `Mixed` rather than as one object's value standing in for all. It
+  appears only with several objects selected, on a control whose value differs between them. It is
+  not a value: setting the control gives that one property to every selected object that has it, and
+  the control cannot be put back to `Mixed`. **Undo** brings the differing values back.
 
 **Which sections exist comes from the selected object's kind**, and nothing else. A shapeless text
 object has no fill to edit and no tail to grow, so Skin, Style and Tails are **absent** — not greyed. A
@@ -216,6 +219,8 @@ selection and always agree.
     box using the value below its minimum with Qt's `specialValueText`, a combo with no current entry and
     a *Mixed* placeholder, and a tri-state check box — so fill, outline, stroke width, line style, its
     amount, font, size, bold, alignment and the lettering's colour are all editable across a selection.
+    So is every generated row (`FieldRows`, `properties/fieldrows.hpp`, e.g. the flash's eleven): each
+    row is *Mixed* and *touched* on its own.
   - **Shape and the tails are absent for a set, and so is the lettering's own text**: giving several
     objects one shape is a conversion, adding a tail to five balloons is five objects, and five balloons
     do not share one line. The rest of the Text section — font, size, bold, alignment, colour — is there.
@@ -298,8 +303,10 @@ selection and always agree.
       and a tail is not a kind of object, so a selection containing either can reach nothing and the
       menu is greyed. Every authored object can reach every shape, which is why the *intersection* the
       menu offers is, today, either all of them or none.
-    - Shapes are named and ordered in **one place** (`shapeTitle()` / `shapeOrder()`), so this menu and
-      OBJECT STATE's shape tiles cannot come to offer different things or call them different names.
+    - Shapes are named in **one place** (`shapes.cpp`: the kinds' titles and the templates' titles),
+      so this menu and OBJECT STATE's shape tiles cannot come to call them different names. The tiles
+      are the templates; a tile is current while the shape equals its template, and picking one is
+      what the tails follow (`ShapeEditor::picked()`), not editing a parameter.
   - **Bring forward / Send back** move one object one place through `stripOverlays`, which *is* the
     composite order — the list has always shown it, reversed, and a drag has always committed it. They
     stay single-object: moving several needs a rule about their order among themselves.
