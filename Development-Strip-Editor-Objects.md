@@ -6,7 +6,7 @@ imported artwork.
 ## Bubbles and tails
 
 - **One object, two tools.** A bubble is an `ObjectRecord` (`widgets/objectrecord/`): shape, box, tails,
-  text, font, colours, line style. The Text tool is the same object with `shape == None`. Five kinds of silhouette (`shapeOrder()`),
+  text, font, fill, line, texture, effects. The Text tool is the same object with `shape == None`. Five kinds of silhouette (`shapeOrder()`),
   plus `None`, some with parameters (the corner radius of a Box and a Polygon, the nodes of a Polygon and
   a Curve, relative to the box); the picker offers **templates** of them (`shapeTemplates()`: the speech
   balloon and the caption box are Boxes; the shout, diamond, caption plate and banner are Polygons; the
@@ -103,7 +103,7 @@ imported artwork.
     (`keepsAspect()`) nor on an edge shorter on screen than three grips.
   - **`BubbleObject`** — painted from the **authoring model** by `Painter::paintPaths()`, so typing
     updates the strip with no file round-trip; the file is written from the same paths at the same
-    scale, so the preview is the render. A bubble with a texture (Rough) shows the library's own rasterisation at rest
+    scale, so the preview is the render. A bubble with a filter (a Rough texture, a blurred shadow) shows the library's own rasterisation at rest
     ([[Where a bubble lives|Development-Workspace-Ownership#where-a-bubble-lives-and-when-it-becomes-pixels]]).
     Its tails are the object's handles.
   - **`ArtworkObject`** — imported artwork, drawn from its own picture (an SVG through `QSvgRenderer`,
@@ -148,7 +148,7 @@ imported artwork.
   says *Custom*. A remembered "this came from Shout" would be a field that goes stale on the next edit
   and has no answer at all for a selection of several — this one self-heals if the artist edits back to
   an exact match, and answers *Mixed* when a selection disagrees.
-  - **Only the groups a preset fills are compared** — shape, fill & outline, line style, text style. The
+  - **Only the groups a preset fills are compared** — shape, fill, line, texture, effects, text style. The
     box, the tails and the lettering are the object's own and `applied()` copies them across, and the
     style seed belongs to no group: comparing whole records would make two balloons that match in
     every visible way report as different looks.

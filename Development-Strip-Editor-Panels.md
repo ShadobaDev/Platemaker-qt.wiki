@@ -34,6 +34,13 @@ destination. Qt has no collapsible container, so `widgets/collapsiblesection/` s
 disclosure arrow over a content widget, rather than a checkable `QGroupBox`, whose checkbox means
 *enabled* and reads as "turn this off".
 
+- **Under the sections, past one rule:** the shape's parameters (corner radius, lobes, edge —
+  `ShapeEditor::parameters()`, shown with the *Shape* section while its tiles stay in it), then the
+  overlay's own rows (a picture's size, blend), then the actions (*Fit to text*, *Fix padding*,
+  *Delete*).
+- **One column of fields.** Every form in the panel, in a section or under them, has its labels as wide
+  as the widest (less a section's indent, `CollapsibleSection::k_contentIndent`), so every field starts
+  at one place whichever rows show (`alignLabels()`, once, after the panel is built).
 - **Collapsed by default.** Expanding is manual and the state persists across selection changes of the
   same kind, because the editors are updated in place rather than rebuilt.
 - **The breadcrumb is the whole answer to "what am I editing"** — `strip / bubble#7 / tail#2`, or
@@ -47,7 +54,7 @@ disclosure arrow over a content widget, rather than a checkable `QGroupBox`, who
   the control cannot be put back to `Mixed`. **Undo** brings the differing values back.
 
 **Which sections exist comes from the selected object's kind**, and nothing else. A shapeless text
-object has no fill to edit and no tail to grow, so Skin, Style and Tails are **absent** — not greyed. A
+object has no fill to edit and no tail to grow, so Fill, Line, Texture, Effects and Tails are **absent** — not greyed. A
 greyed control promises something deferred; these are not deferred, they are not part of that object.
 The same rule scales to a multi-selection: a section is there when at least one selected object carries
 its group, bound to the objects that carry it ([[Property groups|Development-Strip-Editor-Properties]]).

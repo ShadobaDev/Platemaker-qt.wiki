@@ -203,8 +203,8 @@ how it ended up a sliver).
     sampling two colours is what a pair is for.
   - **The press selects what it painted**, so OBJECT STATE shows the change that just happened rather than leaving
     an undo step describing something invisible.
-  - Its **other face needed no code**: editing the selection's colours is `SkinEditor` in OBJECT STATE, which was
-    already there because OBJECT STATE follows the selection and never the tool. A tool's "editor face" is a tool
+  - Its **other face needed no code**: editing the selection's colours is OBJECT STATE's *Fill* (`SkinEditor`)
+    and *Line* (`StyleEditor`), which were already there because OBJECT STATE follows the selection and never the tool. A tool's "editor face" is a tool
     naming a property group some panel already shows.
 - **The Colour picker** (`ToolKind::Sample`) takes what is **drawn** at the press — one composited pixel of
   the scene: the page through its grade, with every balloon, caption and imported asset over it, each

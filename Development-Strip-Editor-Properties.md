@@ -3,7 +3,8 @@
 Everything editable about an object, cut into named slices that one editor each is responsible for —
 and the contract that stops two editors overwriting each other.
 
-> **Status — built.** All five groups and their editors exist, one tail is a group of its own
+> **Status — built.** All seven groups (shape, fill, line, texture, effects, text, tails) and their
+> editors exist, one tail is a group of its own
 > (`TailProperties`), and `tests/gui-unit-tests/` checks every one. The editors are shown by the
 > object-state and tool-option panels. See
 > [[the framework overview|Development-Strip-Editor]].
@@ -23,7 +24,9 @@ there is exactly one and it can be emptied but not removed.
 struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; qreal cornerRadius;
                          QList<ShapeNode> nodes; int lobes, lobeSize; };
 struct Paint           { QColor colour; enum class Kind { Solid, Dots, Lines, Grid }; Kind kind;
-                         QColor second; qreal spacing, size; int angle; };   // a sub-group
+                         QColor second; qreal spacing, size; int angle;
+                         qreal fadeLeftFrom, fadeLeftTo, …, fadeBottomTo;
+                         qreal fadeCentreX, fadeCentreY; bool fadeReversed, fadeRound; };   // a sub-group
 struct SkinProperties  { Paint fill; };
 struct StyleProperties { enum class Line { Clean, Flash, Brush }; Line line; Paint stroke; int strokeWidth;
                          qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch;
@@ -37,14 +40,13 @@ struct TailsProperties { QList<Tail> items; };
 struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
 ```
 
-`ObjectRecord` composes them, and keeps `Shape` and `Style` as aliases for the enums that moved into
-their groups — so every existing `ObjectRecord::Shape::Speech` still compiles and every persisted name
-is untouched.
+`ObjectRecord` composes them, and keeps aliases for the enums that live in their groups (`Shape`, `Edge`,
+`Pattern`, `Line`, `Texture`), so `ObjectRecord::Line::Flash` reads as before.
 
 **Two properties belong to no group**, which is what stops a preset copying them: `box`, which belongs
 to the object rather than to its look, and `styleSeed`, minted the first time a balloon is styled (`topUpStyleSeed()`)
 and kept from then on. A seed inside `StyleProperties` would be written by every applyTo(), and a
-chapter of marker balloons would wear one repeated wobble; a balloon with no style has no wobble to seed.
+chapter of rough balloons would wear one repeated wobble; a balloon with no style has no wobble to seed.
 
 Groups arrived **with their editors**, not as a rename landing ahead of the code that would use them:
 a struct with no owner is a rename; a struct with an owner is the contract.
@@ -69,11 +71,19 @@ to the member.
 ```cpp
 template <class V> static void fields(V&& v)
 {
-    v("line",        &StyleProperties::line);
-    v("stroke",      &StyleProperties::stroke);
+    v("line", &StyleProperties::line);
+    static constexpr const char* k_stroke[] = {"stroke", "strokeKind", "strokeSecond",
+                                               "strokeSpacing", "strokeSize", "strokeAngle"};
+    Paint::fieldsAs(v, &StyleProperties::stroke, k_stroke);   // a sub-group, under keys of its own
     v("strokeWidth", &StyleProperties::strokeWidth);
 }
 ```
+
+A **sub-group** (`Paint`: a colour, or a pattern over it) lists its fields once, in `Paint::members()`,
+and each group that holds one lists them under its own keys with `Paint::fieldsAs()`, so the files stay
+flat and a Paint is not written out three times. A null key leaves out a part the place does not use
+(the line and the shadow do not fade; the shadow's pattern has no colour of its own). Every walk reaches a field through `Fields::at()`, which
+takes a plain member or a `Fields::Nested` one; `FieldRows` skips the nested ones, which `PaintRows` shows.
 
 Three things are walks over that list, each written once: the group's `operator==`
 (`Fields::equal()`, `fields.hpp`), its keys in the undo snapshot's JSON (`writeJson()`/`readJson()`,
@@ -89,7 +99,7 @@ without being saved.
   property, and the family a file records (`fileFontFamily()`), which is the default's real name where
   the record says "the default".
 - **The walk sets the order** of the `pm:` attributes, group by group: Shape, then the record's box
-  and tails, Text, Skin, Style. XML gives the order no meaning.
+  and tails, Text, Skin, Style, Texture, Effects, and the seed. XML gives the order no meaning.
 - `Fields.EveryFieldIsComparedAndSaved` changes each field on its own and checks it breaks equality and
   comes back from both files; `Fields.EveryKeyIsUnique` checks no two fields share a key.
 - It was the **enabling** change: multi-selection, presets, conversion and the ownership tests all reduce
@@ -105,7 +115,7 @@ One group owns each property. Nothing else may write it.
 | *Size* | width fraction — on the overlay, no editor | every placed object |
 | *Compositing* | mute, blend — on the overlay, no editor | every placed object |
 | **Shape** | `shape` | bubbles |
-| **Skin** (the *Fill* section) | its Paint: `fill`, `fillKind`, `fillSecond`, `fillSpacing`, `fillSize`, `fillAngle` | objects with a silhouette |
+| **Skin** (the *Fill* section) | its Paint: `fill`, `fillKind`, `fillSecond`, `fillSpacing`, `fillSize`, `fillAngle`, `fillFade…` | objects with a silhouette |
 | **Style** (the *Line* section) | `line`, `stroke`, `strokeWidth`, `flash…`, `brush…` — **not the seed** | objects with a silhouette |
 | **Texture** | `texture`, `rough…` | objects with a silhouette |
 | **Effects** | `shadow…` | objects with a silhouette |
@@ -201,7 +211,7 @@ that tail. One level down, **`TailProperties`** is one tail by index: its `apply
 no other, and an index the balloon no longer has writes nothing, so a deleted tail cannot come back.
 
 One ordering rule follows from that, and it is the only one: **apply Shape before Tails.** Nothing else
-in the five can collide, because no property has two owners.
+among the groups can collide, because no property has two owners.
 
 The second guarantee is the one that matters in practice: an editor holding a copy of the whole record
 would write back stale values for properties it never touched — a canvas resize during an edit being the
@@ -221,8 +231,8 @@ each and recolouring is a single action.
 | Role | Balloon | Standalone lettering | Picture | Tail |
 |---|---|---|---|---|
 | *position* | placement | placement | placement | tip |
-| *fill colour* | `skin.fill` | — | — | — |
-| *outline colour* | `skin.stroke` | — | — | — |
+| *fill colour* | `skin.fill.colour` | — | — | — |
+| *outline colour* | `style.stroke.colour` | — | — | — |
 | *text colour* | `text.colour` | `text.colour` | `text.colour` | — |
 | *typeface* | `text.family` | `text.family` | `text.family` | — |
 
@@ -267,7 +277,7 @@ This is the same reconcile-by-key the editor already does for scene items by uid
 
 ## Presets
 
-A preset is a **set of group values**: `{Shape, Skin, Style, Text minus its content}` — everything a
+A preset is a **set of group values**: `{Shape, Skin, Style, Texture, Effects, Text minus its content}` — everything a
 balloon *is*, minus everything it *says*. It populates those groups and nothing is locked afterwards;
 see [[Object state and tool options|Development-Strip-Editor-Panels]] for the badge that reports whether
 the values are still the preset's.
@@ -293,9 +303,10 @@ For each group G:
 It catches exactly the class of bug that has shipped three times in this editor already: code writing a
 field that was not its own. It needs one small CMake target and the discipline of keeping L1 free of
 `QWidget` — and it was written with the first group, when it was one test rather than nine. There are
-51 now, in five files: the property groups (one per group, the two colour groups' boundary, the seed,
-the file format, conversion and import, which groups a record carries), presets, colour adjustments,
-and the workspace folder and its lock.
+87 now, in seven files: the property groups (one per group, the two colour groups' boundary, the seed,
+the file format and its golden render, conversion and import, which groups a record carries, the shapes,
+lines and effects), presets, colour adjustments, resizing, fitting the lettering, and the workspace
+folder and its lock.
 
 The target is `tests/gui-unit-tests/`, off by default so an ordinary Qt Creator build is unaffected:
 
