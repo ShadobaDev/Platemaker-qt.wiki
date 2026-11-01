@@ -276,7 +276,9 @@ selection and always agree.
     apply it to every selected object that has that role, exactly as the colour tool does when poured onto
     one — the menu is what makes the gesture discoverable. They read the pair and never write it.
   - **Apply from tool options ▸** copies one property group from TOOL OPTIONS onto the selection — *Shape*,
-    *Fill & outline*, *Style*, *Text style* (everything about the lettering except the lettering).
+    *Fill*, *Line*, *Texture*, *Effects*, *Text style* (everything about the lettering except the
+    lettering), one per section of OBJECT STATE, which follow the order the balloon is drawn in (PLAN-L
+    B32): Shape, Fill, Line, Texture, Effects, Text.
     **Shape lands only on objects that already have one**: giving a silhouette to something that has
     none is a conversion, and that is elsewhere on this menu. This is the *style
     applicator*: as a rail tool it would have to carry a current style, which a stateless tool may not;

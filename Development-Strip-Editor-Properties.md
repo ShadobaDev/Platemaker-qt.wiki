@@ -22,12 +22,15 @@ there is exactly one and it can be emptied but not removed.
 ```cpp
 struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; qreal cornerRadius;
                          QList<ShapeNode> nodes; int lobes, lobeSize; };
-struct SkinProperties  { QColor fill, stroke; int strokeWidth; enum class Fill { Solid, Screentone };
-                         Fill fillKind; QColor fillSecond; qreal toneSpacing, toneDot; int toneAngle; };
-struct StyleProperties { enum class Line { Clean, Flash }; enum class Texture { None, Rough };
-                         Line line; Texture texture; qreal roughFrequency, …; int roughOctaves;
-                         qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch; };
-struct EffectProperties { bool shadow; qreal shadowX, shadowY, shadowSoftness; QColor shadowColour; };
+struct Paint           { QColor colour; enum class Kind { Solid, Dots, Lines, Grid }; Kind kind;
+                         QColor second; qreal spacing, size; int angle; };   // a sub-group
+struct SkinProperties  { Paint fill; };
+struct StyleProperties { enum class Line { Clean, Flash, Brush }; Line line; Paint stroke; int strokeWidth;
+                         qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch;
+                         int brushStrokes, …; qreal brushDrift; };
+struct TextureProperties { enum class Kind { None, Rough }; Kind kind; qreal roughFrequency, …;
+                           int roughOctaves; };
+struct EffectProperties { bool shadow; qreal shadowSpread, shadowX, shadowY, shadowSoftness; Paint shadowFill; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
                          int lineSpacing, padding; };
 struct TailsProperties { QList<Tail> items; };
@@ -66,9 +69,9 @@ to the member.
 ```cpp
 template <class V> static void fields(V&& v)
 {
-    v("fill",        &SkinProperties::fill);
-    v("stroke",      &SkinProperties::stroke);
-    v("strokeWidth", &SkinProperties::strokeWidth);
+    v("line",        &StyleProperties::line);
+    v("stroke",      &StyleProperties::stroke);
+    v("strokeWidth", &StyleProperties::strokeWidth);
 }
 ```
 
@@ -102,9 +105,10 @@ One group owns each property. Nothing else may write it.
 | *Size* | width fraction — on the overlay, no editor | every placed object |
 | *Compositing* | mute, blend — on the overlay, no editor | every placed object |
 | **Shape** | `shape` | bubbles |
-| **Skin** | `fill`, `stroke`, `strokeWidth` | objects with a silhouette |
-| **Style** | `line`, `texture`, their `flash…` and `rough…` numbers — **not the seed** | objects with a silhouette |
-| **Effects** | `shadow…` — its editor laid out in the Style section | objects with a silhouette |
+| **Skin** (the *Fill* section) | its Paint: `fill`, `fillKind`, `fillSecond`, `fillSpacing`, `fillSize`, `fillAngle` | objects with a silhouette |
+| **Style** (the *Line* section) | `line`, `stroke`, `strokeWidth`, `flash…`, `brush…` — **not the seed** | objects with a silhouette |
+| **Texture** | `texture`, `rough…` | objects with a silhouette |
+| **Effects** | `shadow…` | objects with a silhouette |
 | **Text** | text, family, size, bold, align, colour | every kind: balloons, standalone lettering, pictures |
 | **Tail** | the list — how many, and each tail's values when one is added | bubbles |
 | **TailItem** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |
