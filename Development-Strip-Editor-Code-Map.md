@@ -79,8 +79,9 @@ widgets/objectrecord/          outside the editor: the project and the main wind
 ├── fields.hpp                 a group's fields listed once, and the equality that walks them
 ├── geometry.hpp               what a record is as paths: silhouette, lettering, fit (namespace Geometry)
 ├── shapes.*                   every kind, one table entry each: names, outline, text area; the templates
-├── styles.*                   every line style, one table entry each: names, a filter's recipe or
-│                              strokes of its own (the flash's ink)
+├── styles.*                   every line and texture, one table entry each: names, a line's strokes
+│                              of its own (the flash's ink), a texture's reach
+├── edgewalk.*                 a closed edge walked by arc length: a point and its direction (EdgeWalk)
 ├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
 ├── lettering.cpp              the words set and outlined, the text area, fitting
 ├── recordpainter.*            draws a record on a QPainter (namespace Painter)
@@ -99,13 +100,14 @@ ObjectRecord                        objectrecord.hpp, propertygroups.hpp
    ▼
 Svg::write(record)                  recordsvg.cpp
    ├── pm:* attributes                the recipe, so the editor can read the balloon back (Svg::read)
-   ├── styleDefs()                    the <filter>, from styleInfo(kind).noise         recordsvg.cpp
-   │      └── one table entry per style: the Marker and Ink recipes, the flash's ink  styles.cpp
-   ├── Geometry::silhouette()  ──►  <path>  the outline with the tails united into it  silhouette.cpp
-   │      └── shapeInfo(kind).outline       one table entry per shape: burstPath(), …   shapes.cpp
-   ├── Geometry::ink()         ──►  <path>  a style's own strokes (the flash), in the   styles.cpp
-   │                                        stroke colour; the solid outline is then left off
-   └── Geometry::textOutline() ──►  <path>  the lettering as glyph outlines            lettering.cpp
+   ├── styleDefs()                    the texture's <filter>, from its rough… fields   recordsvg.cpp
+   ├── <g filter>                     the balloon, the texture's filter on it
+   │   ├── Geometry::silhouette() ──► <path>  the outline with the tails united into it silhouette.cpp
+   │   │      └── shapeInfo(kind).outline     one table entry per shape: cloudPath(), …   shapes.cpp
+   │   └── Geometry::ink()        ──► <path>  a line's own strokes (the flash), in the    styles.cpp
+   │                                          stroke colour; the solid outline is then left off
+   └── <g>                            the lettering, where a text style will hang
+       └── Geometry::textOutline() ─► <path>  the lettering as glyph outlines           lettering.cpp
    ▼
 ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render time
 ```
@@ -115,10 +117,10 @@ ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render tim
 - **The canvas draws the same paths.** `BubbleObject` caches `silhouette()`, `ink()` and
   `textOutline()` and paints them with `Painter::paintPaths()`, so the preview and the file cannot
   disagree on a shape. A flash is plain paths too, so it is drawn locally like a clean balloon.
-- **A line style with a filter is the exception.** Marker and Ink are SVG filters, which Qt cannot
-  run, so a balloon wearing one (`Geometry::hasFilter()`) is previewed by asking the library to
-  rasterise its SVG (`ObjectController`, the "sharp" raster). The filter's reach beyond the geometry is
-  reserved by `Geometry::styleMargin()`, read from the same recipe the filter is written from.
+- **A texture is the exception.** Rough is an SVG filter, which Qt cannot run, so a balloon wearing
+  one (`Geometry::hasFilter()`) is previewed by asking the library to rasterise its SVG
+  (`ObjectController`, the "sharp" raster). The filter's reach beyond the geometry is reserved by
+  `Geometry::styleMargin()`, read from the same fields the filter is written from.
 - **`Geometry` is what is drawn; `Painter` only draws it.** The SVG writer uses `Geometry` and paints
   nothing; the canvas, the row glyphs and the shape tiles go through `Painter`.
 - **The way back.** `Svg::read()` rebuilds the record from the `pm:*` attributes, and
@@ -221,9 +223,10 @@ The dashed pills are the signals or calls that travel along an arrow.
 | add or change a property | the struct in `widgets/objectrecord/propertygroups.hpp` and one line in its `fields()` list (that saves and compares it), its editor in `properties/`, the group in `properties/propertygroup.hpp` |
 | add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); a ready-made outline of an existing kind is one row of `shapeTemplates()`, a new kind one entry in `k_shapes` plus a template, both in `widgets/objectrecord/shapes.cpp` |
 | change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
-| change a line style (Marker, Ink) | its recipe in `widgets/objectrecord/styles.cpp`: the filter and the room it needs both read it |
+| change a texture (Rough) | its filter in `styleDefs()` (`recordsvg.cpp`) and its `reach` in `styles.cpp`, both from its `rough…` fields; the Marker look is the fields' defaults, the Ink look `inkRough()` |
+| change the brush | its strokes (`brushInk()`) and their reach (`brushReach()`) in `styles.cpp`, along `EdgeWalk` and `smoothNoise()` (`edgewalk.*`); its rows in `k_brushRows` (`properties/styleeditor.cpp`); its width is the skin's stroke width |
 | change the flash | its strokes (`flashInk()`) in `styles.cpp`; a parameter is a `flash…` member of `StyleProperties` plus its line in `fields()`, and its panel row in `k_flashRows` (`properties/styleeditor.cpp`), built by `FieldRows` (`properties/fieldrows.hpp`); its direction per shape is `flashStretch` in `shapes.cpp` |
-| add a line style | a value in `StyleProperties::Kind` (append only, move `k_lastKind`) and an entry in `styles.cpp`'s table |
+| add a line or a texture | a value in `StyleProperties::Line` or `::Texture` (move `k_lastLine` / `k_lastTexture`) and an entry in `styles.cpp`'s table; a texture's filter in `styleDefs()` |
 | add a tool | a row in `toolrail/toolregistry.cpp`; its page in `tooloptions/`, registered by the Editor (the stack asserts every tool has one) |
 | link a tool's options to an object's properties | `properties/propertygroupset.*` and the page's `prototype()` |
 | use the colour pair | `toolrail/colourpair.*`; it is read by the bucket (`canvas/canvasinput` → `ObjectController::applyColourAt`), written by the eyedropper (`canvas/sampling`), and read by the menu's Fill and Outline |

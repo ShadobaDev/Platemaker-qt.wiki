@@ -102,7 +102,7 @@ imported artwork.
     (`keepsAspect()`) nor on an edge shorter on screen than three grips.
   - **`BubbleObject`** — painted from the **authoring model** by `Painter::paintPaths()`, so typing
     updates the strip with no file round-trip; the file is written from the same paths at the same
-    scale, so the preview is the render. A Marker or Ink bubble shows the library's own rasterisation at rest
+    scale, so the preview is the render. A bubble with a texture (Rough) shows the library's own rasterisation at rest
     ([[Where a bubble lives|Development-Workspace-Ownership#where-a-bubble-lives-and-when-it-becomes-pixels]]).
     Its tails are the object's handles.
   - **`ArtworkObject`** — imported artwork, drawn from its own picture (an SVG through `QSvgRenderer`,

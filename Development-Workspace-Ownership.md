@@ -53,8 +53,8 @@ A text or styling edit therefore rewrites the asset **and** the record's `sha256
 rewrites neither, only the placement. `Project::applyOverlays()` re-emits exactly the overlays whose
 authoring record actually changed.
 
-**A bubble whose line style is a filter is previewed by the library.** Marker and Ink are SVG filters,
-which Qt cannot draw (`Geometry::hasFilter()`), so `ObjectController` rasterises the bubble's document with the render's own
+**A bubble with a texture is previewed by the library.** A texture (Rough) is an SVG filter, which Qt
+cannot draw (`Geometry::hasFilter()`), so `ObjectController` rasterises the bubble's document with the render's own
 `StripOverlayCompositor::rasterizeSvgRgba()` and `BubbleObject` shows that image while at rest, falling
 back to its own paths mid-drag. It renders from the **document in hand**, not from
 the file just written: on a synced drive a file read back immediately after a write may still return the

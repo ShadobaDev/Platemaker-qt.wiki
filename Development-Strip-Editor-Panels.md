@@ -217,8 +217,8 @@ selection and always agree.
     selected object carries, and a control whose value differs across the selection says **Mixed** rather
     than showing the first object's. Every control kind has a way to say it — a chequered swatch, a spin
     box using the value below its minimum with Qt's `specialValueText`, a combo with no current entry and
-    a *Mixed* placeholder, and a tri-state check box — so fill, outline, stroke width, line style, its
-    amount, font, size, bold, alignment and the lettering's colour are all editable across a selection.
+    a *Mixed* placeholder, and a tri-state check box — so fill, outline, stroke width, line, texture,
+    font, size, bold, alignment and the lettering's colour are all editable across a selection.
     So is every generated row (`FieldRows`, `properties/fieldrows.hpp`, e.g. the flash's eleven): each
     row is *Mixed* and *touched* on its own.
   - **Shape and the tails are absent for a set, and so is the lettering's own text**: giving several
@@ -276,7 +276,7 @@ selection and always agree.
     apply it to every selected object that has that role, exactly as the colour tool does when poured onto
     one — the menu is what makes the gesture discoverable. They read the pair and never write it.
   - **Apply from tool options ▸** copies one property group from TOOL OPTIONS onto the selection — *Shape*,
-    *Fill & outline*, *Line style*, *Text style* (everything about the lettering except the lettering).
+    *Fill & outline*, *Style*, *Text style* (everything about the lettering except the lettering).
     **Shape lands only on objects that already have one**: giving a silhouette to something that has
     none is a conversion, and that is elsewhere on this menu. This is the *style
     applicator*: as a rail tool it would have to carry a current style, which a stateless tool may not;

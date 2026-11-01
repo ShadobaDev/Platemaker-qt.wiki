@@ -21,9 +21,10 @@ there is exactly one and it can be emptied but not removed.
 
 ```cpp
 struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; qreal cornerRadius;
-                         QList<QPointF> nodes; };
+                         QList<ShapeNode> nodes; int lobes, lobeSize; };
 struct SkinProperties  { QColor fill, stroke; int strokeWidth; };
-struct StyleProperties { enum class Kind { Clean, Marker, Ink, Flash }; Kind kind; qreal amount;
+struct StyleProperties { enum class Line { Clean, Flash }; enum class Texture { None, Rough };
+                         Line line; Texture texture; qreal roughFrequency, …; int roughOctaves;
                          qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
                          int lineSpacing, padding; };
@@ -100,7 +101,7 @@ One group owns each property. Nothing else may write it.
 | *Compositing* | mute, blend — on the overlay, no editor | every placed object |
 | **Shape** | `shape` | bubbles |
 | **Skin** | `fill`, `stroke`, `strokeWidth` | objects with a silhouette |
-| **Style** | `style`, `amount` — **not the seed** | objects with a silhouette |
+| **Style** | `line`, `texture`, their `flash…` and `rough…` numbers — **not the seed** | objects with a silhouette |
 | **Text** | text, family, size, bold, align, colour | every kind: balloons, standalone lettering, pictures |
 | **Tail** | the list — how many, and each tail's values when one is added | bubbles |
 | **TailItem** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |

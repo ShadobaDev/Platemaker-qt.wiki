@@ -207,7 +207,7 @@ list of all open projects update at once, without a manual refresh.
 |---|---|---|
 | Thumbnail loading | `QtConcurrent::run()` per tile | `ThumbnailCache` is thread-safe |
 | Strip-editor page build | `QtConcurrent::run()` per page (proxy + sharp) | The sharp tier runs the library's page domain (`decodePageToRgba`); the proxy tier reads `ThumbnailCache`. Both are thread-safe; `QPixmap` is built on the GUI thread in the watcher, and a generation counter drops results from a superseded rebuild |
-| Writing a bubble's file | GUI thread | `Svg::write()` on a settled edit, not per keystroke; a Marker or Ink bubble's preview is rasterised by the library (`rasterizeSvgRgba()`), cached by document — a bubble is a few hundred pixels, not worth a thread |
+| Writing a bubble's file | GUI thread | `Svg::write()` on a settled edit, not per keystroke; a textured (Rough) bubble's preview is rasterised by the library (`rasterizeSvgRgba()`), cached by document — a bubble is a few hundred pixels, not worth a thread |
 | Pipeline run | `RenderWorker` moved to its own `QThread` | `CancellationToken` is atomic |
 | Package export / unpack | `QtConcurrent::run()` behind a `QProgressDialog` | Cancellable; nothing in the open workspace is touched |
 | Template generation | GUI thread | One PNG per request, generated in `TemplatesDialog` |
