@@ -22,10 +22,12 @@ there is exactly one and it can be emptied but not removed.
 ```cpp
 struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; qreal cornerRadius;
                          QList<ShapeNode> nodes; int lobes, lobeSize; };
-struct SkinProperties  { QColor fill, stroke; int strokeWidth; };
+struct SkinProperties  { QColor fill, stroke; int strokeWidth; enum class Fill { Solid, Screentone };
+                         Fill fillKind; QColor fillSecond; qreal toneSpacing, toneDot; int toneAngle; };
 struct StyleProperties { enum class Line { Clean, Flash }; enum class Texture { None, Rough };
                          Line line; Texture texture; qreal roughFrequency, …; int roughOctaves;
                          qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch; };
+struct EffectProperties { bool shadow; qreal shadowX, shadowY, shadowSoftness; QColor shadowColour; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
                          int lineSpacing, padding; };
 struct TailsProperties { QList<Tail> items; };
@@ -102,6 +104,7 @@ One group owns each property. Nothing else may write it.
 | **Shape** | `shape` | bubbles |
 | **Skin** | `fill`, `stroke`, `strokeWidth` | objects with a silhouette |
 | **Style** | `line`, `texture`, their `flash…` and `rough…` numbers — **not the seed** | objects with a silhouette |
+| **Effects** | `shadow…` — its editor laid out in the Style section | objects with a silhouette |
 | **Text** | text, family, size, bold, align, colour | every kind: balloons, standalone lettering, pictures |
 | **Tail** | the list — how many, and each tail's values when one is added | bubbles |
 | **TailItem** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |

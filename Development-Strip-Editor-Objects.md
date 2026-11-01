@@ -83,7 +83,8 @@ imported artwork.
   - **Shape editing** (`Object::setShapeEditing()`) swaps the box and its grips for the outline, traced,
     and the shape's own handles: `ShapeInfo::handles()` lists them in balloon coordinates (a Box's radius
     arrow; a Polygon's nodes, its radius arrow and a "+" per edge; a Cloud's lobe size, the same arrow at
-    its first lobe's centre; a Curve's picked node's two tangent
+    its first lobe's centre; the edge's depth, the same arrow again, for any kind with an edge
+    (`shapeHandles()` adds it to the kind's own, `dragShapeHandle()` is the inverse); a Curve's picked node's two tangent
     handles, its nodes and a "+" halfway along each segment) and `ShapeInfo::dragHandle()` is the
     inverse, both in `shapes.cpp`. A Curve's handle drag keeps its node's type (`keepType()`); its "+"
     splits the segment by de Casteljau (`withVertexAdded()`), so the outline does not change. A press on one is `Grip::Shape`; `BubbleObject` drags it against the
