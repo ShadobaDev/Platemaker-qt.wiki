@@ -37,7 +37,9 @@ struct TextureProperties { enum class Kind { None, Rough }; Kind kind; qreal rou
 struct EffectProperties { bool shadow; qreal shadowSpread, shadowX, shadowY, shadowSoftness; Paint shadowFill; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
                          int lineSpacing, padding; };
-struct TailsProperties { QList<Tail> items; };
+struct TailLook        { enum class Style { Plain, Circles }; Style style; int circles; qreal pitch, offset; };
+struct Tail            { QPointF tip; qreal baseWidth, bend; TailLook look; };
+struct TailsProperties { QList<Tail> items; TailLook nextLook; };   // nextLook: the look picked last, for Add tail
 struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
 ```
 
