@@ -28,9 +28,10 @@ struct Paint           { QColor colour; enum class Kind { Solid, Dots, Lines, Gr
                          qreal fadeLeftFrom, fadeLeftTo, …, fadeBottomTo;
                          qreal fadeCentreX, fadeCentreY; bool fadeReversed, fadeRound; };   // a sub-group
 struct SkinProperties  { Paint fill; };
-struct StyleProperties { enum class Line { Clean, Flash, Brush }; Line line; Paint stroke; int strokeWidth;
-                         qreal flashOuterPitch, …; int flashOuterPitchJitter, …, flashCoreStretch;
-                         int brushStrokes, …; qreal brushDrift; };
+struct StyleProperties { enum class Line { Clean, Flash, Brush, Drybrush }; Line line; Paint stroke;
+                         int strokeWidth; qreal flashOuterPitch, …; int flashOuterPitchJitter, …,
+                         flashCoreStretch; int brushStrokes, …; qreal brushDrift;
+                         int drybrushCore, drybrushBristles, drybrushDryness; };
 struct TextureProperties { enum class Kind { None, Rough }; Kind kind; qreal roughFrequency, …;
                            int roughOctaves; };
 struct EffectProperties { bool shadow; qreal shadowSpread, shadowX, shadowY, shadowSoftness; Paint shadowFill; };
@@ -116,7 +117,7 @@ One group owns each property. Nothing else may write it.
 | *Compositing* | mute, blend — on the overlay, no editor | every placed object |
 | **Shape** | `shape` | bubbles |
 | **Skin** (the *Fill* section) | its Paint: `fill`, `fillKind`, `fillSecond`, `fillSpacing`, `fillSize`, `fillAngle`, `fillFade…` | objects with a silhouette |
-| **Style** (the *Line* section) | `line`, `stroke`, `strokeWidth`, `flash…`, `brush…` — **not the seed** | objects with a silhouette |
+| **Style** (the *Line* section) | `line`, `stroke`, `strokeWidth`, `flash…`, `brush…`, `drybrush…` — **not the seed** | objects with a silhouette |
 | **Texture** | `texture`, `rough…` | objects with a silhouette |
 | **Effects** | `shadow…` | objects with a silhouette |
 | **Text** | text, family, size, bold, align, colour | every kind: balloons, standalone lettering, pictures |
