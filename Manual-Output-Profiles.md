@@ -62,7 +62,7 @@ and the controls beneath it change to match:
 | **PNG** | Compression (0–9), Interlaced |
 | **WebP** | Quality (0–100), Lossless, Effort (0–6) |
 
-<!-- TODO (temp/05): which format you actually ship and why (JPEG for painted work vs PNG for
+<!-- TODO: which format you actually ship and why (JPEG for painted work vs PNG for
      flat line art), the quality value you settle on, and a one-line explanation of subsampling
      — 4:4:4 keeps full colour detail and is safer for line art. -->
 

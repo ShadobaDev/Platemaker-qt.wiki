@@ -36,7 +36,7 @@ struct TextureProperties { enum class Kind { None, Rough }; Kind kind; qreal rou
                            int roughOctaves; };
 struct Shadow           { bool on; qreal spread, x, y, softness; };   // a sub-group, its Paint beside it
 struct EffectProperties { Shadow shadow; Paint shadowFill; };
-struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
+struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; Paint fill;
                          int lineSpacing, paddingSide, paddingTop; Paint outline; qreal outlineWidth;
                          Shadow shadow; Paint shadowFill; };
 struct TailLook        { enum class Style { Plain, Circles }; Style style; int circles; qreal pitch, offset; };
@@ -178,6 +178,10 @@ whose balloon and lettering are both black, with only the letters' outline in vi
   makes `hasFilter()` true, so the balloon previews through the library; its reach joins `boundsOf()`.
   Solid at offset 0 it is the second outline, soft at offset 0 the glow: no effect of its own for either.
   Its rows are the balloon's, `ShadowRows<TextProperties>`.
+- **The letters' own paint** is a Paint too (`TextProperties::fill`): its colour keeps the key
+  `textColour` it had as a plain colour, its pattern is `textKind`, `textSecond`, `textSpacing`,
+  `textSize`, `textAngle`, and it does not fade. Written with a `pm-text-fill` pattern; the Text section's
+  *Colour* is a `PaintRows`, as the Fill's is.
 - **Its rows** are the Text section's *Outline* (a `FieldRows` over `textOutlineWidth`) and a `PaintRows`
   over `outline`, shown once anything bound has one.
 

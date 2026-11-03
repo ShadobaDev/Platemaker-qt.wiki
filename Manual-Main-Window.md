@@ -65,7 +65,7 @@ There is no status bar. The only unsaved-changes indicator is the `*` after the 
 the title bar.
 
 <!-- TODO: confirm the full list of actions that mark a workspace dirty — profile edits,
-     reordering inputs, a completed render. See temp/04. -->
+     reordering inputs, a completed render. -->
 
 ## Panels and session state
 

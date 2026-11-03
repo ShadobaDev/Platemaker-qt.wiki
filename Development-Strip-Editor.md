@@ -144,7 +144,7 @@ touched. The one exception is an unanchored object, which is not on the strip an
 selected on.
 
 Nested objects carry a **GUI-local handle**, never a workspace uid — uids belong to the library and a
-tail is not independently addressable there. A tail's handle is its **index** (Q60). Deleting tail 0
+tail is not independently addressable there. A tail's handle is its **index**. Deleting tail 0
 renumbers tail 1, but nothing is left holding "tail 1": undo restores whole states, and a selection whose
 bubble changes its number of tails moves up to the bubble.
 

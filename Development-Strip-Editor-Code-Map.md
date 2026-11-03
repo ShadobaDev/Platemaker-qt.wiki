@@ -84,7 +84,8 @@ widgets/objectrecord/          outside the editor: the project and the main wind
 │                              of its own (the flash's ink), a texture's reach
 ├── edgewalk.*                 a closed edge walked by arc length: a point and its direction (EdgeWalk)
 ├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
-├── lettering.cpp              the words set and outlined, the text area, fitting
+├── lettering.cpp              the words set and outlined, the text area and its arrows, fitting,
+│                              the letters' shadow (textShadowOf())
 ├── recordpainter.*            draws a record on a QPainter (namespace Painter)
 ├── recordsvg.*                a record as SVG and back (namespace Svg)
 └── recordstore.*              every open project's records, by project uid
@@ -107,7 +108,9 @@ Svg::write(record)                  recordsvg.cpp
    │   │      └── shapeInfo(kind).outline     one table entry per shape: cloudPath(), …   shapes.cpp
    │   └── Geometry::ink()        ──► <path>  a line's own strokes (the flash), in the    styles.cpp
    │                                          stroke colour; the solid outline is then left off
-   └── <g>                            the lettering, where a text style will hang
+   └── <g>                            the lettering (letteringElements()), never under the texture
+       ├── shadowElements()        ──► <path>/<g>  its shadow: the letters moved, a band  recordsvg.cpp
+       ├── outline                 ──► <path>  the glyphs stroked at twice its width
        └── Geometry::textOutline() ─► <path>  the lettering as glyph outlines           lettering.cpp
    ▼
 ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render time
@@ -122,7 +125,8 @@ ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render tim
   drawn locally like a clean balloon.
 - **A filter is the exception.** A texture (Rough) and a blurred shadow are SVG filters, which Qt cannot
   run, so a balloon with one (`Geometry::hasFilter()`) is previewed by asking the library to rasterise its SVG
-  (`ObjectController`, the "sharp" raster). The filter's reach beyond the geometry is reserved by
+  (`ObjectController`, the "sharp" raster), at strip scale, as the output carries it, so it is soft when
+  zoomed in. The filter's reach beyond the geometry is reserved by
   `Geometry::styleMargin()`, read from the same fields the filter is written from.
 - **`Geometry` is what is drawn; `Painter` only draws it.** The SVG writer uses `Geometry` and paints
   nothing; the canvas, the row glyphs and the shape tiles go through `Painter`.
@@ -228,7 +232,9 @@ The dashed pills are the signals or calls that travel along an arrow.
 | change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
 | change a texture (Rough) | its filter in `styleDefs()` (`recordsvg.cpp`) and its `reach` in `styles.cpp`, both from its `rough…` fields; the Marker look is the fields' defaults, the Ink look `inkRough()`; its rows in `k_roughRows` (`properties/textureeditor.cpp`) |
 | change or add an effect (the shadow) | a field of `EffectProperties`, or of the `Shadow` sub-group every shadow shares (`propertygroups.hpp`); drawn from `shadowOf()`'s `ShadowPaths` (the caster moved, and a band to draw over it, never a union) with `shadowPaint()` or `shadowLayerPaint()` (`styles.cpp`), by the painter's `paintShadow()` and `Svg::write()`'s `shadowElements()`, its reach in `shadowReach()` (within `styleMargin()`), a filter one in `hasFilter()` (`blursShadow()`); a fading halftone's marks by `halftoneMarks()`, filled by the painter's `fillMarks()`; its rows in `properties/shadowrows.hpp` (`ShadowRows`), laid out by `properties/effectseditor.cpp` |
-| change or add a pattern (a Paint's) | its entry in `k_patterns` and its marks in `patternCell()` (`styles.cpp`); drawn by `Painter::paintBrush()` (`recordpainter.cpp`) and `patternDefs()` (`recordsvg.cpp`) from that one cell; its rows in `PaintRows` (`properties/paintrows.hpp`), the same in the Fill, Line and Effects sections, offering what the group's key table lists; a fill's fade is `fadeTone()` and `fillTone()`, drawn clipped to the silhouette, and its cross in shape editing `fadeHandles()`/`dragFadeHandle()` (drawn by `SelectionChrome`) |
+| change or add a pattern (a Paint's) | its entry in `k_patterns` and its marks in `patternCell()` (`styles.cpp`); drawn by `Painter::paintBrush()` (`recordpainter.cpp`) and `patternDefs()` (`recordsvg.cpp`) from that one cell; its rows in `PaintRows` (`properties/paintrows.hpp`), the same in the Fill, Line, Effects and Text sections, offering what the group's key table lists; a fill's fade is `fadeTone()` and `fillTone()`, drawn clipped to the silhouette, and its cross in shape editing `fadeHandles()`/`dragFadeHandle()` (drawn by `SelectionChrome`) |
+| change or add a lettering effect | a field of `TextProperties` (`propertygroups.hpp`), a Paint or a `Shadow` under keys of its own; drawn only in `Painter::paintLettering()` (`recordpainter.cpp`) and `letteringElements()`/`letteringDefs()` (`recordsvg.cpp`), in drawing order: shadow, outline, letters; its reach in `boundsOf()` (`silhouette.cpp`), a band the letters own in `partAt()`, a filter in `hasFilter()`; its rows in `properties/texteditor.cpp` over `FieldRows`, `PaintRows` and `ShadowRows` |
+| change where the words sit | `lettering.cpp` alone: `textSafeArea()` (the paddings), `textOutline()` (centred, then down; the clip), `fits()`, `paddingsToFit()`, `textAnchorFor()`; the text area's arrows `textAreaHandles()`/`dragTextAreaHandle()`, appended by `BubbleObject::shapeHandles()` and drawn by `SelectionChrome` |
 | change the brush or the dry brush | its strokes (`brushInk()`; `drybrushInk()`, its corners `cornersOf()`, the parts it follows `silhouetteParts()`) and their reach (`brushReach()`, `drybrushReach()`) in `styles.cpp`, along `EdgeWalk` and `smoothNoise()` (`edgewalk.*`; `loopedNoise()`, a period's worth round a whole loop); its rows in `k_brushRows`, `k_drybrushRows` (`properties/styleeditor.cpp`); its width is the line's stroke width |
 | change the flash | its strokes (`flashInk()`) in `styles.cpp`; a parameter is a `flash…` member of `StyleProperties` plus its line in `fields()`, and its panel row in `k_flashRows` (`properties/styleeditor.cpp`), built by `FieldRows` (`properties/fieldrows.hpp`); its direction per shape is `flashStretch` in `shapes.cpp` |
 | add a line or a texture | a value in `StyleProperties::Line` (move `k_lastLine`) or `TextureProperties::Kind` (move `k_lastKind`) and an entry in `styles.cpp`'s table; a texture's filter in `styleDefs()`, its rows in `properties/textureeditor.cpp` |
