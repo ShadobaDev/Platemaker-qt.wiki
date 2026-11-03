@@ -34,9 +34,11 @@ struct StyleProperties { enum class Line { Clean, Flash, Brush, Drybrush }; Line
                          int drybrushCore, drybrushBristles, drybrushDryness; };
 struct TextureProperties { enum class Kind { None, Rough }; Kind kind; qreal roughFrequency, …;
                            int roughOctaves; };
-struct EffectProperties { bool shadow; qreal shadowSpread, shadowX, shadowY, shadowSoftness; Paint shadowFill; };
+struct Shadow           { bool on; qreal spread, x, y, softness; };   // a sub-group, its Paint beside it
+struct EffectProperties { Shadow shadow; Paint shadowFill; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; QColor colour;
-                         int lineSpacing, padding; };
+                         int lineSpacing, paddingSide, paddingTop; Paint outline; qreal outlineWidth;
+                         Shadow shadow; Paint shadowFill; };
 struct TailLook        { enum class Style { Plain, Circles }; Style style; int circles; qreal pitch, offset; };
 struct Tail            { QPointF tip; qreal baseWidth, bend; TailLook look; };
 struct TailsProperties { QList<Tail> items; TailLook nextLook; };   // nextLook: the look picked last, for Add tail
@@ -82,11 +84,15 @@ template <class V> static void fields(V&& v)
 }
 ```
 
-A **sub-group** (`Paint`: a colour, or a pattern over it) lists its fields once, in `Paint::members()`,
-and each group that holds one lists them under its own keys with `Paint::fieldsAs()`, so the files stay
-flat and a Paint is not written out three times. A null key leaves out a part the place does not use
-(the line and the shadow do not fade; the shadow's pattern has no colour of its own). Every walk reaches a field through `Fields::at()`, which
-takes a plain member or a `Fields::Nested` one; `FieldRows` skips the nested ones, which `PaintRows` shows.
+A **sub-group** (`Paint`: a colour, or a pattern over it; `Shadow`) lists its fields once, in its
+`members()`, and each group that holds one lists them under its own keys with its `fieldsAs()`, so the
+files stay flat (`shadow`, `shadowSpread`…) and a Paint is not written out three times. A null key leaves
+out a part the place does not use (the line and the shadow do not fade; the shadow's pattern has no
+colour of its own). A field list nests one level only, so a Shadow's Paint is the group's own member
+beside it, and the shadow's functions take the two (`shadowOf(shadow, fill, caster)`). Every walk reaches
+a field through `Fields::at()`, which takes a plain member or a `Fields::Nested` one; `FieldRows` skips the
+nested ones, which `PaintRows` and `ShadowRows` show (each a `FieldRows` over the sub-group's own plain
+keys).
 
 Three things are walks over that list, each written once: the group's `operator==`
 (`Fields::equal()`, `fields.hpp`), its keys in the undo snapshot's JSON (`writeJson()`/`readJson()`,
@@ -140,20 +146,40 @@ Three of these rows are decisions rather than bookkeeping:
   filter's noise; applying a preset must *preserve* it, or every restyled balloon in a chapter wears
   identical wobble.
 
-### The text outline — designed, not built
+### The text outline
 
-`TextProperties` has no outline yet; this is the design for when it lands (`docs/TODO.md`). Colour and
-width, in strip-scale pixels like `fontPixelSize`, so it means the same thing in the preview
-and in the output. It is occasional in a balloon and necessary for standalone text — a dark character
+`TextProperties::outline` (a Paint: a colour, or a halftone of a second colour over it) and
+`outlineWidth`, in strip-scale pixels like `pixelSize`, so it means the same thing in the preview and in
+the output; 0 is none, the default. Keys `textOutline…` and `textOutlineWidth`. It is occasional in a balloon and necessary for standalone text — a dark character
 whose balloon and lettering are both black, with only the letters' outline in violet.
 
-- **Drawn outside the glyph, not centred on it**: stroke the cached glyph path at twice the width, then
-  fill the glyph on top, so the letterform keeps the weight its typeface was drawn with. That is the
-  comic-lettering convention, and it is one extra stroke over a path the painter already caches.
-- **In the SVG, encode it as two draws — stroked, then filled — rather than relying on `paint-order`.**
-  The render goes through librsvg; correctness there outranks elegance.
+- **Drawn outside the glyph, not centred on it**: the glyph path is stroked at twice the width, round
+  joins and caps, then the glyph is filled on top, so the letterform keeps the weight its typeface was
+  drawn with. That is the comic-lettering convention, and it is one extra stroke over a path the painter
+  already caches.
+- **One place per output draws it**, with the letters: `Painter::paintLettering()` (a balloon and a
+  lettered picture alike) and `letteringElements()` in `recordsvg.cpp`, whose pattern, if any, is
+  `pm-text-outline` in the `<defs>`.
+- **In the SVG it is two draws — stroked, then filled — not `paint-order`.** The render goes through
+  librsvg; correctness there outranks elegance.
+- **The bounds and the hit test grow by it**: `boundsOf()` widens the lettering's rectangle by the width,
+  and `partAt()` answers *Text* on the band.
 - **It joins presets with no code.** Presets persist by dropping the content keys from the record's
   JSON, precisely so a new styling field is not listed twice.
+- **The letters' shadow** is the balloon's `Shadow` and its Paint (`TextProperties::shadow`,
+  `shadowFill`, keys `textShadow…`), cast by the letters with their outline: `textShadowOf()`
+  (`lettering.cpp`) grows them by the outline's width and the spread together and hands that to the
+  shared `shadowOf()`. A shadow is never a union of its caster and its band (a union of a line of
+  lettering took a second and a half): `shadowOf()` returns `ShadowPaths`, the caster moved and how far
+  it grows, drawn as the body and a round stroke `2 × grow` wide in one layer (the painter's
+  `drawInLayer()`) or one group (the SVG's `shadowElements()`), opaque, given the shadow's alpha once. A
+  fading halftone measures from the caster and adds the spread. Drawn first in the lettering's two functions (the painter's `paintShadow()` is the
+  balloon's too), written with its own `pm-text-shadow` blur and `pm-text-shadow-fill` pattern; a soft one
+  makes `hasFilter()` true, so the balloon previews through the library; its reach joins `boundsOf()`.
+  Solid at offset 0 it is the second outline, soft at offset 0 the glow: no effect of its own for either.
+  Its rows are the balloon's, `ShadowRows<TextProperties>`.
+- **Its rows** are the Text section's *Outline* (a `FieldRows` over `textOutlineWidth`) and a `PaintRows`
+  over `outline`, shown once anything bound has one.
 
 ## The write contract
 

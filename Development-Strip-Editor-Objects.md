@@ -13,10 +13,15 @@ imported artwork.
   scroll is a Curve; the thought balloon is a Cloud, its lobes and their size parameters). Each kind brings the rectangle its text may occupy (`textSafeArea()`; a Polygon
   and a Curve compute it from the outline), which is the half that takes the
   thought — a path is a few lines, knowing where words fit inside it is what stops them crossing a
-  stroke. That rectangle is inset by the stroke and by `TextProperties::padding` (default 8 px), which
-  may be negative so the lettering can burst out of an impact balloon. It is the lettering's property —
-  how the words sit — so it is edited in TEXT, but only a balloon uses it: a text object (`None`) gets
-  its whole box, carries the value unused, and is not offered the row.
+  stroke. That rectangle is inset by the stroke and by the paddings, `TextProperties::paddingSide` left
+  and right and `paddingTop` at the top and, mirrored, at the bottom (default 8 px each), which may be
+  negative so the lettering can burst out of an impact balloon. They are the lettering's — how the words
+  sit — so they are edited in TEXT, but only a balloon uses them: a text object (`None`) gets its whole
+  box, carries the values unused, and is not offered the rows.
+- **The words start centred and grow both ways, then down.** `textOutline()` centres the block in the
+  rectangle; a block taller than it stops at its top (the top padding) and goes on downwards. On a
+  balloon it is clipped at the sides and the top only, so lines the balloon has no room for run on below
+  it and are never cut; a text object and a picture's words are clipped to their box as before.
 - **The lettering is never wrapped.** `layOutText()` lays it out with `QTextOption::NoWrap`: the lines
   are the author's line breaks, and the box width only places each line by its alignment. The layout
   therefore does not depend on the box. `TextProperties::lineSpacing` (percent, default 100) sets a
@@ -29,9 +34,11 @@ imported artwork.
   (a thought balloon's lobes follow the shorter side, so the axes are not independent), floored at the
   grips' 40 px. *Fit to text* is `fittedBox()`, the two together. `fits()` and `fitBoxFor()` touch no
   font, so they are unit-tested for every shape without a `QGuiApplication`. *Fix padding* is the
-  other way round — the box stays, the padding gives: `paddingToFit()` binary-searches the largest
-  padding not above the current one at which `fits()` holds, so it only ever lowers it, and asks
-  `fits()` rather than solving the shape formulas so it cannot disagree with the red outline.
+  other way round — the box stays, the paddings give: `paddingsToFit()` binary-searches, for each
+  padding in its own direction (the side one against the width, the top one against the height), the
+  largest value not above the current one at which the text area holds the block, so it only ever
+  lowers them, and asks the text area rather than solving the shape formulas so it cannot disagree with
+  the red outline.
 - **The lettering does not move; the box moves around it.** Every record edit goes through
   `ObjectController::applyRecords()`, and `settleBox()` there is the one rule: whenever the box
   changes — *Fit to text*, *Convert to ▸* (which fits the box to the new kind) — the object moves by
@@ -47,7 +54,8 @@ imported artwork.
     the words do not fit; *Fit to text* and *Fix padding* answer it.
 - **Overflow is shown, not prevented.** A selected object whose lettering does not fit has its text
   area outlined in red by the selection chrome, measured when the object reports a change rather than
-  on every repaint. The lettering is still clipped to the text area.
+  on every repaint. The lettering is clipped to the text area on the sides and the top; on a balloon,
+  not at the bottom.
 - **Tails are a list.** Each is a tip (in balloon coordinates, and free to fall *outside* the balloon), a
   base width and a bend. The base is found by casting a ray from the balloon's centre and binary-searching
   for where it crosses the silhouette with `QPainterPath::contains()` — shape-agnostic, so every shape
@@ -93,7 +101,10 @@ imported artwork.
     owns which object is edited: a double-click or the menu enters it, another double-click, Esc, the
     menu or any other selection leaves it, Delete takes the picked node, *Point type ▸* sets a Curve node's type
     (`withNodeType()`), and a press on the words asks OBJECT STATE for the caret (`textFocusRequested()`).
-    A kind without `handles` is not offered it. *Convert to curve* (`curveOf()`) turns any other kind's
+    A balloon with words also shows its text area: the chrome draws its rectangle, and
+    `BubbleObject::shapeHandles()` appends its three arrows (`textAreaHandles()`, `TextSide` left and
+    right, `TextTop`), dragged by `dragTextAreaHandle()` into the paddings, both in `lettering.cpp`. A
+    balloon is offered shape editing when its kind has `handles`, its fill a fade's cross, or it has words. *Convert to curve* (`curveOf()`) turns any other kind's
     outline into the Curve that draws it, element by element, and enters shape editing.
   - **The resize maths is a pure function**, `resizedRect()` (`objects/resize.*`): the dragged corner or
     edge moves, the opposite one is the anchor; **Shift** keeps the aspect (a corner follows the axis
