@@ -51,7 +51,7 @@ libplatemaker  (shared library)
 
 ## Widgets
 
-Each folder under `widgets/` holds one widget or dialog, with its `.h`, `.cpp` and `.ui`
+Each folder under `widgets/` holds one widget or dialog, with its `.hpp`, `.cpp` and `.ui`
 together. The names say what they are; `project/` is the only one large enough to be split, into
 `input.cpp` and `output.cpp` for its two tabs.
 
@@ -132,6 +132,17 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
 - Destructive actions (delete profile, remove project): require a `QMessageBox::question` confirmation.
 - Errors from libplatemaker (pipeline, serialiser): shown as `QMessageBox::critical`.
 - Progress: `QProgressBar` in the Action dock, 0–100 (percent of output slices written).
+
+## Interaction rules
+
+- **What you see is what you act on.** A tool picks, paints or selects the object drawn under the
+  pointer, as drawn — a colour picker reads the balloon and text too, not only the page beneath.
+- **The cursor announces the action.** It follows the tool and what is under the pointer now, not what
+  was last clicked.
+- **Every edit can be undone**, through the project's one undo history.
+- **Nothing blocks the UI thread**: work that takes time runs on a worker and reports back by signal
+  (see *Background threads*).
+- When a behaviour is a matter of taste, compare with GIMP, Paint and the editors artists already use.
 
 ---
 

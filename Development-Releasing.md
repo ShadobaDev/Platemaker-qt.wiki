@@ -38,9 +38,16 @@ Order is therefore: tag and upload the library, then the GUI.
 
 ## The changelog
 
-`docs/CHANGELOG.md`, organised as **Added / Changed / Fixed**, written from the user's point of
-view rather than the commit's — what changed for someone using the application, and why it
-matters.
+`docs/CHANGELOG.md`, organised as **Added / Changed / Fixed**, lists what changed for someone using
+the application between two **published** releases — written from the user's point of view, not
+the commit's.
+
+- One bullet per change. The title is often enough; add one or two sentences only when it is not.
+- A fix may take up to three sentences — how it was, what changed, how it is now — when it needs them.
+- Never list a fix for a bug that no published release had.
+- One feature serving several scenarios is one bullet.
+- No rationale and no options considered: those belong in this wiki.
+- No class names, files, tests or refactors unless a user sees or must act on them.
 
 ## Publishing a release (automated)
 

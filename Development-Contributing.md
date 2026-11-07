@@ -43,14 +43,16 @@ window involved; everything with a window is verified manually.
 
 ## Editing `.ui` files
 
-> **`.ui` files are edited in Qt Designer, never by hand.**
+> **Edit the `.ui`, never the generated `ui_*.h`; and never edit a `.ui` that is open in Qt Designer.**
 
 Two separate hazards, and the second catches people who know about the first:
 
-1. Qt Creator regenerates `ui_*.h` from the `.ui` at build time, so hand-edited XML is
-   overwritten by the build.
-2. A `.ui` file **open in Qt Designer** will write its own in-memory version over your on-disk
-   changes when it saves — so editing a file that is open elsewhere silently loses the edit.
+1. The build regenerates `ui_*.h` from the `.ui`, so an edit to the generated header is lost.
+2. A `.ui` file **open in Qt Designer** writes its own in-memory version over your on-disk
+   changes when it saves — so editing the XML of a file that is open there silently loses the edit.
+   Close it in Designer (or reload it) first.
+
+Qt Designer is the usual way to edit a form; editing its XML directly is fine under rule 2.
 
 Adding a widget:
 
@@ -62,6 +64,12 @@ Adding a widget:
 
 Object names follow the widget type, then the role: `pushButtonRender`, `comboBoxOutputProfile`,
 `listInputImageTile`.
+
+## What a change includes
+
+A change is complete when, in the same pull request, its Doxygen comments match it, the
+[[Development|Development]] pages describe it, and `docs/CHANGELOG.md` has its entry if a user of a
+release would notice it (see [[Releasing|Development-Releasing]]).
 
 ## Commit messages
 
