@@ -32,7 +32,8 @@ malicious `zlib1`/`libpng` on `PATH` or beside a data file and have our graph pi
   nothing in the executable referenced, so it would load lazily — after the search path no longer
   includes `PATH`, where a build-directory run finds the Qt bin. Every SVG then rendered blank. `main()`
   constructs a throwaway `QSvgRenderer`, which makes `Qt6Svg.dll` a load-time import resolved before the
-  hardening runs. Deployed builds carry it in the app directory anyway.
+  hardening runs. Deployed builds carry it in the app directory anyway. Any other Qt module reached only
+  through a plugin (an image format, say) needs the same pin.
 
 ## What we defer — blocking extension-point injection
 
