@@ -96,7 +96,7 @@ Shared conventions live in
 in the library repository, and apply to both projects.
 
 Doxygen: short members are documented with `//!<` on the declaration line; anything with
-parameters or a return value gets a `/** @brief … @param … @return … */` block. Public API is
+parameters or a return value gets a `/** \brief … \param … \return … */` block. Public API is
 documented in the header, not the `.cpp`.
 
 ## Updating this wiki
