@@ -113,7 +113,7 @@ Chapter 04: 3 of this chapter's objects are anchored to a page that is not in th
 
 *Show them* opens the strip editor and **ends the render** — the artist went to look. *Delete the 3
 objects* deletes them as one undoable step and **then renders**, re-deriving everything first (a
-resolution returns `RenderGate::Again`, which runs `startRender()` from the top), because deleting them
+resolution returns `RenderGate::Again`, which runs `continueRender()` again), because deleting them
 changed the chapter the render was about to be computed from. *Cancel* is the default
 button: a dialog standing between the artist and a wrong deliverable must not be dismissed into
 rendering by a reflexive Enter.

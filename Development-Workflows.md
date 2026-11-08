@@ -57,10 +57,14 @@ render is never blocked on the UI.
 ```
 Render → Render current project (F5)  (or the project's Render button)
   → startRender(projectIndex):
+      guards (output profile, output directory, inputs)
+      QtConcurrent::mapped(diskCheckRequests(), checkOnDisk)   // file check on the pool; Stop cancels it
+  → onPreflightChecked():  applyDiskChecks(results)
+  → continueRender(projectIndex):
+      detectStaleness() says nothing to render → inform user, skip
       askRenderGate()     // an Error advisory? → its action / its resolution / Render anyway / Cancel
-      project.sanitize(workspace.canvasProfiles())   // refresh statuses (disk + config)
-      if up-to-date and no config change → inform user, skip
-      confirm if outputs are stale (format/size/canvas changed since last render)
+      confirm if the configuration changed since the last render (format/size/canvas)
+      // every way out without a worker → renderNotStarted(): leaves the rendering state, moves a batch on
       worker = new RenderWorker(copies…);  setColourCorrection(), setStripOverlays()
       worker.moveToThread(thread)
       connect worker → MainWindow:  progress, log,
