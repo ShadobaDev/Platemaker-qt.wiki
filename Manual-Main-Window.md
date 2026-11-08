@@ -71,11 +71,12 @@ the title bar.
 
 **Workspace panel** in the View menu brings the left dock back if you have closed it.
 
-Platemaker always opens with its default layout. Opening a workspace does **not** reopen the
-project tabs you had open last time — you open each project again from the workspace panel.
+A workspace reopens the way you left it: the project panels and strip editors that were open come
+back, docked, tabbed or floating where they were. This is remembered on this computer for each
+workspace file, for your recent workspaces; a workspace that was moved or renamed opens with the
+default layout. **Save As** carries the layout to the new file.
 
-<!-- TODO: confirm whether dock positions and window size persist, or are also reset to
-     default on launch -->
+The main window's own size and position are not remembered yet: it opens at its default size.
 
 <!-- TODO: docks can be dragged, floated and re-docked (standard Qt behaviour) — confirm this
      is left at defaults and worth mentioning -->
