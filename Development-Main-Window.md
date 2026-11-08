@@ -171,10 +171,17 @@ fields are private in the model; the GUI edits them only through `Infrastructure
 `setProjectOutputProfile`, `setCanvasProfileTemplateInfo`).  It reads through the const accessors
 (`canvasProfiles()`, `outputProfileId()`, …).
 
-**Keeping open views in sync.** A workspace-level profile edit (Manage/New/Edit) emits
-`MainWindow::workspaceProfilesChanged`, connected in `openProjectDock()` to
-`Project::refreshProfileViews()` on every open dock — so the output-profile combo and assigned-canvas
-list of all open projects update at once, without a manual refresh.
+**Keeping open views in sync.** Every workspace-level change ends in one signal,
+`MainWindow::workspaceChanged`, wherever it was made (a menu dialog or a project dock) and on every
+undo or redo of one. It is emitted where the change lands: `commitWorkspaceEdit()`, the handler of a
+dock's `workspaceEditCommitted`, and `applyWorkspaceSnapshot()`. Every view derived from the workspace
+listens to it once:
+- each open dock's `Project::refreshProfileViews()`, connected in `openProjectDock()`;
+- every strip editor, through `refreshStripEditor()`, because its layout uses the canvas margins and
+  the output width and slice height;
+- the advisories.
+
+So a profile edit made anywhere reaches all of them at once, without a manual refresh.
 
 **Dirty tracking rules:**
 - Any profile edit → `m_dirty = true` → asterisk in title bar

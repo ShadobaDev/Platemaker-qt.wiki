@@ -143,12 +143,20 @@ within the work area. A generated template shows you exactly where that boundary
 Double-click an assigned profile in the project, or use **Canvas → Edit active
 profile** / **Manage profiles**.
 
-Since 1.2.0 an edit takes effect **immediately in every open project** — the assigned-canvas
-lists and output-profile combos of all open project docks refresh at once, with no need to press
-**Refresh files**.
+If the change would make rendered pages come out differently, Platemaker asks before it saves. The
+question lists every project it reaches, including projects with no window open, and says what its pages
+will render with: the same profile with its new margins, another profile, or no profile at all. A profile
+fits a page only when its canvas size is exactly the page's size, so in **safe area mode**, where the
+margins are added to the canvas size, changing a margin makes the profile stop fitting the pages drawn
+on it. **Cancel** returns to the dialog with your edits kept. In **Manage profiles** the question comes when you close the
+dialog, because removing or reordering profiles changes pages too.
 
-> Changing a profile's dimensions makes any template generated from it outdated, and can
-> make already-rendered output stale. See [[Templates|Manual-Templates]].
+Once saved, an edit takes effect **immediately in every open project**: the profile lists refresh,
+open strip editors show the new margins, and the pages it reaches turn **Out of sync**, all without
+**Refresh files**. **Undo** takes it all back.
+
+> Changing a profile's dimensions makes any template generated from it outdated. See
+> [[Templates|Manual-Templates]].
 
 ## Assigning profiles to a project
 

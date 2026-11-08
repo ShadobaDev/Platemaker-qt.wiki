@@ -15,6 +15,10 @@ Input statuses are owned by the **last render** and updated **live** during one 
 changes the moment the page is processed, not only when the run finishes. Output statuses are
 re-derived from disk on opening a project and on **Refresh files**.
 
+**Out of sync** is different: it is never recorded. Platemaker compares the settings the last render
+used with the ones in effect now, every time it draws the tiles. A setting you change shows at once in
+every open project, an undo takes it back, and hovering an out-of-sync tile tells you what changed.
+
 ## Input statuses
 
 | Status | Colour | Meaning | What it implies |
@@ -23,6 +27,7 @@ re-derived from disk on opening a project and on **Refresh files**.
 | **Processed** | green | Rendered against a matching canvas profile, unchanged since | Nothing to do |
 | **Processed (no canvas profile)** | cyan | Rendered, but without a matching/linked profile — so no margin crop | Fine as-is; assign a profile and re-render if you wanted it cropped |
 | **Modified** | orange | The file changed since the last render | Re-render to pick up the change |
+| **Out of sync** | amber | The page would now get other margins: its canvas profile changed since the render | Re-render |
 | **Missing** | red | Recorded, but not found on disk | Restore the file, or remove it from the list |
 | **Skipped** | violet | The last render could not include it — the file is missing or failed to load | Find or fix the file, then re-render |
 | **Unverified** | rose | Rendered, but its file could not be read back afterwards to confirm it | Free the file (unlock / reconnect the drive), then re-render |
@@ -55,7 +60,7 @@ finished, or a changed drive letter — see
 | Status | Colour | Meaning | What it implies |
 |---|---|---|---|
 | **Done** | green | Up to date with the current inputs, order and settings | Ready to upload |
-| **Out of sync** | amber | No longer matches the current inputs, their order, or the output settings | Re-render |
+| **Out of sync** | amber | No longer matches the pages, their order or the settings in effect (see below) | Re-render |
 | **Missing** | red | A slice that was rendered is no longer on disk | Re-render to recreate it |
 
 A slice goes **Missing** when an output file that a render wrote has since been deleted or moved
@@ -66,9 +71,13 @@ files** picks this up. Re-rendering recreates the missing slices.
 
 Any of these leaves the output no longer matching the project:
 
-- **A configuration change** — output format, target width, slice height or quality
-- **A changed input** — a page edited since it was rendered
-- **A change in composition or order** — adding, removing or reordering inputs
+- **An output profile change** — output format, target width, slice height or quality
+- **A canvas profile change** — a page now gets other margins: its profile was edited or removed,
+  or a profile added or reordered now matches it first. The page and the slices it fed turn amber.
+- **A change in composition or order** — adding, removing or reordering inputs, or replacing a page
+- **A grade or overlay change** — the colour correction, or the text and bubbles, since the render
+
+A page edited outside Platemaker shows on its own input tile as **Modified**.
 
 The order case is the subtle one. Pages are joined into one strip before it is cut, so moving a
 page shifts every slice after it — yet each file on disk is byte-identical, so no hash could

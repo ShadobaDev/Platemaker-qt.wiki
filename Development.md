@@ -28,7 +28,7 @@ Platemaker/
 | Qt | 6.8+ |
 | CMake | 3.21+ |
 | Compiler | MSVC 2022 or MinGW via MSYS2 (Windows), GCC/Clang (Linux) |
-| libplatemaker | 0.6.0+ |
+| libplatemaker | 0.7.0+ |
 
 Full setup: [[Environment|Development-Environment]].
 

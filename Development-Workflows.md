@@ -138,7 +138,8 @@ Canvas → Manage profiles…
   → Add / Edit / Delete happen on that copy inside the dialog
   → OK  → WorkspaceEditor(m_workspace).replaceCanvasProfiles(copy)
             // mints ids for new profiles, dedups, carries templateInfo by id
-          setDirty(true);  emit workspaceProfilesChanged()   // open projects refresh live
+          setDirty(true)
+  → commitWorkspaceEdit() pushes the undo step and emits workspaceChanged()   // every open view refreshes
 ```
 
 The output-profile equivalent is the same through `replaceOutputProfiles()` (which additionally strips
