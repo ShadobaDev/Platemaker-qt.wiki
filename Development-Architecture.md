@@ -87,6 +87,7 @@ will be silently lost on exit.
 |---|---|---|
 | Render | `RenderWorker` on its own thread | Owns **copies** of its inputs; never touches the live workspace |
 | Thumbnails | Per-tile background load | `ThumbnailCache` is thread-safe |
+| File checks | `QtConcurrent::mapped` over `ProjectEditor::checkOnDisk()`, every file at once | The threads get copied paths and return results; `applyDiskChecks()` applies them on the GUI thread and ignores any the project has moved on from |
 | Cancellation | `CancellationToken` | Atomic; checked between slices, so cancelling is cooperative rather than immediate |
 
 Two rules hold the threading model together:

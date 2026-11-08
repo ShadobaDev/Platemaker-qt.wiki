@@ -13,7 +13,8 @@ without changing its contents does not mark it modified.
 
 Input statuses are owned by the **last render** and updated **live** during one — a page's tile
 changes the moment the page is processed, not only when the run finishes. Output statuses are
-re-derived from disk on opening a project and on **Refresh files**.
+re-derived from disk on opening a project and on **Refresh files**. The files are checked in the
+background, so the window stays usable; until the check is in, a tile shows its last known status.
 
 **Out of sync** is different: it is never recorded. Platemaker compares the settings the last render
 used with the ones in effect now, every time it draws the tiles. A setting you change shows at once in
