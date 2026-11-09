@@ -72,6 +72,17 @@ corrected instead, which is what `setProjectIndex()` exists for.
 The corollary is that no widget may cache workspace data across an operation that could
 reallocate the vector.
 
+Every workspace-level change, and every undo or redo of one, ends in one signal,
+`MainWindow::workspaceChanged`, which every view derived from the workspace listens to: the
+project docks, the strip editors and the advisories. There is no second path to keep in step;
+[Development-Main-Window](Development-Main-Window), *Keeping open views in sync*, has the details.
+
+**The window's layout is not workspace data.** The workspace file holds the comic only. Which project
+docks and strip editors were open, and `QMainWindow::saveState()`, are kept in QSettings on this
+computer, per workspace file, under `workspaceLayouts/<SHA-1 of the case-folded absolute path>`, for
+the recent workspaces only (`rememberWorkspaceLayout()` / `restoreWorkspaceLayout()`, in
+`mainwindow/workspace.cpp`). The main window's own geometry is one app-wide key, `windowGeometry`.
+
 ## Dirty tracking
 
 Anything that changes workspace data marks the workspace modified, which surfaces as a `*` after
