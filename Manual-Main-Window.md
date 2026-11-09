@@ -76,7 +76,9 @@ back, docked, tabbed or floating where they were. This is remembered on this com
 workspace file, for your recent workspaces; a workspace that was moved or renamed opens with the
 default layout. **Save As** carries the layout to the new file.
 
-The main window's own size and position are not remembered yet: it opens at its default size.
+The main window opens at the size and place you left it, whichever workspace you open in it. It
+cannot be made smaller than a project panel and its strip editor need, so opening a project never
+resizes it; panels set side by side may widen it.
 
 <!-- TODO: docks can be dragged, floated and re-docked (standard Qt behaviour) — confirm this
      is left at defaults and worth mentioning -->
