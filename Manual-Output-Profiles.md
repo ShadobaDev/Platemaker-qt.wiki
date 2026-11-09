@@ -34,6 +34,10 @@ lives in one place:
 **Slicing** holds Target width, Slice height, Start index and Resolution; **Output format** holds
 the format and its options; **Last slice** is the tail policy below.
 
+While you edit, a small note under each field you changed gives the value the profile has saved
+(*saved: 300*). **Revert** puts every field back to it, after asking. A duplicate has nothing saved
+yet, so it shows neither.
+
 **Resolution (dpi)** is written into every slice, 72 by default (every preset uses 72). Screens and
 web platforms ignore it; it matters only if the files go to print.
 

@@ -143,6 +143,10 @@ within the work area. A generated template shows you exactly where that boundary
 Double-click an assigned profile in the project, or use **Canvas → Edit active
 profile** / **Manage profiles**.
 
+While you edit, a small note under each field you changed gives the value the profile has saved
+(*saved: 300*). **Revert** puts every field back to it, after asking. A duplicate has nothing saved
+yet, so it shows neither.
+
 If the change would make rendered pages come out differently, Platemaker asks before it saves. The
 question lists every project it reaches, including projects with no window open, and says what its pages
 will render with: the same profile with its new margins, another profile, or no profile at all. A profile
