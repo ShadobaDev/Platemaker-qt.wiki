@@ -45,6 +45,11 @@ half.
 *which half*: a colour grade is a project step, but only the strip editor edits it, so undoing one stays in
 the strip editor rather than bringing the project dock forward.
 
+**In the project dock the scope names the part.** A dock step records the box it changed: the Input tab's
+file list or *Canvas Profiles* box, the Output tab's output profile or output directory.
+`Project::showStep()` brings that tab to the front and outlines the box with `showPartAttention()` —
+**always**, as a row is: the dock may be the one in front while the tab or the box is not.
+
 **The outline appears only when that dock was not already the focused one.** That condition is the whole
 effect: a flash on the window being looked at teaches nothing, and a flash that fires every time stops
 being read at all. The colour is the palette's highlight — "the colour this theme uses for *look here*"
@@ -157,7 +162,7 @@ is recognisable rather than merely surprising.
 | 2 | Delete input 4 → place a balloon → **undo** | the balloon goes, the page list does not move |
 | 3 | Reorder pages → move a balloon → **undo, undo** | the balloon returns to where it was, then the page order does — last edit first, both times |
 | 4 | Delete input 4 → delete the unanchored balloon → **undo, undo** | the balloon returns unanchored, then page 4 comes back and it re-anchors to it |
-| 5 | With the strip editor focused, undo a page reorder | the project dock comes to the front and is outlined |
+| 5 | With the strip editor focused, undo a page reorder | the project dock comes to the front and is outlined, its Input tab in front with the file list outlined |
 | 6 | With the strip editor focused, undo a balloon move | it undoes in place — **no outline**, because you are already looking at it |
 | 7 | Close the project dock, letter for a while, undo several times | every step is there; the project dock reappears only when a step of its kind is undone |
 | 8 | **Replace file…** on page 4 → undo/redo across it | nothing unanchors in either direction |
