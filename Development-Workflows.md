@@ -138,16 +138,20 @@ step (*Edit templates*).
 
 ```
 Canvas → Manage profiles…
-  → ManageCanvasProfilesDialog opens on a COPY of workspace.canvasProfiles()
-  → Add / Edit / Delete happen on that copy inside the dialog
-  → OK  → WorkspaceEditor(m_workspace).replaceCanvasProfiles(copy)
-            // mints ids for new profiles, dedups, carries templateInfo by id
-          setDirty(true)
-  → commitWorkspaceEdit() pushes the undo step and emits workspaceChanged()   // every open view refreshes
+  → ManageCanvasProfilesDialog shows workspace.canvasProfiles(); it keeps no draft
+  → New / Edit's Save / Duplicate's Save / Delete
+      → the change check (confirmCanvasPalette: in the editor on Save, in the manager on Delete)
+      → the commit callback: commitWorkspaceEdit("<action> canvas profile",
+            WorkspaceEditor(m_workspace).replaceCanvasProfiles(palette))
+            // mints ids for new profiles, dedups, carries templateInfo by id; one undo step per action
+      → workspaceChanged() → every open view refreshes, the manager's list with them
+  → Ctrl+Z / Ctrl+Y in the manager act on the workspace history (bindWorkspaceHistory)
+  → Close (or X, Esc) only closes
 ```
 
-The output-profile equivalent is the same through `replaceOutputProfiles()` (which additionally strips
-any preset — presets are code-defined and never persisted).  Single-profile edits (edit-active,
+Set active is the application's choice, not workspace data: it is no undo step. The output-profile
+equivalent is the same through `replaceOutputProfiles()` (which additionally strips any preset —
+presets are code-defined and never persisted), without the change check.  Single-profile edits (edit-active,
 double-click) use a copy → mutate → replace of the whole palette, since the palette is private and
 cannot be mutated in place.
 

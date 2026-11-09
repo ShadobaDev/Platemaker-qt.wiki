@@ -148,8 +148,7 @@ question lists every project it reaches, including projects with no window open,
 will render with: the same profile with its new margins, another profile, or no profile at all. A profile
 fits a page only when its canvas size is exactly the page's size, so in **safe area mode**, where the
 margins are added to the canvas size, changing a margin makes the profile stop fitting the pages drawn
-on it. **Cancel** returns to the dialog with your edits kept. In **Manage profiles** the question comes when you close the
-dialog, because removing or reordering profiles changes pages too.
+on it. **Cancel** returns to the dialog with your edits kept. Deleting a profile asks the same.
 
 Once saved, an edit takes effect **immediately in every open project**: the profile lists refresh,
 open strip editors show the new margins, and the pages it reaches turn **Out of sync**, all without
@@ -181,7 +180,9 @@ and some at another, assign both profiles, and render once.
 
 ## Managing profiles
 
-**Canvas → Manage profiles** opens the workspace-wide list.
+**Canvas → Manage profiles** opens the workspace-wide list. Each change in it is saved at once, as
+its own step: **Ctrl+Z** and **Ctrl+Y** undo and redo it while the list is open, and **Close** only
+closes.
 
 ![The Canvas Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-canvas-profiles/Canvas_Profile_Edit.png)
 

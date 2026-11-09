@@ -77,7 +77,8 @@ edits whichever profile the project has selected.
 
 **Output → Manage output profiles** opens the workspace-wide list, with the same
 New / Edit / Duplicate / Set active / Delete controls as canvas profiles, and a ★ marking the
-active profile.
+active profile. As there, each change is saved at once and undone with **Ctrl+Z** while the list is
+open.
 
 ![The Output Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit.png)
 
