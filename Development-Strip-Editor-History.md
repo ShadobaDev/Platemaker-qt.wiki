@@ -54,6 +54,17 @@ out and deletes itself, so there is nothing to clean up and nothing to unset.
 It lives beside `DockTitleBar` rather than inside the strip editor, because every dock in this
 application has the same need and none of it is editor-specific.
 
+**A workspace step is shown the same way.** The workspace history (profiles, templates, project names)
+records no scope: `WorkspaceSnapshotCommand` holds the metadata before and after, and on undo or redo
+`MainWindow::showWorkspaceStep()` asks the library what differs between them
+(`WorkspaceEditor::metaChanges()` — the snapshot's format is the library's). A canvas or output profile
+step opens that profile manager, wherever the edit was made, since the manager is the one place that
+shows every profile; template work opens *Templates*; a rename goes to the project's row in the
+Workspace panel. A manager already open stays when the step is its own and closes when it is not, the
+step's view opening once it has. The changed row is selected and outlined with
+`showRowAttention()` — **always**, unlike a dock: the window holding it is usually the one in front, and
+the row is the precise thing that changed. Same colour, a thinner border.
+
 ## What a step carries
 
 One command per **settled** edit:

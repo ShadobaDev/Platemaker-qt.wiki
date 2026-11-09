@@ -32,7 +32,9 @@ a tour of the window itself see [[Main window|Manual-Main-Window]].
 | Redo | `Ctrl+Y` | Re-applies an undone edit (also `Ctrl+Shift+Z` on Windows) |
 
 Undo / Redo act on **whichever tab is in front** — a project has its own history, and the
-workspace has one of its own; in **Manage profiles** they act on the workspace's — and cover input edits (add / remove / clear / reorder / sort,
+workspace has one of its own; in **Manage profiles** they act on the workspace's. Each takes you
+to what it changed: the project or strip window, or the profile's row in its manager, outlined for a
+moment — and cover input edits (add / remove / clear / reorder / sort,
 profile links, output profile and directory) and workspace edits (rename a project; create, edit
 or delete canvas and output profiles; generate or delete templates).
 
