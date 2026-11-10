@@ -188,9 +188,7 @@ installed — silently, every time.
   (`Geometry::defaultFamily()` — Segoe UI on Windows 11), never as whatever the platform happens to
   substitute (Tahoma on Windows), so "no font chosen" and "the chosen font is missing" read
   identically as a missing font on a machine with a different default. Presets keep an empty family —
-  a preset that picks no font means *the default*, wherever it is used — and `PresetStore::matching()`
-  treats an empty family and the default's name as the same font (`setDefaultFamily()`, handed in by
-  `MainWindow`), so a bubble reloaded from its file still matches the preset it came from.
+  a preset that picks no font means *the default*, wherever it is used.
 - **A stand-in bake says so.** When the record's family is not available, `Svg::write()` also
   writes `pm:fontFallback` naming the family Qt actually used (`QFontInfo`) — without it, a stand-in
   bake and a real one would carry the same `pm:fontFamily` and be indistinguishable.

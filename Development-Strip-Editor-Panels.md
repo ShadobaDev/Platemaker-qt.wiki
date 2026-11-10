@@ -109,26 +109,62 @@ different act and has its own place: *Apply preset ▸* on the object's context 
 `PresetStore::applied()`, the one function that knows what a preset does not carry — the lettering, the
 box, the tails and the style seed all survive.
 
-The picker therefore stops claiming anything, and a **badge** reports the truth:
+The picker names what the next object is made from: *No preset* — the default, `ObjectRecord`'s own
+values, which is not a preset and is not listed — or a preset. A row changed in TOOL OPTIONS is laid over
+it and the picker keeps the name; picking again starts over from it. Presets are saved from an object
+(*Save as preset…*), not here; *⋯ → Delete preset* removes the picked one when it is the artist's own.
 
-| Badge | Meaning |
-|---|---|
-| `Shout` | every property the preset covers still matches it |
-| `Custom` | at least one does not |
-| `Mixed` | a multi-selection disagrees |
+**Manage presets** (*⋯ → Manage presets…*, `presets/presetsdialog.*`, a `.ui` form) lists the presets, draws
+the selected one as a balloon saying something, and edits it with OBJECT STATE's editors, every row
+(`PropertyGroupSet`, built into the form's `editorsHost`). A preset is saved explicitly — *Save*, *Revert*,
+and a question when another preset is picked or the dialog closed with edits unsaved — because an edit
+changes what the next objects made from it look like, and nothing that exists: a preset is copied into an
+object, never attached to it. The built-ins are drawn but not edited, renamed or deleted; *Duplicate* makes
+an editable copy. *Import…* and *Export…* are the same functions as *Tools → Import / Export bubble presets*
+(`importPresetPack()`, `exportPresetPack()`). The dialog is its own region of the strip editor's layers
+(`cmake/check_layers.cmake`): it uses `properties/`, and the main window opens it.
 
-One changed field and it is `Custom`. The object does **not** remember which preset it came from — a
-value that has been edited has no meaningful genesis, and tracking one invites the ship of Theseus into
-the data model.
+Laid out in three columns, so a long list of objects does not push the preset's editors out of sight:
 
-**The badge is computed, not stored.** Comparing the object's values against the preset library each
-time it is drawn needs no per-object field, cannot go stale, and self-heals if the artist happens to
-edit back to an exact match. It is also the only design with an honest answer for a multi-selection.
+```
++--------------+---------------------+--------------+
+|              |  sample             |              |
+| PRESET LIST  +---------------------+ OBJECTS MADE |
+| (and its     |  OBJECT STATE's     | FROM IT      |
+|  work)       |  editors            | (and Show)   |
+|              |  Revert  Save       |              |
++--------------+---------------------+--------------+
+|                                            Close  |
++---------------------------------------------------+
+```
 
-The same badge appears beside the group in OBJECT STATE and on the object's row in the OBJECT STACK.
+**A preset onto existing objects** — OBJECT STATE's *Apply a preset…* picker, or *Apply preset ▸* on the
+object's menu — restyles every selected object we draw, one or many, as one history step, after a question
+(*Accept*, *Cancel*) asked in one place, the editor, since it replaces their look. Their words, size and
+tails stay; a text object keeps having no shape; a picture is left alone (`applyPresetToSelection()`).
+*Reset to default* beside the picker, and on the menu, does the same with the default — no preset — and
+clears the origin (`resetSelectionLook()`).
 
-This is what finally removes the original complaint — *a combo box shows a name that stopped being true
-the moment you touched a control*. The badge does not prevent the edit; it stops lying about it.
+**Presets come in two kinds, read from the look** (`isTextPreset()`): one with no shape, saved from a text
+object, is a **text** preset; every other is a **bubble** preset, the built-ins among them. Each list offers
+the kind it can apply: the Text tool's picker text presets, the Speech bubble's bubble presets, OBJECT
+STATE's picker and *Apply preset ▸* the selection's kind (both, in two sections, for a set of the two).
+*Manage presets* has a tab per kind (*Bubbles*, *Text*), the text tab showing only the lettering's editors;
+an *Artwork* tab would come with presets for artwork.
+
+**An object remembers the preset last applied to it** (`ObjectRecord::presetOrigin`: the preset's uid and
+its name then), set by applying one — drawing with it picked, *Apply preset ▸* — and by *Save as preset…* on
+the object it saved from. It is a hint of where the look came from, never a link: an edit to the object
+leaves it, and an edit to the preset changes no object. Similarity is not binary, so no comparison clears
+it; only another preset replaces it. A preset keeps its uid (`BubblePreset::uid`) through a rename, an
+edit, an export and an import; a built-in's is fixed in code.
+
+The object's row in the OBJECT STACK and OBJECT STATE show it as a chip, *Shout-based*, under the preset's
+current name. In OBJECT STATE a click opens *Manage presets* on that preset, whose list of *Objects made
+from it* covers every project of the workspace, grouped by project; *Show* opens that project's strip
+editor on the object. A preset that is not among the artist's (deleted, or another machine's) is named as
+it was applied, muted; a click offers to make it one again from the object, under its uid
+(`PresetStore::restore()`), so every object made from it is based on a preset of the artist's again.
 
 ## Object stack — a tree
 
@@ -193,7 +229,7 @@ selection and always agree.
     is what makes an icon look soft on a scaled display — and cached per object against what it is made of:
     the shape, the tails, the box, the two colours and that ratio.
   - **Every row reports what is true of its object**, as chips after its name: *unanchored* (in the
-    Warning tone) when the page it was placed on is not in the strip, the preset it still matches, and the
+    Warning tone) when the page it was placed on is not in the strip, the preset it was made from, and the
     blend mode by name whenever it is not `Over` (both neutral).
     They are facts nobody typed and that the row says nowhere else — **muting is deliberately not among
     them**, because the row's own checkbox already answers it and a chip repeating the control beside it
@@ -287,23 +323,14 @@ selection and always agree.
   - **The colour entries spend the pair**: *Fill with primary colour* and *Outline with secondary colour*
     apply it to every selected object that has that role, exactly as the colour tool does when poured onto
     one — the menu is what makes the gesture discoverable. They read the pair and never write it.
-  - **Apply from tool options ▸** copies one property group from TOOL OPTIONS onto the selection — *Shape*,
-    *Fill*, *Line*, *Texture*, *Effects*, *Text style* (everything about the lettering except the
-    lettering), one per section of OBJECT STATE, which follow the order the balloon is drawn in: Shape,
-    Fill, Line, Texture, Effects, Text.
-    **Shape lands only on objects that already have one**: giving a silhouette to something that has
-    none is a conversion, and that is elsewhere on this menu. This is the *style
-    applicator*: as a rail tool it would have to carry a current style, which a stateless tool may not;
-    as a menu entry the value is whatever the tool's options are set to. Applying a line style mints a
-    `styleSeed` for an object that has none, through `topUpStyleSeed()` — the one place that mints
-    one, which `collect()`, a preset and a fresh placement all call.
+  - A line style that arrives on an object with no `styleSeed` gets one through `topUpStyleSeed()` — the
+    one place that mints one, which `collect()`, a preset and a fresh placement all call.
   - **Save as preset…** stores the selected balloon's look through `PresetStore`, which is the one place
     that knows a preset carries no lettering.
   - **Convert to ▸ crosses the one boundary there is: Text or Balloon.** An object either has a
     silhouette — to fill, to roughen, to grow tails from — or it has not, and that decides which
     property groups it carries at all. *Which* silhouette is a property, so it is not in this menu; a
-    conversion to Balloon arrives at whatever TOOL OPTIONS' tiles are set to, the same source *Apply from tool
-    options ▸* spends. The whole selection goes in one step, and an object already of that kind passes
+    conversion to Balloon arrives at whatever TOOL OPTIONS' tiles are set to. The whole selection goes in one step, and an object already of that kind passes
     through untouched — including its place in the stack, since nothing in the conversion reorders
     anything. Select two texts and a balloon, convert to Balloon, and the balloon is simply not in the
     diff. The tick is on the kind, so any silhouette ticks *Balloon*, and only when the selection

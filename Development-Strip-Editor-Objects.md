@@ -100,7 +100,8 @@ imported artwork.
     its own by a drag — its nodes and a "+" halfway along each segment) and `ShapeInfo::dragHandle()` is the
     inverse, both in `shapes.cpp`. A Curve's handle drag keeps its node's type (`keepType()`); its "+"
     splits the segment by de Casteljau (`withVertexAdded()`), so the outline does not change. A press on one is `Grip::Shape`; `BubbleObject` drags it against the
-    record as it was at the press, grows the box to a node pulled past it (tips and nodes re-measured, so
+    record as it was at the press, fits the box to the outline as a node moves — grown past it, shrunk back
+    as it comes in (`Geometry::outlineExtent()`: a Polygon's nodes, a Curve's drawn outline; tips and nodes re-measured, so
     nothing else moves) and reports one settled drag, *Edit shape* on the undo stack. The controller
     owns which object is edited: a double-click or the menu enters it, another double-click, Esc, the
     menu or any other selection leaves it, Delete takes the picked node, *Point type ▸* sets a Curve node's type
@@ -160,26 +161,15 @@ imported artwork.
   content. Every other edit arrives as the complete new state on `overlaysCommitted()`.
 ## Presets
 
-- **Which preset an object looks like is computed, never stored.** `PresetStore::matching()` restyles
-  the object by each preset in turn and keeps the one that changes nothing; `lookLabel()` names it, or
-  says *Custom*. A remembered "this came from Shout" would be a field that goes stale on the next edit
-  and has no answer at all for a selection of several — this one self-heals if the artist edits back to
-  an exact match, and answers *Mixed* when a selection disagrees.
-  - **Only the groups a preset fills are compared** — shape, fill, line, texture, effects, text style. The
-    box, the tails and the lettering are the object's own and `applied()` copies them across, and the
-    style seed belongs to no group: comparing whole records would make two balloons that match in
-    every visible way report as different looks.
-  - It is shown where it answers something: **OBJECT STATE** says what the selection *is* (*Mixed* when they
-    disagree, nothing at all for a tail), and **the OBJECT STACK** names the preset on a row **only when it matches
-    one** — *Custom* on every hand-made balloon would be a column of chips reporting that there is
-    nothing to report.
-  - **TOOL OPTIONS wears no chip.** Every property a preset covers is on screen a few points below the picker, so
-    a chip there would report what the controls already say, and beside the picker it read as a second
-    control answering the same question — the fault this panel was rearranged to fix.
-  - **The picker offers; it never claims.** The combo in TOOL OPTIONS shows a prompt and no current entry, because
-    a drop-down showing an entry means *this is what is selected* and a preset is a one-shot fill that
-    stops describing anything the moment a control moves. *Save…* and *Delete* act on the look the
-    controls currently **are** — `matching()` again — rather than on a picker's selection.
+- **An object remembers the preset last applied to it**, `ObjectRecord::presetOrigin` (the preset's uid and
+  its name then), written in its undo snapshot and its SVG (`pm:presetUid`, `pm:presetName`, only when it has
+  one). It is a hint, never a link: nothing follows the preset once it is copied in, and no comparison of
+  values clears it — similarity is not binary. What shows it and what it opens:
+  [[Panels|Development-Strip-Editor-Panels]].
+  - **A preset has a uid**, `BubblePreset::uid`, made when it is first saved and kept through a rename, an
+    edit saved over it, an export and an import (a same-named import replaces in place and keeps the
+    uid). A built-in's is fixed in code. `PresetStore::applied()` sets the origin; a preset with no uid —
+    the picker's *No preset*, the default — leaves none.
 - **A preset is a bubble with nothing said in it.** `BubblePreset` (`widgets/stripeditor/presetstore.hpp`) is a name
   plus an `ObjectRecord` whose `text`, `box`, `tails` and `styleSeed` are meaningless — applying one
   copies the *look* over the selection and copies the content straight back, so restyling never touches
@@ -251,8 +241,8 @@ imported artwork.
     than to the drawing, so it is not a property group and arrives through its own setter. Moving the
     spin box previews; releasing it is the one history step. *Fit to text* is absent for a picture,
     whose box is the picture's and not its words'.
-  - **The object's menu offers artwork only what applies to it.** *Apply preset ▸*, *Save as preset…*,
-    *Apply from tool options ▸* and the two colour entries are **absent** — not greyed — unless
+  - **The object's menu offers artwork only what applies to it.** *Apply preset ▸*, *Save as preset…*
+    and the two colour entries are **absent** — not greyed — unless
     **every** selected object can take them: greying says *not now*, and these never apply to a picture
     somebody else drew. The intersection rather than the union, the same rule *Convert to ▸* follows
     and for the same reason — offering *Fill with primary colour* over a balloon and a picture
