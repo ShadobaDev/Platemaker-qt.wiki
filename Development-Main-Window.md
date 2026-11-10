@@ -81,7 +81,8 @@ A dock widget, tabbed alongside the workspace panel (one dock per open project).
   correction** → Resize → Slice → **Text & bubbles** → Output. The two optional stages draw greyed with
   a dashed border until active, and carry their actions on the right: a green **+** on hover where a
   step can be activated in place, *Edit* (or a double-click) to open the strip editor
-  ([[shell|Development-Strip-Editor-Shell]]), and **−** to clear it. It is an
+  ([[shell|Development-Strip-Editor-Shell]]) on the step's tool — Grade with the strip selected, or
+  Bubble — and **−** to clear it. It is an
   honest map of a **fixed, non-reorderable** pipeline — deliberately not a node graph, because the
   library's steps are typed and ordered by design, and a draggable canvas would imply a freedom that
   does not exist.

@@ -68,6 +68,9 @@ imported artwork.
   the subject; the selected tail's handle is drawn hollow. OBJECT STATE then shows only **Tail** (width, bend) and
   *Delete tail*, which removes that tail and selects its bubble. A press anywhere else on the bubble selects
   the bubble again.
+  - **The bubble is the tail's carrier, not a subject.** It is selected on the canvas only to carry the
+    handles, so nothing that acts on objects acts on it: the context menu offers a tail only *Delete*, and
+    the object tree highlights the tail's row, unfolding the bubble's row to show it.
   - **A tail is addressed by position**, `ObjectController::selectedTail()`, not by an id: undo restores
     whole states and holds no tail by number. A feed that changes how many tails the bubble has cannot say
     which one went, so the selection moves up to the bubble.
