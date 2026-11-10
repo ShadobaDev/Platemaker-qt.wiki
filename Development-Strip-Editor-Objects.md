@@ -74,6 +74,11 @@ imported artwork.
   - **A tail is addressed by position**, `ObjectController::selectedTail()`, not by an id: undo restores
     whole states and holds no tail by number. A feed that changes how many tails the bubble has cannot say
     which one went, so the selection moves up to the bubble.
+  - **Several tails and no whole object** (Ctrl on the strip, or the list) bind OBJECT STATE to the tail's
+    section for all of them (`boundToTails()`): a value they share shows, one they do not reads *Mixed*,
+    and an edit writes only what was moved to each tail (`TailEditor::applyEditedToTail()`), one history
+    step. Every selected tail's handle is drawn hollow. Tails with a whole object stay *Mixed*: the
+    balloon is the parent, and a balloon and its own tail are not selected together.
   - With **Ctrl**, a tail joins a selection instead of replacing it
     ([[Selection|Development-Strip-Editor-Panels#selection]]).
 
