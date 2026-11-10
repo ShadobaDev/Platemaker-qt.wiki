@@ -80,7 +80,12 @@ What it never does:
 ## Tool options
 
 The active tool's options. For a tool that creates objects, those options are "what the next object will
-be": a preset picker, the groups the preset fills, and the application's primary/secondary colour pair.
+be": a preset picker, a few of OBJECT STATE's rows, and the application's primary/secondary colour pair.
+**Which rows is a map in the tool registry** (`Tool::optionRows`, a list of `Row`): the Speech bubble shows
+the shape's tiles, whether the balloon has a tail, and the fill's and the line's colours, the Text tool the font, the letters' colour and
+their outline. Each property editor names its rows (`PropertyGroupEditor::rows()`) and shows only those it
+is given (`showOnly()`); OBJECT STATE gives none and shows them all. The rows a tool leaves out are not
+edited for the next object: they come from the preset picked, or the default, as they are.
 For a tool that creates nothing — a transform mode — they are its own settings, such as whether scaling
 keeps aspect.
 

@@ -96,14 +96,17 @@ imported artwork.
     arrow; a Polygon's nodes, its radius arrow and a "+" per edge; a Cloud's lobe size, the same arrow at
     its first lobe's centre; the edge's depth, the same arrow again, for any kind with an edge
     (`shapeHandles()` adds it to the kind's own, `dragShapeHandle()` is the inverse); a Curve's picked node's two tangent
-    handles, its nodes and a "+" halfway along each segment) and `ShapeInfo::dragHandle()` is the
+    handles — one it lacks offered a third of the way to its neighbour on that side (`grownHandle()`), made
+    its own by a drag — its nodes and a "+" halfway along each segment) and `ShapeInfo::dragHandle()` is the
     inverse, both in `shapes.cpp`. A Curve's handle drag keeps its node's type (`keepType()`); its "+"
     splits the segment by de Casteljau (`withVertexAdded()`), so the outline does not change. A press on one is `Grip::Shape`; `BubbleObject` drags it against the
     record as it was at the press, grows the box to a node pulled past it (tips and nodes re-measured, so
     nothing else moves) and reports one settled drag, *Edit shape* on the undo stack. The controller
     owns which object is edited: a double-click or the menu enters it, another double-click, Esc, the
     menu or any other selection leaves it, Delete takes the picked node, *Point type ▸* sets a Curve node's type
-    (`withNodeType()`), and a press on the words asks OBJECT STATE for the caret (`textFocusRequested()`).
+    (`withNodeType()`), *Add handles* grows the ones it lacks on a straight side without bending it
+    (`withHandlesGrown()`); a left or a right press on a node or its handle picks it (`Object::pickNodeOf()`,
+    `pickedVertexChanged()`), so the menu a right-click opens is that node's, and a press on the words asks OBJECT STATE for the caret (`textFocusRequested()`).
     A balloon with words also shows its text area: the chrome draws its rectangle, and
     `BubbleObject::shapeHandles()` appends its three arrows (`textAreaHandles()`, `TextSide` left and
     right, `TextTop`), dragged by `dragTextAreaHandle()` into the paddings, both in `lettering.cpp`. A
