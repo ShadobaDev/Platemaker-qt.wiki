@@ -22,16 +22,22 @@ there is exactly one and it can be emptied but not removed.
 
 ```cpp
 struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; qreal cornerRadius;
-                         QList<ShapeNode> nodes; int lobes, lobeSize; };
+                         QList<ShapeNode> nodes; int lobes, lobeSize, bow, bowIrregularity;
+                         enum class Edge { None, Zigzag, Wave, Scallop, Spike }; Edge edge;
+                         qreal edgePitch, edgeDepth; int edgeIrregularity; };
 struct Paint           { QColor colour; enum class Kind { Solid, Dots, Lines, Grid }; Kind kind;
                          QColor second; qreal spacing, size; int angle;
                          qreal fadeLeftFrom, fadeLeftTo, …, fadeBottomTo;
                          qreal fadeCentreX, fadeCentreY; bool fadeReversed, fadeRound; };   // a sub-group
 struct SkinProperties  { Paint fill; };
-struct StyleProperties { enum class Line { Clean, Flash, Brush, Drybrush }; Line line; Paint stroke;
+struct StyleProperties { enum class Line { Clean, Flash, Brush, Drybrush, Dashed, Multi, Sketch,
+                                             DryInk, Explosion }; Line line; Paint stroke;
                          int strokeWidth; qreal flashOuterPitch, …; int flashOuterPitchJitter, …,
                          flashCoreStretch; int brushStrokes, …; qreal brushDrift;
-                         int drybrushCore, drybrushBristles, drybrushDryness; };
+                         int drybrushCore, drybrushBristles, drybrushDryness;
+                         qreal dashLength, dashGap; int multiLines; qreal multiGap, multiWidth;
+                         qreal sketchLength, …; bool sketchClockwise; int sketchBlots;
+                         qreal dryInkGrain; int dryInkWear, dryInkCore; };   // a line reads only its own
 struct TextureProperties { enum class Kind { None, Rough }; Kind kind; qreal roughFrequency, …;
                            int roughOctaves; };
 struct Shadow           { bool on; qreal spread, x, y, softness; };   // a sub-group, its Paint beside it

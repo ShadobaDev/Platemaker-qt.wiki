@@ -108,10 +108,18 @@ imported artwork.
     record as it was at the press, fits the box to the outline as a node moves — grown past it, shrunk back
     as it comes in (`Geometry::outlineExtent()`: a Polygon's nodes, a Curve's drawn outline; tips and nodes re-measured, so
     nothing else moves) and reports one settled drag, *Edit shape* on the undo stack. The controller
-    owns which object is edited: a double-click or the menu enters it, another double-click, Esc, the
-    menu or any other selection leaves it, Delete takes the picked node, *Point type ▸* sets a Curve node's type
-    (`withNodeType()`), *Add handles* grows the ones it lacks on a straight side without bending it
-    (`withHandlesGrown()`); a left or a right press on a node or its handle picks it (`Object::pickNodeOf()`,
+    owns which object is edited: a double-click or the menu enters it; a double-click anywhere on the
+    strip, Esc, the menu or a selection made in OBJECT STACK leaves it (a double-click on another object
+    selects that one). While it is on, `CanvasInput` keeps the strip's left button off the balloon: a
+    single click there does nothing, a drag draws a band whose nodes are picked (`pickNodesIn()`; Ctrl
+    adds; a band round none changes nothing), and the arrows walk the pick round the outline as seen on
+    screen (`stepPickedNode()`: Shift extends it, Alt+Shift shrinks it).
+    The pick is a **set** of nodes (`Object::pickedVertices()`, the last one picked last): a press on a
+    node picks it alone, or keeps the set if it is in it; Ctrl+press adds or takes one away. A drag of a
+    picked node moves the whole set with its handles (`withNodesMoved()`). Delete takes the picked nodes
+    (a Polygon keeps three), *Point type ▸* sets each picked Curve node's type
+    (`withNodeType()`), *Add handles* grows the ones each lacks on a straight side without bending it
+    (`withHandlesGrown()`); a right press on a node picks it (`Object::pickNodeOf()`,
     `pickedVertexChanged()`), so the menu a right-click opens is that node's, and a press on the words asks OBJECT STATE for the caret (`textFocusRequested()`).
     A balloon with words also shows its text area: the chrome draws its rectangle, and
     `BubbleObject::shapeHandles()` appends its three arrows (`textAreaHandles()`, `TextSide` left and

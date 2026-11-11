@@ -61,6 +61,7 @@ widgets/stripeditor/
 │   ├── propertygroupeditor.*    the base: live `changed`, settled `committed`
 │   ├── propertygroupset.*       a balloon's four look editors, and the rules for applying them
 │   ├── shapeeditor.* skineditor.* styleeditor.* texteditor.*
+│   ├── regularpolygondialog.*   *Regular polygon / star…*: a Polygon's nodes from a few numbers (a .ui)
 │   ├── taileditor.* taillisteditor.* nexttaileditor.*
 │   ├── blendeditor.*            the one property every kind carries
 │   └── colouradjustment.*       one named part of the grade
