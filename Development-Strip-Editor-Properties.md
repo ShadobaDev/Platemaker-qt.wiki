@@ -45,7 +45,9 @@ struct EffectProperties { Shadow shadow; Paint shadowFill; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; Paint fill;
                          int lineSpacing, paddingSide, paddingTop; Paint outline; qreal outlineWidth;
                          Shadow shadow; Paint shadowFill; };
-struct TailLook        { enum class Style { Plain, Circles }; Style style; int circles; qreal pitch, offset; };
+struct TailLook        { enum class Style { Plain, Circles }; Style style; int circles; qreal pitch, offset;
+                         enum class Tip { Sharp, Round, Cut }; Tip tip; int tipWidth;   // a Plain tail's end
+                         int breaks, jog; bool clockwise; };                         // and its zigzag
 struct Tail            { QPointF tip; qreal baseWidth, bend; TailLook look; };
 struct TailsProperties { QList<Tail> items; TailLook nextLook; };   // nextLook: the look picked last, for Add tail
 struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
