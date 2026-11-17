@@ -117,7 +117,7 @@ template — up to date or not.
 
 ## Deleting a template
 
-Clears the record — the profile itself is untouched — but the file is not removed immediately, so
+Clears the composition — the profile itself is untouched — but the file is not removed immediately, so
 the delete stays undoable. Platemaker removes unused template files (and unused overlay files)
 the next time the workspace opens. See [[Workspaces|Manual-Workspaces]].
 

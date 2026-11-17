@@ -39,7 +39,7 @@ widgets/stripeditor/
 ├── tooloptions/               LEFT, BOTTOM: what the next object will be
 │   ├── tooloptionsstack.*       one page per tool, and the page for tools with none
 │   ├── bubbletooloptions.*      Speech bubble and Text
-│   ├── artworktooloptions.*     Artwork: which picture the next placement puts down
+│   ├── picturetooloptions.*     Artwork: which picture the next placement puts down
 │   └── gradetooloptions.*/.ui   Colour correction
 ├── canvas/                    CENTRE: the strip and what a press on it does
 │   ├── stripitem.*              draws every page as one seam-free item
@@ -50,12 +50,18 @@ widgets/stripeditor/
 │   ├── object.*                 the base every object answers to
 │   ├── bubbleobject.*           a balloon or lettering Platemaker drew (plain text is a
 │   │                            bubble with no balloon)
-│   ├── artworkobject.*          imported artwork, raster or vector
+│   ├── pictureobject.*          imported artwork, raster or vector
 │   ├── objectcontroller.*       the objects, the selection, the drag, and every operation
 │   ├── placement.*              a Create tool's drag: the rubber band and what it places
 │   ├── resize.*                 the eight grips' resize maths, a pure function
+│   ├── selection.*              what is selected (SelectionModel): objects, tails by element id, words, the strip, a page
+│   ├── shapeeditmode.*          shape editing: which object, its input on the strip, its operations
+│   ├── panelbinder.*            what OBJECT STATE is bound to, and its answers written back to those objects
+│   ├── document.*               the objects as the project holds them (overlay and composition), the one place
+│   │                            each lives, and the operations on them (Document; Edits on one composition)
 │   ├── selectionchrome.*        the selection's box, grips and tail handles, above every object
-│   └── striplayout.*            the strip's pages: where each sits, what an overlay anchors to
+│   └── striplayout.*            the strip's pages: where each sits, what an overlay anchors to, and an overlay's
+│                                place both ways (scene ↔ page anchor and fractions; its scale, a picture's %)
 ├── properties/                SHARED by TOOL OPTIONS and OBJECT STATE: one editor per group
 │   ├── propertygroup.*          the group list
 │   ├── propertygroupeditor.*    the base: live `changed`, settled `committed`
@@ -67,55 +73,66 @@ widgets/stripeditor/
 │   └── colouradjustment.*       one named part of the grade
 ├── objectstate/               RIGHT, TOP: what the selected thing is
 │   ├── objectstatestack.*       which panel shows, from what is selected
-│   ├── objectstate.*            an object, several, or a tail
+│   ├── objectstate.*            an object, several, a tail or words
 │   └── stripstate.*             the strip or a page
 └── objectstack/               RIGHT, BOTTOM: every object in composite order
     ├── objectstack.*            the tree: rows, chips, drag to reorder, mute
     ├── objectmenu.*             the right-click menu, on the stack and the canvas alike
     └── rowglyph.*               the object drawn small for its row
 
-widgets/objectrecord/          outside the editor: the project and the main window use it too
-├── objectrecord.hpp           what a bubble is: the record an overlay is rendered from
-├── propertygroups.hpp         the groups a record is made of: Shape, Skin (fill), Style (line), Texture,
+widgets/composition/          outside the editor: the project and the main window use it too
+├── composition.*              what an object is: a balloon (bodies, tails) or a picture, and words; making
+│                              and converting one, and the content's JSON
+├── names.*                    what each kind of shape, fill, edge, line and texture is called, in a file and on screen
+├── propertygroups.hpp         the groups an element is made of: Shape, Skin (fill), Style (line), Texture,
 │                              Effects, Text, Tails; and Paint, a sub-group the fill, line and shadow hold
 ├── fields.hpp                 a group's fields listed once, and the equality that walks them
-├── geometry.hpp               what a record is as paths: silhouette, lettering, fit (namespace Geometry)
-├── shapes.*                   every kind, one table entry each: names, outline, text area; the templates
+├── geometry.hpp               what a composition is as paths: silhouette, lettering, fit (namespace Geometry)
+├── handles.*                  edit mode's handles, each its element's: how it is drawn, its owner's drag
+├── shapes.*                   every kind, one table entry each: names, outline; the templates
 ├── styles.*                   every line and texture, one table entry each: names, a line's strokes
 │                              of its own (the flash's ink), a texture's reach
 ├── edgewalk.*                 a closed edge walked by arc length: a point and its direction (EdgeWalk)
+├── outline.*                  the outline a line takes: rings, corners, what covers a part, the tails' ends
 ├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
-├── lettering.cpp              the words set and outlined, the text area and its arrows, fitting,
-│                              the letters' shadow (textShadowOf())
-├── recordpainter.*            draws a record on a QPainter (namespace Painter)
-├── recordsvg.*                a record as SVG and back (namespace Svg)
-└── recordstore.*              every open project's records, by project uid
+├── lettering.cpp              the words set (with their runs) and outlined, the text area and its arrows,
+│                              fitting (fitBoxFor(), fitToBlocks()), the letters' shadow (textShadowOf())
+├── painter.*                  draws a composition on a QPainter (namespace Painter)
+├── renderlist.*               what a balloon and words draw, in order, once: items and definitions (namespace Render)
+├── svg.*                      a composition as SVG and back (namespace Svg)
+└── compositionstore.*         every open project's compositions, by project uid
 ```
 
 ## How an overlay's SVG is made
 
 A balloon on disk is one SVG file, `<workspace>/overlays/ovl-<sha>.svg`, and the library renders that
-file and nothing else. Everything in it comes from the record, through two namespaces:
+file and nothing else. Everything in it comes from the composition, through two namespaces:
 
 ```
-ObjectRecord                        objectrecord.hpp, propertygroups.hpp
-   │   what a balloon is: shape, box, tails, style, text, skin
+Composition                         composition.hpp, propertygroups.hpp
+   │   what an object is: a balloon (style, bodies, tails) or a picture, and words
    ▼
-Svg::write(record)                  recordsvg.cpp
-   ├── pm:* attributes                the recipe, so the editor can read the balloon back (Svg::read)
-   ├── styleDefs()                    the texture's <filter>, from its rough… fields   recordsvg.cpp
+Render::balloon(), Render::lettering()   renderlist.cpp: what is drawn, in order, once; the
+   │                                  painter plays it (Painter::play()), the SVG writes it
+   ▼
+Svg::write(composition)             svg.cpp
+   ├── <pm:content>                   a copy of the content (contentOf()), which Import reads (Svg::read)
+   ├── <defs>                         patterns, and filters from the kinds: textureInfo().filter
+   │                                  (roughFilter()), lineInfo().outlineFilter (dryInkFilter())  styles.cpp
    ├── <g filter>                     the balloon, the texture's filter on it
    │   ├── Geometry::silhouette() ──► <path>  the outline with the tails united into it silhouette.cpp
    │   │      └── shapeInfo(kind).outline     one table entry per shape: cloudPath(), …   shapes.cpp
-   │   └── Geometry::ink()        ──► <path>  a line's own strokes (the flash), in the    styles.cpp
-   │                                          stroke colour; the solid outline is then left off
-   │      Rough with roughFill off draws the balloon in parts instead: the shadow under the filter,
+   │   └── Geometry::ink()        ──► <path>  a line's own strokes (the flash) round the  styles.cpp
+   │                                          outline model (outlineModel()), in the stroke colour;
+   │                                          the solid outline is then left off
+   │      Rough with rough.fill off draws the balloon in parts instead: the shadow under the filter,
    │      the fill under a <mask> of the filtered silhouette (not displaced, drawn past it by the
    │      texture's reach), then the line and its strokes under the filter — so a pattern stays put
-   └── <g>                            the lettering (letteringElements()), never under the texture
-       ├── shadowElements()        ──► <path>/<g>  its shadow: the letters moved, a band  recordsvg.cpp
+   └── <g>                            the lettering (Render::lettering()), never under the texture
+       ├── its shadow              ──► <path>/<g>  the letters moved, a band          renderlist.cpp
        ├── outline                 ──► <path>  the glyphs stroked at twice its width
        └── Geometry::textOutline() ─► <path>  the lettering as glyph outlines           lettering.cpp
+                                       (by fill, textFills(), where a run sets one)
    ▼
 ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render time
 ```
@@ -134,15 +151,16 @@ ovl-<sha>.svg  ──►  libplatemaker rasterises it with librsvg at render tim
   `Geometry::styleMargin()`, read from the same fields the filter is written from.
 - **`Geometry` is what is drawn; `Painter` only draws it.** The SVG writer uses `Geometry` and paints
   nothing; the canvas, the row glyphs and the shape tiles go through `Painter`.
-- **The way back.** `Svg::read()` rebuilds the record from the `pm:*` attributes, and
-  `ObjectRecord::toJson()` is the same record in the undo history's form. A file without `pm:*` (drawn
-  by hand, or edited elsewhere) is kept as a flat picture.
+- **The way back.** An object is its content, its composition's JSON (`Svg::contentOf()`, `composition.hpp`), which the
+  workspace keeps with the overlay (`StripOverlay::content`) and `Svg::readOverlays()` reads back.
+  `Svg::read()` rebuilds a composition from a file's `<pm:content>` (Import); a file without one (drawn by hand,
+  or edited elsewhere) is kept as a flat picture.
 
 ## What may include what
 
 ```
 toolrail ─────┐
-tooloptions ──┼──► properties ──► widgets/objectrecord
+tooloptions ──┼──► properties ──► widgets/composition
 objectstate ──┘         ▲
 objectstack ──► objects ┘
 canvas ───────► objects
@@ -164,7 +182,7 @@ when one is no longer used. Today they are:
 - the tool table and the cursor rule (`toolrail/toolregistry`, `toolrail/cursors`), for the canvas,
   TOOL OPTIONS and the objects;
 - the strip's layout, for OBJECT STATE;
-- `loadArtwork()`, for the Artwork tool's preview;
+- `loadPixmap()`, for the Artwork tool's preview;
 - the colour pair, for the object menu.
 
 ## How the parts talk
@@ -172,7 +190,7 @@ when one is no longer used. Today they are:
 ```mermaid
 flowchart TB
     MW["MainWindow / Project<br/>persistence, one undo history per project"]
-    up1(["recordCreated · overlaysCommitted<br/>artworkImportRequested · colourCorrectionCommitted"])
+    up1(["compositionCreated · overlaysCommitted<br/>pictureImportRequested · colourCorrectionCommitted"])
     down1(["setOverlaySource · setColourCorrection<br/>setPreviewSource"])
 
     subgraph EDITOR["Editor: the only place the regions meet"]
@@ -186,9 +204,9 @@ flowchart TB
         OC["ObjectController<br/>the model and the selection"]
         OS["OBJECT STATE"]
         STACK["OBJECT STACK,<br/>object menu"]
-        ci2e(["sampleRequested · colourApplyRequested<br/>artworkDropped · zoomStepRequested"])
+        ci2e(["sampleRequested · colourApplyRequested<br/>pictureDropped · zoomStepRequested"])
         os2oc(["changed · committed"])
-        oc2os(["boundToRecord · boundToTail<br/>boundToRecords…"])
+        oc2os(["PanelBinder: boundToComposition ·<br/>boundToTail · boundToCompositions…"])
         st2oc(["reads getters,<br/>calls methods"])
         oc2st(["stackChanged · selectionChanged<br/>subjectRowChanged"])
     end
@@ -230,18 +248,19 @@ The dashed pills are the signals or calls that travel along an arrow.
 
 | I want to… | Look in |
 |---|---|
-| add a kind of object | `objects/` (a subclass of `Object`); its record in `widgets/objectrecord/` |
-| add or change a property | the struct in `widgets/objectrecord/propertygroups.hpp` and one line in its `fields()` list (that saves and compares it), its editor in `properties/`, the group in `properties/propertygroup.hpp` |
-| add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); a ready-made outline of an existing kind is one row of `shapeTemplates()`, a new kind one entry in `k_shapes` plus a template, both in `widgets/objectrecord/shapes.cpp` |
-| change what is written to a balloon's SVG | `Svg::write()` in `widgets/objectrecord/recordsvg.cpp`, and the map above |
-| change a texture (Rough) | its filter in `styleDefs()` (`recordsvg.cpp`), the balloon in parts in `Svg::write()` (`roughFill`), and its `reach` in `styles.cpp`, all from its `rough…` fields; the Marker look is the fields' defaults, the Ink look `inkRough()`; its rows in `k_roughRows` (`properties/textureeditor.cpp`) |
-| change or add an effect (the shadow) | a field of `EffectProperties`, or of the `Shadow` sub-group every shadow shares (`propertygroups.hpp`); drawn from `shadowOf()`'s `ShadowPaths` (the caster moved, and a band to draw over it, never a union) with `shadowPaint()` or `shadowLayerPaint()` (`styles.cpp`), by the painter's `paintShadow()` and `Svg::write()`'s `shadowElements()`, its reach in `shadowReach()` (within `styleMargin()`), a filter one in `hasFilter()` (`blursShadow()`); a fading halftone's marks by `halftoneMarks()`, filled by the painter's `fillMarks()`; its rows in `properties/shadowrows.hpp` (`ShadowRows`), laid out by `properties/effectseditor.cpp` |
-| change or add a pattern (a Paint's) | its entry in `k_patterns` and its marks in `patternCell()` (`styles.cpp`); drawn by `Painter::paintBrush()` (`recordpainter.cpp`) and `patternDefs()` (`recordsvg.cpp`) from that one cell; its rows in `PaintRows` (`properties/paintrows.hpp`), the same in the Fill, Line, Effects and Text sections, offering what the group's key table lists; a fill's fade is `fadeTone()` and `fillTone()`, drawn clipped to the silhouette, and its cross in shape editing `fadeHandles()`/`dragFadeHandle()` (drawn by `SelectionChrome`) |
-| change or add a lettering effect | a field of `TextProperties` (`propertygroups.hpp`), a Paint or a `Shadow` under keys of its own; drawn only in `Painter::paintLettering()` (`recordpainter.cpp`) and `letteringElements()`/`letteringDefs()` (`recordsvg.cpp`), in drawing order: shadow, outline, letters; its reach in `boundsOf()` (`silhouette.cpp`), a band the letters own in `partAt()`, a filter in `hasFilter()`; its rows in `properties/texteditor.cpp` over `FieldRows`, `PaintRows` and `ShadowRows` |
-| change where the words sit | `lettering.cpp` alone: `textSafeArea()` (the paddings), `textOutline()` (centred, then down; the clip), `fits()`, `paddingsToFit()`, `textAnchorFor()`; the text area's arrows `textAreaHandles()`/`dragTextAreaHandle()`, appended by `BubbleObject::shapeHandles()` and drawn by `SelectionChrome` |
-| change the brush or the dry brush | its strokes (`brushInk()`; `drybrushInk()`, its corners `cornersOf()`, the parts it follows `silhouetteParts()`) and their reach (`brushReach()`, `drybrushReach()`) in `styles.cpp`, along `EdgeWalk` and `smoothNoise()` (`edgewalk.*`; `loopedNoise()`, a period's worth round a whole loop); its rows in `k_brushRows`, `k_drybrushRows` (`properties/styleeditor.cpp`); its width is the line's stroke width |
-| change the flash | its strokes (`flashInk()`) in `styles.cpp`; a parameter is a `flash…` member of `StyleProperties` plus its line in `fields()`, and its panel row in `k_flashRows` (`properties/styleeditor.cpp`), built by `FieldRows` (`properties/fieldrows.hpp`); its direction per shape is `flashStretch` in `shapes.cpp` |
-| add a line or a texture | a value in `StyleProperties::Line` (move `k_lastLine`) or `TextureProperties::Kind` (move `k_lastKind`) and an entry in `styles.cpp`'s table; a texture's filter in `styleDefs()`, its rows in `properties/textureeditor.cpp` |
+| add a kind of object | `objects/` (a subclass of `Object`); its element in `widgets/composition/composition.hpp` |
+| add or change a property | the struct in `widgets/composition/propertygroups.hpp` and one line in its `fields()` list (that saves and compares it), its editor in `properties/`, the group in `properties/propertygroup.hpp` |
+| add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); a ready-made outline of an existing kind is one row of `shapeTemplates()`, a new kind one entry in `k_shapes` plus a template, both in `widgets/composition/shapes.cpp` |
+| change what is written to a balloon's SVG | `Svg::write()` in `widgets/composition/svg.cpp`, and the map above |
+| change a texture (Rough) | its filter in `roughFilter()` and its `reach` (`styles.cpp`), the balloon in parts in `Render::balloon()` (`renderlist.cpp`, `rough.fill`), all from its section `RoughParams`; the Marker look is the section's defaults, the Ink look `inkRough()`; its rows in `k_roughRows` (`styles.cpp`) |
+| change or add an effect (the shadow) | a field of `EffectProperties`, or of the `Shadow` sub-group every shadow shares (`propertygroups.hpp`); drawn from `shadowOf()`'s `ShadowPaths` (the caster moved, and a band to draw over it, never a union) with `shadowPaint()` or `shadowLayerPaint()` (`styles.cpp`), as the render list's shadow items (`shadowItems()`, `renderlist.cpp`), which the painter and the SVG play, its reach in `shadowReach()` (within `styleMargin()`), a filter one in `hasFilter()` (`blursShadow()`); a fading halftone's marks by `halftoneMarks()`, filled by the painter's `fillMarks()`; its rows in `properties/shadowrows.hpp` (`ShadowRows`), laid out by `properties/effectseditor.cpp` |
+| change or add a pattern (a Paint's) | its entry in `k_patterns` and its marks in `patternCell()` (`styles.cpp`); drawn by `Painter::paintBrush()` (`painter.cpp`) and `patternDefs()` (`svg.cpp`) from that one cell; its rows in `PaintRows` (`properties/paintrows.hpp`), the same in the Fill, Line, Effects and Text sections, offering what the group's key table lists; a fill's fade is `fadeTone()` and `fillTone()`, drawn clipped to the silhouette, and its cross in shape editing `fadeHandles()`/`dragFadeHandle()` (drawn by `SelectionChrome`) |
+| change or add a lettering effect | a field of `TextProperties` (`propertygroups.hpp`), a Paint or a `Shadow` under keys of its own; drawn only from `Render::lettering()` (`renderlist.cpp`), in drawing order: shadow, outline, letters; its reach in `boundsOf()` (`silhouette.cpp`), a band the letters own in `partAt()`, a filter in `hasFilter()`; its rows in `properties/texteditor.cpp` over `FieldRows`, `PaintRows` and `ShadowRows` |
+| change what a run of other lettering may set | a field of `TextRun` (`propertygroups.hpp`), kept tidy by `tidyRuns()` and saved by `runToJson()`/`runFromJson()` (`composition.cpp`); laid out by `layOutText()` (`lettering.cpp`); in the text box `runFormat()`, `withFormat()` and `fromBox()` (`properties/texteditor.cpp`) |
+| change where the words sit | `lettering.cpp` alone: `textSafeArea()` (the frame), `blockRect()` (where the block sits), `textOutline()` (the clip, at the sides), `fits()`, `textAnchor()`; the text area's arrows `textAreaHandles()`/`dragTextAreaHandle()` of each words, appended by `Geometry::handlesOf()`, offered by `Object::shapeHandles()` and drawn by `SelectionChrome` |
+| change the brush or the dry brush | its strokes (`brushInk()`; `drybrushInk()`, the corners and the parts it follows from the outline model, `outline.*`, built by `outlineModel()` in `silhouette.cpp`) and their reach (`brushReach()`, `drybrushReach()`) in `styles.cpp`, along `EdgeWalk` and `smoothNoise()` (`edgewalk.*`; `loopedNoise()`, a period's worth round a whole loop); its numbers the sections `BrushParams`, `DrybrushParams` (`propertygroups.hpp`), their rows `k_brushRows`, `k_drybrushRows` (`styles.cpp`); its width is the line's stroke width |
+| change the flash | its strokes (`flashInk()`) in `styles.cpp`; a parameter is a member of the section `FlashParams` plus its line in its `fields()` (`propertygroups.hpp`), and its panel row in `k_flashRows` (`styles.cpp`), built by `SectionRows` (`properties/fieldrows.hpp`); its direction per shape is `flashStretch` in `shapes.cpp` |
+| add a line or a texture | a value in `StyleProperties::Line` (move `k_lastLine`) or `TextureProperties::Kind` (move `k_lastKind`) and an entry in `styles.cpp`'s table; a line's numbers a section (a struct with `fields()` and `section()`, a member of `StyleProperties` listed in its `sections()`), named in its entry's `sections`, its rows built by the Line panel; a texture's filter in its entry (`roughFilter()`), its numbers a section of `TextureProperties` likewise, its rows built by the Texture panel; a line reads its numbers, the outline model and a seed, never the composition |
 | add a tool | a row in `toolrail/toolregistry.cpp`; its page in `tooloptions/`, registered by the Editor (the stack asserts every tool has one) |
 | link a tool's options to an object's properties | `properties/propertygroupset.*` and the page's `prototype()` |
 | use the colour pair | `toolrail/colourpair.*`; it is read by the bucket (`canvas/canvasinput` → `ObjectController::applyColourAt`), written by the eyedropper (`canvas/sampling`), and read by the menu's Fill and Outline |

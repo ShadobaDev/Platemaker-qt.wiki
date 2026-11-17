@@ -12,20 +12,20 @@ The code is mostly in `widgets/workspacefolder/` and `mainwindow/workspace.cpp`;
 
 | layer | what it holds | where | written by |
 |---|---|---|---|
-| library record | uid, `assetPath`, `sha256`, `anchorInputUid`, `xFrac`/`yFrac`/`wFrac`, enabled, blend | `Chapter_002.platemaker.json` → `projectItems[].stripOverlays[]` | lib |
-| the asset | resolved artwork **plus** the editor's `pm:` parameters | `D:\Comic\overlays\ovl-<sha16>.svg` | GUI |
+| library record | uid, `assetPath`, `sha256`, `anchorInputUid`, `xFrac`/`yFrac`/`wFrac`, enabled, blend, and the GUI's `content` | `Chapter_002.platemaker.json` → `projectItems[].stripOverlays[]` | lib (the content: GUI, stored by lib) |
+| the asset | resolved artwork **derived from the content**, with a copy of it in `<pm:content>` | `D:\Comic\overlays\ovl-<sha16>.svg` | GUI |
 | an imported picture | the file as imported, byte for byte | `D:\Comic\overlays\art-<sha16>.<ext>` | GUI (copied, never rewritten) |
 
-**Two and not three**, because what a bubble *says* and what it *looks like* belong in one file. Holding
-shapes, fills, strokes and glyphs in a bespoke schema beside a bitmap is inventing a worse SVG; here the
-artwork every renderer can draw carries, in a private `pm:` namespace every renderer ignores, the
-parameters the editor re-solves from. Losing those attributes degrades a bubble to
+**What a bubble says lives with where it is.** The content (its shape, line, words) is saved in the workspace
+file beside the placement, so the two are saved, undone and packed together, and the asset is derived from
+it: lost, it is written again. The asset still carries a copy of the content in a private `pm:` namespace every
+renderer ignores, so an SVG of ours imported elsewhere comes back as a bubble; a file without it degrades to
 flat-but-still-rendering art rather than to nothing.
 
-**The GUI resolves a bubble's geometry; the library composites the file.** `Geometry` turns a record
+**The GUI resolves a bubble's geometry; the library composites the file.** `Geometry` turns a composition
 into paths — `silhouette()` and `textOutline()` — and everything that shows a bubble draws from them:
 
-- **Preview** — `BubbleObject` resolves the paths when its record changes and draws them on every
+- **Preview** — `BubbleObject` resolves the paths when its composition changes and draws them on every
   repaint (`Painter::paintPaths()`), so typing updates the strip with no file I/O at all.
 - **The file** — `Svg::write()` writes the same paths, the lettering as outlines, when an edit
   *settles* (the panel debounces typing by 300 ms; a drag reports on mouse release), never per
@@ -41,17 +41,17 @@ style is a filter is the exception (below).
 hash of the bytes about to be written (so identical bubbles share one file, matching the library's own
 dedup), and thereafter overwrites that same path. Naming every revision by its content instead would
 leave one file per settled edit — a dozen in a single lettering session. Undo does not need them: an
-overlay step's `OverlayState` carries the complete authoring record, and `restoreOverlayState()` calls
-`Project::rewriteOverlayAssets()` to re-emit the files of the overlays the step changed (and any whose
-file is missing) from the restored records — not every bubble, since re-emitting re-outlines the lettering
+lettering step's `OverlayState` carries the complete authoring composition, and `restoreOverlayState()` calls
+`Project::rewriteOverlayAssets()` to re-emit the files of the overlays whose composition the step changed (and
+any whose file is missing) from the restored compositions — not every bubble, since re-emitting re-outlines the lettering
 and a bubble whose font is not installed would be re-set in a stand-in. An overlay sharing a path
 with another (`addOverlay()` dedups identical content at creation) forks to a fresh file rather than
 re-lettering its twin. A lettered picture is the exception: its wrapper is named by content on every
 write, so each settled edit to its words leaves a new `ovl-*.svg`.
 
-A text or styling edit therefore rewrites the asset **and** the record's `sha256`; a move or a reorder
+A text or styling edit therefore rewrites the asset **and** the composition's `sha256`; a move or a reorder
 rewrites neither, only the placement. `Project::applyOverlays()` re-emits exactly the overlays whose
-authoring record actually changed.
+composition actually changed.
 
 **A bubble with a filter is previewed by the library.** A texture (Rough) and a blurred shadow are SVG
 filters, which Qt cannot draw (`Geometry::hasFilter()`), so `ObjectController` rasterises the bubble's document with the render's own
@@ -136,10 +136,10 @@ so the new workspace references only its own folder and the old one can be moved
 deleted without breaking it.
 
 - `collectOverlayFiles()` (`widgets/workspacefolder/`) also carries **the picture behind a lettered
-  picture** — named only by its record's `artwork`, beside the generated wrapper, so following
+  picture** — named only by its composition's `artwork`, beside the generated wrapper, so following
   `assetPath` alone would leave it behind.
 - A name already taken by a *different* file in the target is never overwritten: an overlay's own
-  file is copied under its content hash instead; a picture, whose name its record depends on, fails
+  file is copied under its content hash instead; a picture, whose name its composition depends on, fails
   the Save As outright.
 - **All or nothing.** Every file is copied before the model changes; a failure names the file and
   leaves the workspace exactly where it was.
@@ -149,7 +149,7 @@ deleted without breaking it.
 - **Undo follows.** A history step recorded before the Save As still names the old folder, so
   `Project::restoreOverlayState()` runs the same collect before restoring it — undo never points the
   workspace back at the old folder, nor writes into it through `rewriteOverlayAssets()`. A balloon
-  whose file is missing is pointed at the new folder anyway and regenerated there from its record.
+  whose file is missing is pointed at the new folder anyway and regenerated there from its composition.
 
 ## Nothing is deleted mid-session; the sweep runs at open
 
@@ -182,23 +182,23 @@ saved file still points to.
 Outlining text goes through `QFont`, which substitutes a stand-in for a family that is not
 installed — silently, every time.
 
-- **The record keeps the family it was meant to have.** `TextEditor` writes a family only when the
-  artist picks one; the file's `pm:fontFamily` is always that.
+- **The composition keeps the family it was meant to have.** `TextEditor` writes a family only when the
+  artist picks one; the content's `fontFamily` is always that.
 - **A file always names a font.** An empty family is written as the application's own default
   (`Geometry::defaultFamily()` — Segoe UI on Windows 11), never as whatever the platform happens to
   substitute (Tahoma on Windows), so "no font chosen" and "the chosen font is missing" read
   identically as a missing font on a machine with a different default. Presets keep an empty family —
   a preset that picks no font means *the default*, wherever it is used.
-- **A stand-in bake says so.** When the record's family is not available, `Svg::write()` also
-  writes `pm:fontFallback` naming the family Qt actually used (`QFontInfo`) — without it, a stand-in
-  bake and a real one would carry the same `pm:fontFamily` and be indistinguishable.
+- **A stand-in bake says so.** When the composition's family is not available, `Svg::write()` also
+  writes `pm:fontFallback` on the file's `<pm:content>`, naming the family Qt actually used (`QFontInfo`) —
+  without it, a stand-in bake and a real one would carry the same `fontFamily` and be indistinguishable.
 - **Only what a step changed is re-emitted.** `rewriteOverlayAssets(uids)` takes the uids an undo
   step actually touched, plus any overlay whose file is missing — re-emitting every bubble on every
   undo used to re-set the lettering of bubbles the step never touched.
 - **Healed at open**, before the sweep, with the folder held: `MainWindow::healFontFallbacks()`
-  re-writes, from its record, every file carrying `pm:fontFallback` whose font is now available —
+  re-writes, from its composition, every file carrying `pm:fontFallback` whose font is now available —
   installed, or brought by the workspace — updates its hash and marks the workspace modified; saving
-  is still the artist's call. This is not an undo step; it repairs a file to match what its record
+  is still the artist's call. This is not an undo step; it repairs a file to match what its composition
   already says. It runs before the sweep because a lettered picture's re-set wrapper gets a new name,
   leaving the old one unused.
 - **Reported as a condition, not per edit.** Each project with lettering in a missing font carries a
@@ -227,7 +227,7 @@ rights.
   no watcher for it. A file that will not load is named in the Action log.
 - **`ObjectController` listens to `QGuiApplication::fontDatabaseChanged`** (emitted synchronously by
   `add`/`removeApplicationFont()`) and rebuilds every bubble's outline and rasterisation, so adding
-  or removing a font changes what is drawn without touching any record.
+  or removing a font changes what is drawn without touching any composition.
 
 *Tools → Fonts…* (`mainwindow/fonts.cpp`, `MainWindow::onFonts()`) is the one dialog onto all of
 this:
@@ -268,7 +268,7 @@ put them; the library knows none of them by name. Only files from *outside* the 
 in: pages under `inputs/`, anything else under `external/`. An unpacked package is therefore the GUI's
 own layout again. The GUI then appends what the model alone cannot name:
 
-- **the picture behind every lettered picture**, beside its wrapper, under the name its own record
+- **the picture behind every lettered picture**, beside its wrapper, under the name its own composition
   gives it (the same rule `collectOverlayFiles()` already follows for *Save As*);
 - **fonts**: the workspace's `fonts/` folder whole, plus — for every family a bubble names
   explicitly — the installed files of every style of it (`installedFontFiles()`, via DirectWrite on
@@ -277,7 +277,7 @@ own layout again. The GUI then appends what the model alone cannot name:
   family — because Qt lists a font by its Win32 family, which DirectWrite's own lookup does not know
   (measured: Wieynk Fraktur's five files share the Win32 family "Wieynk Fraktur", which DirectWrite
   splits into "WieynkFraktur", "WieynkFrakturZier", …). The
-  platform default (a record with an empty family) is **never** packed: it was not chosen, so a
+  platform default (a composition with an empty family) is **never** packed: it was not chosen, so a
   machine without it is already handled by the missing-fonts advisory.
 
 **Nothing is blocked; gaps are declared.** Before a byte is written, whatever cannot go in —

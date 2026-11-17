@@ -112,7 +112,7 @@ Two rules hold the threading model together:
 
 ## Signals and slots
 
-Slots that respond to a control are named for the event: `onAddFiles()`, `onRenderClicked()`,
+Slots that respond to a control are named for the event: `onAddFiles()`, `onSaveClicked()`,
 `onOutputProfileChanged()`. Signals are named for what happened, in the past tense:
 `projectModified()`, `sliceSaved()`, `renderToggleRequested()`.
 

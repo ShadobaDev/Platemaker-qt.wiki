@@ -67,10 +67,10 @@ choose to keep them. It moves the first mention of the problem to the moment tha
 Both ways of removing inputs — *Clear* and the tile menu's *Remove* — go through one
 `Project::removeInputs()`, so neither can forget to ask.
 
-**Removing with the objects is one undo step**, though underneath it is two kinds of edit on the
-project's one history: the pages are a project step and the lettering an overlay step. A
-`QUndoStack` macro groups them, so one Ctrl+Z puts back both, in the right order — lettering first,
-then the pages, whose restore lifts the overlays out and puts back the ones just restored.
+**Removing with the objects is one undo step**, though underneath it is two scopes on the project's one
+history: the pages are the Project scope and the objects the Lettering scope. Both edits run inside one
+`History::edit()`, which makes them one step, so one Ctrl+Z puts back both, in the right order — lettering
+first, then the pages, whose restore keeps the overlays just restored.
 
 **Afterwards**, the objects are unanchored and there are two ways back:
 

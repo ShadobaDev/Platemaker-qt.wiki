@@ -21,10 +21,14 @@ there is exactly one and it can be emptied but not removed.
 ## The structs
 
 ```cpp
-struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; qreal cornerRadius;
-                         QList<ShapeNode> nodes; int lobes, lobeSize, bow, bowIrregularity;
+struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; CornerParams corner;
+                         QList<ShapeNode> nodes; CloudParams cloud; BowParams bow;
                          enum class Edge { None, Zigzag, Wave, Scallop, Spike }; Edge edge;
-                         qreal edgePitch, edgeDepth; int edgeIrregularity; };
+                         EdgeParams teeth; };   // sections: a family reads its own
+struct CornerParams    { qreal radius; };                  // key cornerRadius
+struct CloudParams     { int lobes, lobeSize; };           // keys lobes, lobeSize
+struct BowParams       { int depth, irregularity; };       // keys bow, bowIrregularity
+struct EdgeParams      { qreal pitch, depth; int irregularity; };   // keys edgePitch, …
 struct Paint           { QColor colour; enum class Kind { Solid, Dots, Lines, Grid }; Kind kind;
                          QColor second; qreal spacing, size; int angle;
                          qreal fadeLeftFrom, fadeLeftTo, …, fadeBottomTo;
@@ -32,32 +36,37 @@ struct Paint           { QColor colour; enum class Kind { Solid, Dots, Lines, Gr
 struct SkinProperties  { Paint fill; };
 struct StyleProperties { enum class Line { Clean, Flash, Brush, Drybrush, Dashed, Multi, Sketch,
                                              DryInk, Explosion }; Line line; Paint stroke;
-                         int strokeWidth; qreal flashOuterPitch, …; int flashOuterPitchJitter, …,
-                         flashCoreStretch; int brushStrokes, …; qreal brushDrift;
-                         int drybrushCore, drybrushBristles, drybrushDryness;
-                         qreal dashLength, dashGap; int multiLines; qreal multiGap, multiWidth;
-                         qreal sketchLength, …; bool sketchClockwise; int sketchBlots;
-                         qreal dryInkGrain; int dryInkWear, dryInkCore; };   // a line reads only its own
-struct TextureProperties { enum class Kind { None, Rough }; Kind kind; qreal roughFrequency, …;
-                           int roughOctaves; };
+                         int strokeWidth; FlashParams flash; BrushParams brush;
+                         DrybrushParams drybrush; DashParams dash; MultiParams multi;
+                         SketchParams sketch; DryInkParams dryInk; };   // sections: a line reads its own
+struct FlashParams     { qreal outerPitch, …; int outerPitchJitter, …, coreStretch; };   // keys flashOuterPitch, …
+                       // likewise BrushParams, DrybrushParams, DashParams, MultiParams, SketchParams, DryInkParams
+struct TextureProperties { enum class Kind { None, Rough }; Kind kind; RoughParams rough; };
+struct RoughParams     { qreal frequency; int octaves; qreal displacement, blur; bool fill; };   // keys roughFrequency, …
 struct Shadow           { bool on; qreal spread, x, y, softness; };   // a sub-group, its Paint beside it
 struct EffectProperties { Shadow shadow; Paint shadowFill; };
-struct TextProperties  { QString body, family; int pixelSize; bool bold; int align; Paint fill;
-                         int lineSpacing, paddingSide, paddingTop; Paint outline; qreal outlineWidth;
-                         Shadow shadow; Paint shadowFill; };
-struct TailLook        { enum class Style { Plain, Circles }; Style style; int circles; qreal pitch, offset;
-                         enum class Tip { Sharp, Round, Cut }; Tip tip; int tipWidth;   // a Plain tail's end
-                         int breaks, jog; bool clockwise; };                         // and its zigzag
+struct TextProperties  { QString body, family; int pixelSize; bool bold, italic; int align, valign; Paint fill;
+                         int lineSpacing; Paint outline; qreal outlineWidth;
+                         Shadow shadow; Paint shadowFill;
+                         QList<TextRun> runs; };   // not a field: the words' own, like the body
+struct TailLook        { enum class Style { Plain, Circles }; Style style; CirclesParams circles;
+                         enum class Tip { Sharp, Round, Cut }; Tip tip; EndParams end;   // a Plain tail's end
+                         BreakParams breaks; };                                  // and its zigzag
+struct CirclesParams   { int count; qreal pitch, offset; };          // sections, kept whatever the style
+struct EndParams       { int width; };
+struct BreakParams     { int count, jog; bool clockwise; };
 struct Tail            { QPointF tip; qreal baseWidth, bend; TailLook look; };
 struct TailsProperties { QList<Tail> items; TailLook nextLook; };   // nextLook: the look picked last, for Add tail
 struct TailProperties  { int index; Tail tail; };   // one tail, the group of a selected tail object
 ```
 
-`ObjectRecord` composes them, and keeps aliases for the enums that live in their groups (`Shape`, `Edge`,
-`Pattern`, `Line`, `Texture`), so `ObjectRecord::Line::Flash` reads as before.
+A composition's elements hold them (`composition.hpp`): a balloon's `BalloonStyle` the line, the fill, the
+texture, the effects and the next tail's look; each body its shape; the words their lettering. Every group has
+`from(const Composition&)` and `applyTo(Composition&)`, which address the balloon, its first body and the first
+words; a balloon's group writes nothing to an object with no balloon.
 
-**Two properties belong to no group**, which is what stops a preset copying them: `box`, which belongs
-to the object rather than to its look, and `styleSeed`, minted the first time a balloon is styled (`topUpStyleSeed()`)
+**Two properties belong to no group**, which is what stops a preset copying them: the size, which belongs
+to the object rather than to its look, and the seed, minted the first time a balloon is styled (`topUpStyleSeed()`)
 and kept from then on. A seed inside `StyleProperties` would be written by every applyTo(), and a
 chapter of rough balloons would wear one repeated wobble; a balloon with no style has no wobble to seed.
 
@@ -73,8 +82,8 @@ panel.
 
 ### What it cost
 
-- **Nothing in the file format.** The SVG and the JSON snapshot read and write the same attribute names
-  as before the groups existed; `recordsvg.cpp` reaches them through the groups.
+- **Nothing in the file format.** The content reads and writes each field under the key it had before the
+  groups existed.
 
 ### Every field listed once
 
@@ -102,23 +111,28 @@ a field through `Fields::at()`, which takes a plain member or a `Fields::Nested`
 nested ones, which `PaintRows` and `ShadowRows` show (each a `FieldRows` over the sub-group's own plain
 keys).
 
-Three things are walks over that list, each written once: the group's `operator==`
-(`Fields::equal()`, `fields.hpp`), its keys in the undo snapshot's JSON (`writeJson()`/`readJson()`,
-`objectrecord.cpp`), and its `pm:` attributes (`groupAttrs()`/`readGroup()`, `recordsvg.cpp`). So a new
+Two things are walks over that list, each written once: the group's `operator==` (`Fields::equal()`,
+`fields.hpp`) and its part of the object's **content** (`groupToJson()`/`groupFromJson()`,
+`composition.cpp`), the JSON the workspace keeps with the overlay and the SVG copies, and a preset. So a new
 property is one line in its group's list, and it cannot be saved without being compared, or compared
 without being saved.
 
-- **The key is the persisted name**, the same in the JSON and the SVG. It may differ from the member:
-  `TextProperties` saves `body`, `family`, `pixelSize` and `colour` as `text`, `fontFamily`, `fontSize`
-  and `textColour`, the names the files already used. A key never changes once a file carries it.
-- **What is not a group of scalars is written by hand**: the box, the tails, the artwork's file name and
-  the style seed. So is `pm:fontFallback`, which says what the lettering was set in rather than being a
-  property, and the family a file records (`fileFontFamily()`), which is the default's real name where
-  the record says "the default".
-- **The walk sets the order** of the `pm:` attributes, group by group: Shape, then the record's box
-  and tails, Text, Skin, Style, Texture, Effects, and the seed. XML gives the order no meaning.
+- **The content is the composition's: an element an object, a group an object in it** (the balloon's `style`
+  — `line`, `fill`, `texture`, `effects`, `nextTail` —, its `bodies` each with its `shape`, and its `tails`; the
+  `words` each with its `text`), **and a section an object inside its group**, under its name (`flash`, `corner`…). A
+  section's number is left out while it is its default, and a reader takes the default for a key it does not
+  find; every other field is written whatever its value, so a file always says what kind of balloon it is.
+- **The key is the persisted name.** It may differ from the member: `TextProperties` saves `body`, `family`,
+  `pixelSize` and `colour` as `text`, `fontFamily`, `fontSize` and `textColour`. A section's name and its
+  group's keys are one namespace: two equal would overwrite each other (the edge's section is `teeth`, its kind
+  `edge`).
+- **What is not a group of scalars is written by hand**: ids and links (a tail's `root`, the words' `seat`),
+  places and sizes, the tails, the picture's file name and the seed, and the family a file records (`fileFontFamily()`), which is the default's real name where
+  the words say "the default". `pm:fontFallback`, which says what a file's lettering was set in rather than
+  being a property, is the file's, on its `<pm:content>`.
 - `Fields.EveryFieldIsComparedAndSaved` changes each field on its own and checks it breaks equality and
-  comes back from both files; `Fields.EveryKeyIsUnique` checks no two fields share a key.
+  comes back from the content and the SVG; `Fields.EveryKeyIsUnique` checks no two fields share a key (the old
+  attributes are one flat namespace).
 - It was the **enabling** change: multi-selection, presets, conversion and the ownership tests all reduce
   to *copy this group*, which is only expressible once a group is a thing.
 
@@ -133,10 +147,10 @@ One group owns each property. Nothing else may write it.
 | *Compositing* | mute, blend — on the overlay, no editor | every placed object |
 | **Shape** | `shape` | bubbles |
 | **Skin** (the *Fill* section) | its Paint: `fill`, `fillKind`, `fillSecond`, `fillSpacing`, `fillSize`, `fillAngle`, `fillFade…` | objects with a silhouette |
-| **Style** (the *Line* section) | `line`, `stroke`, `strokeWidth`, `flash…`, `brush…`, `drybrush…` — **not the seed** | objects with a silhouette |
+| **Style** (the *Line* section) | `line`, `stroke`, `strokeWidth`, and every line's section (`flash…`, `brush…`, `drybrush…`, …) — **not the seed** | objects with a silhouette |
 | **Texture** | `texture`, `rough…` | objects with a silhouette |
 | **Effects** | `shadow…` | objects with a silhouette |
-| **Text** | text, family, size, bold, align, colour | every kind: balloons, standalone lettering, pictures |
+| **Text** | text, family, size, bold, italic, align (across and up and down), colour; the runs | every kind: balloons, standalone lettering, pictures (each words its own) |
 | **Tail** | the list — how many, and each tail's values when one is added | bubbles |
 | **TailItem** | `tip`, `baseWidth`, `bend` of one tail, by index | each tail object |
 | **Colour correction** | curves, brightness/contrast, saturation | the strip |
@@ -145,9 +159,10 @@ One group owns each property. Nothing else may write it.
 Three of these rows are decisions rather than bookkeeping:
 
 - **Placement, Size and Compositing belong to the object, not to its look.** They live on the overlay
-  (`StripOverlay`), never in the record, so no editor writes them and no preset carries them. The enum
-  keeps their names (`propertygroup.hpp`) only because a section's number is persisted. Blend and an
-  imported picture's scale are rows in OBJECT STATE that act on the overlay.
+  (`StripOverlay`), never in the composition, so no editor writes them and no preset carries them. The enum
+  keeps their names (`propertygroup.hpp`) only because a section's number is persisted. Blend is a row in
+  OBJECT STATE that acts on the overlay; an imported picture's size, a percentage of its file's, is a row
+  that sets its composition's size.
 - **Text colour belongs to Text, not Skin.** Editing a balloon's frame does not edit its lettering, so
   the colour tool's two swatches are fill and stroke.
 - **The style seed belongs to no editor.** It is set once when an object is placed and seeds the
@@ -165,24 +180,24 @@ whose balloon and lettering are both black, with only the letters' outline in vi
   joins and caps, then the glyph is filled on top, so the letterform keeps the weight its typeface was
   drawn with. That is the comic-lettering convention, and it is one extra stroke over a path the painter
   already caches.
-- **One place per output draws it**, with the letters: `Painter::paintLettering()` (a balloon and a
-  lettered picture alike) and `letteringElements()` in `recordsvg.cpp`, whose pattern, if any, is
-  `pm-text-outline` in the `<defs>`.
+- **One place draws it**, with the letters: `Render::lettering()`, which the painter plays and `Svg::write()`
+  writes (a balloon and a lettered picture alike); its pattern, if any, is `pm-text-outline` in the `<defs>`
+  (`pm-text-outline-2` for the second words of a composition, and so on).
 - **In the SVG it is two draws — stroked, then filled — not `paint-order`.** The render goes through
   librsvg; correctness there outranks elegance.
 - **The bounds and the hit test grow by it**: `boundsOf()` widens the lettering's rectangle by the width,
   and `partAt()` answers *Text* on the band.
-- **It joins presets with no code.** Presets persist by dropping the content keys from the record's
-  JSON, precisely so a new styling field is not listed twice.
+- **It joins presets with no code.** A preset's lettering is the `TextProperties` group, saved by the same
+  walk, so a new lettering field is not listed twice.
 - **The letters' shadow** is the balloon's `Shadow` and its Paint (`TextProperties::shadow`,
   `shadowFill`, keys `textShadow…`), cast by the letters with their outline: `textShadowOf()`
   (`lettering.cpp`) grows them by the outline's width and the spread together and hands that to the
   shared `shadowOf()`. A shadow is never a union of its caster and its band (a union of a line of
   lettering took a second and a half): `shadowOf()` returns `ShadowPaths`, the caster moved and how far
-  it grows, drawn as the body and a round stroke `2 × grow` wide in one layer (the painter's
-  `drawInLayer()`) or one group (the SVG's `shadowElements()`), opaque, given the shadow's alpha once. A
-  fading halftone measures from the caster and adds the spread. Drawn first in the lettering's two functions (the painter's `paintShadow()` is the
-  balloon's too), written with its own `pm-text-shadow` blur and `pm-text-shadow-fill` pattern; a soft one
+  it grows, drawn as the body and a round stroke `2 × grow` wide in one group (`shadowItems()`,
+  `renderlist.cpp`: the painter fills it in one layer, `drawInLayer()`, the SVG writes it as a `<g>`), opaque,
+  given the shadow's alpha once. A fading halftone measures from the caster and adds the spread. Drawn first in
+  `Render::lettering()` (`shadowItems()` is the balloon's too), written with its own `pm-text-shadow` blur and `pm-text-shadow-fill` pattern; a soft one
   makes `hasFilter()` true, so the balloon previews through the library; its reach joins `boundsOf()`.
   Solid at offset 0 it is the second outline, soft at offset 0 the glow: no effect of its own for either.
   Its rows are the balloon's, `ShadowRows<TextProperties>`.
@@ -192,13 +207,22 @@ whose balloon and lettering are both black, with only the letters' outline in vi
   *Colour* is a `PaintRows`, as the Fill's is.
 - **Its rows** are the Text section's *Outline* (a `FieldRows` over `textOutlineWidth`) and a `PaintRows`
   over `outline`, shown once anything bound has one.
+- **Italic** (`italic`) works as `bold` does; the content writes it only when set, so a lettering without it is
+  the file it was.
+- **Runs** (`TextProperties::runs`, `TextRun`): stretches of the body in other lettering, each `{from, length}`
+  over its characters and whichever of the family, the size, bold, italic and the fill (a Paint) it overrides;
+  the outline, the shadow, the alignment and the line spacing stay the words'. Not a field: like the body they
+  are the words' own, never a preset's (a preset clears them with the body, and applying one keeps the object's).
+  Saved as `runs`, an array of objects under the lettering's keys (`fontFamily`, `fontSize`, `bold`, `italic`)
+  and `fill`, an object of the Paint's own keys; only when there are some. `tidyRuns()` keeps them in order,
+  within the body, without overlaps, overrides equal to the words' own or neighbours alike, on reading.
 
 ## The write contract
 
 ```cpp
 class PropertyGroupEditor : public QWidget {
 public:
-    using Subjects = QList<const ObjectRecord*>;
+    using Subjects = QList<const Composition*>;
 
     virtual PropertyGroup group() const = 0;
 
@@ -206,13 +230,13 @@ public:
     virtual void bind(const Subjects& subjects) = 0;
 
     //! Write ONLY this group's properties into `target`. The single write path.
-    virtual void applyTo(ObjectRecord& target) const = 0;
+    virtual void applyTo(Composition& target) const = 0;
 
     //! Only what the artist touched since bind() — the multi-selection write path.
-    virtual void applyEditedTo(ObjectRecord& target) const;
+    virtual void applyEditedTo(Composition& target) const;
 
     //! The single-subject case.
-    void bindOne(const ObjectRecord& subject);
+    void bindOne(const Composition& subject);
 
 signals:
     void changed();    //!< continuous — live preview, no history step
@@ -224,12 +248,12 @@ The write path, in outline:
 
 ```cpp
 // OBJECT STATE, on any control change (ObjectState::onControlChanged)
-for (ObjectRecord& r : boundRecords)              // the records it was bound to, re-read
+for (Composition& r : boundObjects)              // the objects it was bound to, re-read
     for (editor : the groups r carries)
         editor->applyEditedTo(r);                 // only this group, only what was touched
-emit changed(records) or committed(records);      // live preview, or one history step
+emit changed(compositions) or committed(compositions);      // live preview, or one history step
 
-// ObjectController::applyPanelRecords: onto the objects it was bound to (m_panelSubjects);
+// PanelBinder::applyEdits: onto the objects it was bound to (subjects());
 // a commit leaves as overlaysCommitted → MainWindow → one undo step
 ```
 
@@ -246,7 +270,7 @@ group to the objects that carry it: the skin group to the shaped ones, the lette
 them. That is what a **role** is, built rather than described.
 
 **Reading the target is allowed; writing outside the group is not.** `TailListEditor::applyTo()` reads
-the shape, because a shapeless record has nothing to grow a tail from, and still writes only the tails.
+the shape, because an object with no balloon has nothing to grow a tail from, and still writes only the tails.
 `TailEditor::applyTo()` reads its tail's tip, so a spin box cannot undo a drag made since, and writes only
 that tail. One level down, **`TailProperties`** is one tail by index: its `applyTo()` writes that tail and
 no other, and an index the balloon no longer has writes nothing, so a deleted tail cannot come back.
@@ -254,7 +278,7 @@ no other, and an index the balloon no longer has writes nothing, so a deleted ta
 One ordering rule follows from that, and it is the only one: **apply Shape before Tails.** Nothing else
 among the groups can collide, because no property has two owners.
 
-The second guarantee is the one that matters in practice: an editor holding a copy of the whole record
+The second guarantee is the one that matters in practice: an editor holding a copy of the whole composition
 would write back stale values for properties it never touched — a canvas resize during an edit being the
 obvious way in.
 
@@ -318,8 +342,9 @@ This is the same reconcile-by-key the editor already does for scene items by uid
 
 ## Presets
 
-A preset is a **set of group values**: `{Shape, Skin, Style, Texture, Effects, Text minus its content}` — everything a
-balloon *is*, minus everything it *says*. It populates those groups and nothing is locked afterwards;
+A preset is a **balloon and a lettering**: the balloon's shape and its style (`BalloonStyle`: Style, Skin,
+Texture, Effects, the next tail's look), absent for a text preset, and the Text group minus its words —
+everything a balloon *is*, minus everything it *says*. It populates those groups and nothing is locked afterwards;
 see [[Object state and tool options|Development-Strip-Editor-Panels]] for the badge that reports whether
 the values are still the preset's.
 
@@ -345,7 +370,7 @@ It catches exactly the class of bug that has shipped three times in this editor 
 field that was not its own. It needs one small CMake target and the discipline of keeping L1 free of
 `QWidget` — and it was written with the first group, when it was one test rather than nine. There are
 87 now, in seven files: the property groups (one per group, the two colour groups' boundary, the seed,
-the file format and its golden render, conversion and import, which groups a record carries, the shapes,
+the file format and its golden render, conversion and import, which groups a composition carries, the shapes,
 lines and effects), presets, colour adjustments, resizing, fitting the lettering, and the workspace
 folder and its lock.
 

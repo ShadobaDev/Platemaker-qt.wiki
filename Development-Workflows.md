@@ -14,7 +14,7 @@ File → Open workspace…  (or Open recent ▸)
                                                  Recycle Bin), or cancel and keep what is open
       WorkspaceSerializer::load(path)
       register the workspace's own fonts/
-      read the authoring records back from the overlay SVGs (Svg::readOverlays())
+      read the compositions back from the overlay SVGs (Svg::readOverlays())
       populate the workspace panel (project list)
   → next event-loop pass: repair notice, stale-canvas warning,
                           then, with the folder held: healFontFallbacks(), sweepWorkspaceFolder()

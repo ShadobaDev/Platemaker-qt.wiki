@@ -3,10 +3,14 @@
 The two panels that used to be one, the tree that used to be a list, and the rule that keeps them from
 becoming the same thing again.
 
-> **Status — built; the OBJECT STACK nests the strip's pages and a bubble's tails.** `ObjectState`,
+> **Status — built; the OBJECT STACK nests the strip's pages and a bubble's words and tails.** `ObjectState`,
 > `StripState`, `BubbleToolOptions`, `PresetStore` and the tree exist; the strip is pinned last with its
-> pages under it, and a bubble's tails under it. A bubble's text gets **no** row: it is a property group.
-> A selected tail shows only its own section in OBJECT STATE — width, bend, *Delete tail*. See
+> pages under it, and a bubble's words (*Words n*, an **Aa** glyph) and tails under it, a lettered picture's
+> words too; a text object is its one words and gets none. A words row picks those words alone
+> (`ObjectController::selectWords()`); with one words left, *Delete words* is not offered.
+> A selected tail shows only its own section in OBJECT STATE — width, bend, *Delete tail*; picked words show
+> only the Text section, for them alone, and *Delete words*. An object with several words edits their lettering
+> in its Text section as a set's (what was touched goes to every words; no text box). See
 > [[the framework overview|Development-Strip-Editor]]; where each lives in the code, the
 > [[code map|Development-Strip-Editor-Code-Map]].
 
@@ -36,20 +40,21 @@ disclosure arrow over a content widget, rather than a checkable `QGroupBox`, who
 
 - **Under the sections, past one rule:** the shape's parameters (corner radius, lobes, edge —
   `ShapeEditor::parameters()`, shown with the *Shape* section while its tiles stay in it), then the
-  overlay's own rows (a picture's size, blend), then the actions (*Fit to text*, *Fix padding*,
-  *Delete*).
+  overlay's own rows (a picture's size, blend), then the actions (*Fit to text*, *Add words* for a balloon
+  or a picture, *Delete* — *Delete tail*, *Delete words* for those).
 - **One column of fields.** Every form in the panel, in a section or under them, has its labels as wide
   as the widest (less a section's indent, `CollapsibleSection::k_contentIndent`), so every field starts
   at one place whichever rows show (`alignLabels()`, once, after the panel is built).
 - **Collapsed by default.** Expanding is manual and the state persists across selection changes of the
   same kind, because the editors are updated in place rather than rebuilt.
-- **The breadcrumb is the whole answer to "what am I editing"** — `strip / bubble#7 / tail#2`, or
-  `3 objects` with the list on hover.
+- **The header names the subject** — *Bubble*, *Text*, a picture's file, *Tail n*, *Words n*, *N tails* or
+  *N objects* — and, after it, the chip of the preset the object was made from.
 - **Empty is a legitimate state.** Nothing selected, or a selection with no roles in common, shows a
   short line saying so. It is not hidden and the panel does not become something else. A multi-selection
   reads *N objects* and shows the union of its sections — see [Selection](#selection), below.
 - **Mixed values** are shown as `Mixed` rather than as one object's value standing in for all. It
-  appears only with several objects selected, on a control whose value differs between them. It is
+  appears with several objects (or tails, or words) bound, on a control whose value differs between them, and
+  on the Text section's lettering rows for letters selected in the text box that differ. It is
   not a value: setting the control gives that one property to every selected object that has it, and
   the control cannot be put back to `Mixed`. **Undo** brings the differing values back.
 
@@ -109,7 +114,7 @@ different act and has its own place: *Apply preset ▸* on the object's context 
 `PresetStore::applied()`, the one function that knows what a preset does not carry — the lettering, the
 box, the tails and the style seed all survive.
 
-The picker names what the next object is made from: *No preset* — the default, `ObjectRecord`'s own
+The picker names what the next object is made from: *No preset* — the default, a default `BubblePreset`'s
 values, which is not a preset and is not listed — or a preset. A row changed in TOOL OPTIONS is laid over
 it and the picker keeps the name; picking again starts over from it. Presets are saved from an object
 (*Save as preset…*), not here; *⋯ → Delete preset* removes the picked one when it is the artist's own.
@@ -152,7 +157,7 @@ STATE's picker and *Apply preset ▸* the selection's kind (both, in two section
 *Manage presets* has a tab per kind (*Bubbles*, *Text*), the text tab showing only the lettering's editors;
 an *Artwork* tab would come with presets for artwork.
 
-**An object remembers the preset last applied to it** (`ObjectRecord::presetOrigin`: the preset's uid and
+**An object remembers the preset last applied to it** (`Composition::preset`: the preset's uid and
 its name then), set by applying one — drawing with it picked, *Apply preset ▸* — and by *Save as preset…* on
 the object it saved from. It is a hint of where the look came from, never a link: an edit to the object
 leaves it, and an edit to the preset changes no object. Similarity is not binary, so no comparison clears
@@ -173,6 +178,8 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 
 ```
 ▸ 🗨  "I don't know what's going on..." a bubble
+   Aa Words 1
+   Aa Words 2
    • Tail 1
    • Tail 2
 ▪ logo.svg                              imported artwork
@@ -183,28 +190,28 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 
 - **Top-level rows are z-ordered**, front at the top, and drag-reorderable. Composite order *is*
   z-order, in the GUI and in the library alike.
-- **Nesting is structural and is not reorderable** — a tail belongs to its balloon.
+- **Nesting is structural and is not reorderable** — words and a tail belong to their balloon.
 - **Everything is collapsed by default** and expands manually. Forty pages under the strip would
   otherwise be forty rows of noise.
 - **The Grade tool's TOOL OPTIONS page is an image editor's colour menu**: the adjustments listed, the chosen one's controls
   below, applied live to the selection. It can act on the strip only; with anything else selected it
   says why and offers *Select the strip*, and picked with nothing selected it selects the strip itself.
-- **Imported artwork is an `ArtworkObject`, not a bubble with nothing filled in.** *Import artwork…* copies
-  the file into `overlays/` as `art-<sha16>.<ext>` and registers it with a picture record — no authoring
+- **Imported artwork is an `PictureObject`, not a bubble with nothing filled in.** *Import artwork…* copies
+  the file into `overlays/` as `art-<sha16>.<ext>` and registers it with a picture composition — no authoring
   sidecar, so its drawing is not ours to re-type — but it is otherwise placed, moved, re-anchored, muted,
   resized, lettered and rendered like any other object, and OBJECT STATE shows it the same `ObjectState` panel as
-  everything else, gated by which property groups the record carries.
+  everything else, gated by which property groups the composition carries.
 
 Selecting a row, clicking the object on the canvas, and the breadcrumb in OBJECT STATE are three views of one
 selection and always agree.
 
 - **The object stack is a tree, and a way to pick existing objects rather than a structure of its own.**
-  Every row points at an object the editor already has — an overlay by uid, a page by input uid, a tail
-  by its bubble's uid and its index — and holds nothing else. Overlays are top level, front-most first,
-  each bubble with a *Tail N* row per tail; **the strip is pinned last with its pages nested under it**,
-  collapsed until opened. A bubble's text has no row: it is a property group, not an object.
+  Every row points at an object the editor already has — an overlay by uid, a page by input uid, words or a
+  tail by its object's uid and its element id — and holds nothing else. Overlays are top level, front-most
+  first, each bubble with a *Words N* row per words and a *Tail N* row per tail (a lettered picture with its
+  words' rows); **the strip is pinned last with its pages nested under it**, collapsed until opened.
   - **The strip and its pages are selectable subjects, not overlays.** `ObjectController::Subject` says
-    which kind of thing is selected — none, an overlay, a tail, the strip or a page — and selecting one lets go of
+    which kind of thing is selected — none, an overlay, a tail, words, the strip or a page — and selecting one lets go of
     every overlay through the same path an empty click takes. OBJECT STATE is a stack of two panels chosen by that
     subject: `ObjectState` for overlays, `StripState` for the strip and its pages.
   - **The strip** shows its page count, how many pages its grade skips, and the adjustments that grade
@@ -222,7 +229,7 @@ selection and always agree.
     colour and outlined in the palette's, so it survives both themes. There is no rendering and no library
     round-trip: the path is already geometry. The lettering is left out because the row's text *is* the
     lettering — the first `k_labelChars` characters of it. A shapeless object wears **Aa** (drawn as
-    outlines, so hinting cannot clip it), a tail row wears a tail, and imported artwork wears itself,
+    outlines, so hinting cannot clip it), and so does a words row; a tail row wears a tail, and imported artwork wears itself,
     scaled; the strip and its pages wear glyphs of their own, so no row is shorter than its neighbours.
     A tail's glyph is a curved sliver rather than a V, because the tree already draws a chevron beside it.
     Every glyph is drawn at the view's `devicePixelRatioF()` — drawing at one and letting the view scale up
@@ -261,7 +268,7 @@ selection and always agree.
   - **The strip and a page stay single, and so does a tail picked without Ctrl.** Picking one collapses
     the set: there is one strip, a page is a row of it, and a tail belongs to one balloon. With Ctrl a
     tail joins the set instead (below).
-  - **OBJECT STATE binds the whole set** through `setRecords()`: the sections shown are those at least one
+  - **OBJECT STATE binds the whole set** through `setCompositions()`: the sections shown are those at least one
     selected object carries, and a control whose value differs across the selection says **Mixed** rather
     than showing the first object's. Every control kind has a way to say it — a chequered swatch, a spin
     box using the value below its minimum with Qt's `specialValueText`, a combo with no current entry and
@@ -271,7 +278,20 @@ selection and always agree.
     row is *Mixed* and *touched* on its own.
   - **Shape and the tails are absent for a set, and so is the lettering's own text**: giving several
     objects one shape is a conversion, adding a tail to five balloons is five objects, and five balloons
-    do not share one line. The rest of the Text section — font, size, bold, alignment, colour — is there.
+    do not share one line. The rest of the Text section — font, size, bold, italic, alignment, colour — is
+    there; what is set for a set is each words' own whole, so it is taken off their runs (a run's fill stays).
+  - **The text box is a small word processor** (`TextEditor::showSelection()`). Letters selected are the font,
+    size, bold, italic and colour rows' subject: they show the selection's lettering (*Mixed* where its letters
+    differ; a *Mixed* size steps up from the least and down from the greatest, `MixedSpinBox`), and a change makes
+    or changes a run over it (`setOnSelection()`). Once the caret has been put in the box, the caret alone shows
+    the lettering of the letter before it, and a change is the lettering of the letters typed next
+    (`mergeCurrentCharFormat()`): nothing changes on the strip until one is. Select all, then change, sets the
+    words' own, as a run over the whole text is folded into them (`tidyRuns()`). The panel just bound, before the
+    caret is put in the box, edits the words' own and takes the field off every run (`clearFromRuns()`). The runs
+    ride on the letters as character format properties (`putRuns()`, read back by `fromBox()`), so typing carries
+    them along. The box shows each letter in its family, bold and italic, its size as a rank among the sizes in
+    use (one pixel apart from the box's own) and a run's colour, through a `QSyntaxHighlighter` (`lookOf()`): a
+    look, never in the document. A rebinding keeps the selection or the caret the subject.
   - **A role is which objects a group is bound to.** The skin editor is bound to the shaped objects only,
     so lettering with no balloon neither votes *Mixed* with a fill it never uses nor receives one.
   - **Writes are property-granular for a set**: `PropertyGroupEditor::applyEditedTo()` writes only what
@@ -313,7 +333,7 @@ selection and always agree.
   - **Blend is a property of every kind, so it is in OBJECT STATE as well as on the menu.** `BlendEditor`
     (`properties/`) is the one row a balloon, a piece of lettering and imported artwork all show —
     deliberately **not** a `PropertyGroupEditor`, because blend lives on `StripOverlay` rather than on
-    the authoring record: it belongs to the object, not to the drawing. A selection that disagrees
+    the composition: it belongs to the object, not to the drawing. A selection that disagrees
     shows *Mixed* (no current entry, a placeholder), exactly as a mixed swatch does. A selected tail
     has no row: its composite is its balloon's. The menu's tick and the row read **one** computation,
     `selectionBlend()`, so they cannot disagree.
@@ -323,24 +343,22 @@ selection and always agree.
   - **The colour entries spend the pair**: *Fill with primary colour* and *Outline with secondary colour*
     apply it to every selected object that has that role, exactly as the colour tool does when poured onto
     one — the menu is what makes the gesture discoverable. They read the pair and never write it.
-  - A line style that arrives on an object with no `styleSeed` gets one through `topUpStyleSeed()` — the
+  - A line style that arrives on an object with no seed gets one through `topUpStyleSeed()` — the
     one place that mints one, which `collect()`, a preset and a fresh placement all call.
   - **Save as preset…** stores the selected balloon's look through `PresetStore`, which is the one place
     that knows a preset carries no lettering.
   - **Convert to ▸ crosses the one boundary there is: Text or Balloon.** An object either has a
-    silhouette — to fill, to roughen, to grow tails from — or it has not, and that decides which
+    balloon — to fill, to roughen, to grow tails from — or it has not, and that decides which
     property groups it carries at all. *Which* silhouette is a property, so it is not in this menu; a
-    conversion to Balloon arrives at whatever TOOL OPTIONS' tiles are set to. The whole selection goes in one step, and an object already of that kind passes
+    conversion to Balloon arrives at the balloon TOOL OPTIONS shows, its tiles' shape in its style. The whole selection goes in one step, and an object already of that kind passes
     through untouched — including its place in the stack, since nothing in the conversion reorders
     anything. Select two texts and a balloon, convert to Balloon, and the balloon is simply not in the
     diff. The tick is on the kind, so any silhouette ticks *Balloon*, and only when the selection
     agrees — as Blend's does.
-    - **The carry-over needs no per-pair code.** Every kind is the same record, so a conversion writes
-      one property, and what the new kind cannot draw is **hidden rather than destroyed**: a converted
-      balloon's tails stay in its record — `hasTail()` is what decides they no longer count — and a
-      conversion back brings them with it. The one thing the artist is told is what stopped being
-      drawn.
-    - **A kind is something only an authored object has.** Imported artwork has no record to convert
+    - **What an object is, is what it has.** To text, the balloon goes, with its style and its tails
+      (`withoutBalloon()`): the words keep the size and the place its body had. Back to a balloon, it is a
+      new one, with no tail (`withBalloon()`). Undo brings the old one back.
+    - **A kind is something only an authored object has.** Imported artwork has no balloon to convert
       and a tail is not a kind of object, so a selection containing either can reach nothing and the
       menu is greyed. Every authored object can reach every shape, which is why the *intersection* the
       menu offers is, today, either all of them or none.

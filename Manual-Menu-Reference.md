@@ -39,7 +39,7 @@ profile links, output profile and directory) and workspace edits (rename a proje
 or delete canvas and output profiles; generate or delete templates).
 
 > Adding or removing a project is **not** undoable, and a render is never recorded. History goes
-> back 10 steps per timeline.
+> back 20 steps per timeline.
 
 ## View
 

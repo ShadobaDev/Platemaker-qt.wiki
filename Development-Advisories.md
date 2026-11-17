@@ -34,7 +34,7 @@ worth raising.
 > **Two conditions stand today.** *N objects unanchored*, an Error: an overlay whose anchor names no
 > page, or a page not in the input list; its action opens the strip editor with them picked out, its
 > resolution deletes them. *N fonts missing*, a Warning: lettering in a family this computer does not
-> have. The render is unaffected — the words are outlines in the file — but an edit would set them in a
+> have, in any words of an object or any run of them (`Geometry::fontFallback()`). The render is unaffected — the words are outlines in the file — but an edit would set them in a
 > stand-in; its action shows the objects, and it has no resolution. A third candidate — *a grade is
 > set but its render step is off* — was raised, built, and then **designed out**: the library dropped
 > `ColourCorrection::enabled`, so a grade that is not neutral always runs and a neutral one is no grade.
@@ -141,9 +141,9 @@ empty strip is chrome reporting that all is well, which nobody asked for.
 
 Events are therefore **not badges**. They go to the status bar's temporary message area —
 `showMessage(text, k_noticeMs)` — while badges live on the right through `addPermanentWidget()`. The
-lifetime question answers itself: a message expires, a badge is recomputed. One thing raises an event
-today: *Convert to ▸* hiding tails, which the strip editor reports as `noted()` and `MainWindow` shows.
-That is the whole mechanism; a thing that expires by itself has no registry to belong to.
+lifetime question answers itself: a message expires, a badge is recomputed. What raises one is the main
+window's own work — a font added, a package exported, unused files moved to the Recycle Bin. That is the
+whole mechanism; a thing that expires by itself has no registry to belong to.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐

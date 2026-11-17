@@ -57,7 +57,7 @@ controls ambiguous.
 Both own a **`PropertyGroupSet`** — the shape, skin, style and text editors, plus the only two rules about
 applying them: shape is written before tails (a tails editor reads it), and the style seed is topped up
 afterwards, since it belongs to no group. Written once, because both are the kind of rule that drifts
-when written twice — the seed as `topUpStyleSeed()`, beside the record rather than in the set, because
+when written twice — the seed as `topUpStyleSeed()`, beside the composition rather than in the set, because
 four writers need it and only one of them is a property group. **Tails are not in the set**, because the two panels edit different things: the next
 balloon has one tail to set up (`NextTailEditor`), an existing balloon has a list whose members are objects
 of their own (`TailListEditor`, `TailEditor`). Each panel hands its own to `collect()`, which keeps the
@@ -136,7 +136,7 @@ how it ended up a sliver).
   Tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
   **Pan** (a drag scrolls), **Colour correction** (the grade), **Bucket paint**, **Colour picker**,
   **Speech bubble**, **Artwork**, **Text**. **A row is a kind of object, not a value of one of its
-  properties**: Speech bubble and Text author the same record and differ in the one thing that is
+  properties**: Speech bubble and Text author the same composition and differ in the one thing that is
   structural — whether the object has a silhouette. So there is no Caption tool: a caption is one of
   the shape tiles, picked like every other, and a preset places one in a click.
   `dragMode` is a
@@ -145,12 +145,12 @@ how it ended up a sliver).
   object moves it under either. **The middle button scrolls under every tool** — implemented here rather
   than by the view, because Qt's hand-drag is the left button's. A tool decides what a *placement* creates; selecting, moving and resizing what is
   already there is available under every one of them ([[selection|Development-Strip-Editor-Panels]]).
-- **The rail is built from a table, and a tool is a record.** `StripEdit::tools()` holds one `Tool` per
+- **The rail is built from a table, and a tool is a composition.** `StripEdit::tools()` holds one `Tool` per
   rail entry — id, icon, tooltip, `ToolKind` (`Select`, `Pan`, `Create`, `Grade`, `Sample`, `Apply`), the shape a `Create` tool
   places, and which options page it shows — and the rail, the options stack, the drag mode and the cursor
   are all read off it. **A tool that reuses an existing `ToolKind` and options page is a row there and
   nothing else**; a new options page or `ToolKind` reaches the editor itself ([*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#extending-the-strip-editor)). A tool is stateless, so it needs
-  no object and no class per button; the record gains a hook the day a tool needs behaviour of its own.
+  no object and no class per button; the composition gains a hook the day a tool needs behaviour of its own.
   - A `Create` tool that fixes its shape (Text places none) says so in its row,
     and `BubbleToolOptions::prototype()` applies it over the artist's pick without disturbing it — which
     is why switching Text → Speech bubble brings back the shape chosen before. It is the one place that
@@ -221,8 +221,8 @@ how it ended up a sliver).
 ## What the columns hold
 
 - **Tool options** (bottom-left, under the rail) — a `QStackedWidget`, one page per *page* rather than
-  per tool: `GradeToolOptions` for Colour correction, `ArtworkToolOptions` for Artwork,
-  `BubbleToolOptions` for every tool that authors a lettered record (Speech bubble and Text), because
+  per tool: `GradeToolOptions` for Colour correction, `PictureToolOptions` for Artwork,
+  `BubbleToolOptions` for every tool that authors a lettered composition (Speech bubble and Text), because
   they author the same object ([[objects|Development-Strip-Editor-Objects]]) and two copies of those
   controls would drift. A tool with no options gets the hint page (above).
 - **Object stack** (right-bottom) — `ui->objectStack`, the overlays as a **stack**: row 0 is the front-most

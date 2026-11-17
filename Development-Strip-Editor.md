@@ -8,7 +8,7 @@ repository; this page is the why behind them. Where each part lives in the code 
 
 > **Status — built.** The property groups and their editors, the tool registry, both panels, the preset
 > store, one history per project, advisories, multi-selection with roles, and the object stack as a tree
-> whose rows include the strip, its pages and a bubble's tails.
+> whose rows include the strip, its pages and a bubble's words and tails.
 
 ## Why there is a framework at all
 
@@ -29,20 +29,22 @@ These five words are used precisely throughout this section.
 
 | Noun | Identity | Example |
 |---|---|---|
-| **Object** | a uid at top level, a local handle when nested | a bubble, imported artwork, the strip, a page, a tail |
-| **Property** | none — a field | `fill`, `fontPixelSize`, `bend` |
+| **Object** | a uid at top level, an element id when nested | a bubble, imported artwork, the strip, a page, a tail, words |
+| **Property** | none — a field | `fill`, `pixelSize`, `bend` |
 | **Property group** | a name and a struct | `SkinProperties`, `TextProperties`, `TailProperties` |
 | **Role** | a name, matched across kinds | *position*, *text colour*, *typeface* |
 | **Tool** | one rail entry; **stateless**, so it is a row in a table rather than a class | Select, Pan, Colour correction, Bucket paint, Colour picker, Speech bubble, Artwork, Text |
 | **Mode** | none — a state, not an entry | the default select/move state; view panning |
 | **Advisory** | a key | *“3 objects unanchored”* |
 
-There is **no separate type for a nested object**. A tail is an `Object` whose parent is a bubble; a
-page is an `Object` whose parent is the strip. Nesting is a position in the tree, not a kind of thing.
+There is **no separate type for a nested object**. A tail and words are elements of their object's
+composition (`Composition`), each with an id of its own; a page is a row of the strip. Nesting is a position in
+the tree, not a kind of thing.
 
 What separates a **nested object** from a **property group** is one test: *can there be several of it,
-and can one be deleted?* A tail can, so a tail is selected and deleted on its own. A fill colour cannot. A bubble's text cannot either: there is exactly one, and it can
-be emptied but not removed, so it is a group.
+and can one be deleted?* A tail can, so a tail is selected and deleted on its own. Words can too (all but the
+last), so they are picked on their own and get their own OBJECT STATE. A fill colour cannot, and neither can
+a words' lettering: there is exactly one per words, so it is a group.
 
 **Tools are stateless; objects carry state.** A tool that appears to remember something — the preset it
 will apply, the primary colour — is holding a *reference* to something stored elsewhere: the preset
@@ -131,22 +133,22 @@ tool, one property group, two bindings.
 
 ## Selection
 
-Selection is a **set of paths** — `strip/bubble#7/tail#2` — shown in three places at once and always
-agreeing: the tree row, the canvas chrome, and a breadcrumb at the top of OBJECT STATE. With several objects
-selected the breadcrumb reads `3 objects` and hovering lists them.
+Selection is `SelectionModel`'s (`objects/selection.*`): objects in pick order, tails by element id, words, the
+strip or a page — shown in three places at once and always agreeing: the tree row, the canvas chrome, and the
+header of OBJECT STATE, which names the subject (*Tail 2*, *Words 1*, *3 objects*).
 
-Canvas clicks select **outermost first**: click a bubble and you get the bubble; click again, or click a
-tail handle, and you get the tail.
+Canvas clicks select **outermost first**: click a bubble and you get the bubble; press a tail's handle and you
+get the tail; in a selected bubble with several words, press one's text and you get those words.
 
 **Selection belongs to the canvas, not to a tool.** Every object is selectable, movable and resizable
 under every tool — a tool decides what a *placement* creates, never whether what is already there can be
 touched. The one exception is an unanchored object, which is not on the strip and so has nothing to be
 selected on.
 
-Nested objects carry a **GUI-local handle**, never a workspace uid — uids belong to the library and a
-tail is not independently addressable there. A tail's handle is its **index**. Deleting tail 0
-renumbers tail 1, but nothing is left holding "tail 1": undo restores whole states, and a selection whose
-bubble changes its number of tails moves up to the bubble.
+Nested objects carry an **element id**, never a workspace uid — uids belong to the library and a tail is
+not independently addressable there. The id is the composition's own (`Composition::nextId`), so it survives
+the other tails or words being added or removed; a selection whose element is gone after an undo or a feed
+moves up to its object.
 
 ## Pages in this section
 
@@ -155,7 +157,7 @@ bubble changes its number of tails moves up to the bubble.
 | [Code map](Development-Strip-Editor-Code-Map) | Which folder holds which region, what may include what, how the parts talk |
 | [Property groups](Development-Strip-Editor-Properties) | The structs, ownership, roles, the write contract, the tests |
 | [Object state and tool options](Development-Strip-Editor-Panels) | What OBJECT STATE, TOOL OPTIONS and OBJECT STACK contain, presets and their badge |
-| [History and undo](Development-Strip-Editor-History) | One history per project, typed steps, dock attention |
+| [History and undo](Development-Strip-Editor-History) | One history per project, its scopes, dock attention |
 | [Advisories and badges](Development-Advisories) | The registry, the status bar, `widgets/badge/` |
 | [Inputs and anchoring](Development-Anchoring) | Replacing a page, unanchored objects, the render gate |
 

@@ -137,45 +137,46 @@ MainWindow
   └── m_workspace : Workspace          // loaded from .platemaker.json; the source of truth
   └── m_workspacePath : QString        // current file path
   └── m_dirty : bool                   // unsaved changes
-  └── m_overlayRecords : RecordStore   // parsed cache; the records live in the overlays SVGs
+  └── m_overlayCompositions : CompositionStore   // parsed cache of the overlays' content, as compositions
 
 Project (one per open project dock)
   └── m_workspace : Workspace&         // reference to MainWindow's workspace
   └── m_projectIndex : int             // index into m_workspace.projectItems
-  └── m_records : ObjectRecord::Map        // this project's slice of the store
+  └── m_compositions : Composition::Map         // this project's slice of the store
   └── m_workspacePath : QString        // overlays/ lives beside this file
 ```
 
-**Bubble authoring records are a cache, not a store.** What a bubble *says* — shape, text, font, colours
-— is information the workspace codec has no business carrying, so it lives inside the overlay's own SVG
-in the `pm:` namespace. `MainWindow::m_overlayRecords` holds the *parsed* form, keyed by project uid
-then overlay uid, so a `populate()` does not re-read and re-parse the whole chapter; it is repopulated
-from the assets by `Svg::readOverlays()` when a workspace opens, and **nothing about it is written to
-disk**. An authoring sidecar would be a second copy of what the asset already carries — one more file to
-keep in step, and one more thing to lose separately from the artwork it describes.
+**Bubble compositions are a cache of the overlays' content.** What a bubble *says* — shape, text, font,
+colours — is saved in the workspace file with the overlay it belongs to (`StripOverlay::content`, a JSON
+object the library stores and never reads), written from its composition by `Project::storeContents()` at every
+commit. `MainWindow::m_overlayCompositions` holds the *parsed* form (`Composition`), keyed by project uid then overlay uid, so a
+`populate()` does not re-parse the whole chapter; it is filled by `Svg::readOverlays()` when a workspace opens,
+from the content, or, for an overlay saved before it carried one, from its file once. The bubble's SVG is
+derived from the content, written again whenever it changes.
 
 The assets live in an `overlays/` folder beside the workspace file, which follows the storage split the
 rest of the app runs on (the library is a complete, OS-path-agnostic tool; the GUI decides where things
 live), so a folder holding the workspace and its `overlays/` copies as one — a folder holds one
 workspace ([[Workspace folder ownership|Development-Workspace-Ownership]]). Deliberately **not** in
 `.platemaker-cache/`, which is regenerable and safe to delete. Each `Project` holds its own slice and
-pushes changes back via `Project::recordsChanged`.
+pushes changes back via `Project::compositionsChanged`.
 
-**Undo covers both halves.** An overlay step records `OverlayState` — the project's `stripOverlays` *and*
-these authoring records, together — so undoing a text edit restores what a bubble said and not merely
-where it sat. Without it the record would come back pointing at the *new* file, and the strip would show
-text the render does not bake. A project step (`Project::fullSnapshot()`) is the other kind and leaves both alone.
+**Undo covers both halves.** A lettering step records `OverlayState` — the project's `stripOverlays` *and*
+these authoring compositions, together — so undoing a text edit restores what a bubble said and not merely
+where it sat. Without it the composition would come back pointing at the *new* file, and the strip would show
+text the render does not bake. A project step (the Project scope) is the other kind and leaves both alone;
+see [[History and undo|Development-Strip-Editor-History]].
 
 **Mutation goes through the library.** The workspace's profile palettes and the projects' profile-link
 fields are private in the model; the GUI edits them only through `Infrastructure::WorkspaceEditor`
 (`replaceCanvasProfiles` / `replaceOutputProfiles`, `addCanvasProfileToProject` / `removeCanvasProfileFromProject`,
-`setProjectOutputProfile`, `setCanvasProfileTemplateInfo`).  It reads through the const accessors
+`setProjectOutputProfile`, `setCanvasProfileTemplates`).  It reads through the const accessors
 (`canvasProfiles()`, `outputProfileId()`, …).
 
 **Keeping open views in sync.** Every workspace-level change ends in one signal,
 `MainWindow::workspaceChanged`, wherever it was made (a menu dialog or a project dock) and on every
 undo or redo of one. It is emitted where the change lands: `commitWorkspaceEdit()`, the handler of a
-dock's `workspaceEditCommitted`, and `applyWorkspaceSnapshot()`. Every view derived from the workspace
+dock's `Project::workspaceEdited`, and `applyWorkspaceSnapshot()`. Every view derived from the workspace
 listens to it once:
 - each open dock's `Project::refreshProfileViews()`, connected in `openProjectDock()`;
 - every strip editor, through `refreshStripEditor()`, because its layout uses the canvas margins and

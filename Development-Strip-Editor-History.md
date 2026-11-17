@@ -3,8 +3,9 @@
 Why a project has exactly one undo history, what one step carries, how an undo shows itself, and the
 interleavings to try before believing it.
 
-> **Status — built.** `MainWindow` owns one `QUndoStack` per project, keyed by `ProjectItem::uid` and
-> alive for the session; it is the active stack while either of that project's docks is in front.
+> **Status — built.** `MainWindow` owns one `History` per project (`widgets/history/history.hpp`), keyed by
+> `ProjectItem::uid` and alive for the session; its stack is the active one while either of that project's
+> docks is in front. The workspace has one more.
 
 ## One history per project, owned by no window
 
@@ -17,7 +18,8 @@ The stacks are keyed by `ProjectItem::uid` and live for the session. A stack own
 the widget does, and the project dock used to be destroyed on close — taking the history with it, and
 taking with it the machinery an open strip editor was still sending edits to. Those edits were accepted
 on screen and dropped. The dock now hides instead; only removing the project, or closing the workspace,
-drops its history, and a command that outlives its project holds a `QPointer` and does nothing.
+drops its history. A step names the scopes it restores by id and finds them on its `History` when undone,
+so a step whose scope's owner has gone does nothing, and one whose owner came back restores it.
 
 **Why not one history per window.** Because the obvious argument for splitting — *Ctrl+Z must show its
 own effect; pressing it in the Output tab should not quietly rewind a balloon three screens away* —
@@ -60,7 +62,7 @@ It lives beside `DockTitleBar` rather than inside the strip editor, because ever
 application has the same need and none of it is editor-specific.
 
 **A workspace step is shown the same way.** The workspace history (profiles, templates, project names)
-records no scope: `WorkspaceSnapshotCommand` holds the metadata before and after, and on undo or redo
+records no `EditScope`: its step holds the metadata before and after, and on undo or redo
 `MainWindow::showWorkspaceStep()` asks the library what differs between them
 (`WorkspaceEditor::metaChanges()` — the snapshot's format is the library's). A canvas or output profile
 step opens that profile manager, wherever the edit was made, since the manager is the one place that
@@ -72,7 +74,7 @@ the row is the precise thing that changed. Same colour, a thinner border.
 
 ## What a step carries
 
-One command per **settled** edit:
+One step per **settled** edit:
 
 | Signal | Meaning | History |
 |---|---|---|
@@ -82,32 +84,51 @@ One command per **settled** edit:
 A per-keystroke or per-mouse-move history is unusable, so geometry is reported on mouse release and text
 edits are debounced. Every editor and panel spells the pair the same way.
 
-A command holds the **whole of its half** before and after — `OverlayState` for a lettering step, the
-library's project snapshot for a project one — rather than a description of what changed. Restoring a
+A step holds the **whole of each scope it changed** before and after — `OverlayState` for the lettering,
+the library's project snapshot for the project — rather than a description of what changed. Restoring a
 known-good state is one code path however the edit was made; replaying a description is one path per kind
 of edit, and the kinds keep arriving.
 
-It holds the project as a `QPointer`, never a raw one: the stack outlives the widget, so a command whose
-project has actually been removed does nothing rather than reaching into freed memory.
+**Every edit goes through `History::edit(label, scopes, mutate)`**: it captures the scopes the edit
+declares, runs it, captures them again, and pushes one step of those that changed, or none. The step is
+already applied when pushed, so the redo the push fires is swallowed. Each timeline keeps
+`History::k_depth` steps.
 
-## Typed steps over one document
+**An edit inside an edit joins it.** Removing pages that carry objects is a project edit and a lettering
+edit; the outer `edit()` that runs both makes them one step, undone with one Ctrl+Z, without anyone opening
+a group.
 
-`ProjectSnapshotCommand` and `OverlaySnapshotCommand` share one stack and are undone in the order they
-were made. What is typed is their **reach**, and that is where the value is: restoring the lettering does
-not reload the project, restoring the project does not rewind the lettering, and neither command has to
-know what the other did.
+**An edit is checked against the scopes it did not declare.** `History` captures every other scope on its
+timeline too, and one that changed is a bug in the edit (its step would not undo all it did), reported
+by an assertion in a debug build and a critical log message in any.
 
-Making that true took work, because the library's project snapshot carries the overlays — they are part
-of the project:
+## Scopes over one document
 
-- **A project step** snapshots the library's project state (`fullSnapshot()`) and no authoring records. On
-  restore (`applyProjectSnapshot()`) it lifts the overlays out and puts them back, so undoing a page reorder cannot rewind every bubble to where it
-  stood at the time of the reorder.
-- **A lettering step** carries `OverlayState` — `stripOverlays` plus the authoring records, typed rather
-  than serialised — and touches nothing else. The two halves of *it* are never split: an overlay says
-  which file renders, its record says what that file contains.
+A **scope** is a part of the document a step restores, and the scopes are **disjoint**: each holds its
+state as a value only it reads (`HistoryScope`, written through `ScopeOf<State>`), compares two, and puts
+one back, installing the state and showing where it changed — nothing else. A project's history holds two,
+and the workspace's one:
 
-**Which half a step covers is decided by what the operation changes**, not by which window triggered it:
+| Scope | Holds | Owner |
+|---|---|---|
+| `History::k_project` | the library's project snapshot **without the overlays**: pages, links, outputs, the grade | `Project::ProjectScope` |
+| `History::k_lettering` | `OverlayState`: `stripOverlays` and the compositions, typed rather than serialised; an overlay says which file renders, its composition what that file contains, so the two are never split | `Project::LetteringScope` |
+| `History::k_workspace` | `WorkspaceEditor::snapshotMeta()`: profiles, templates, project names | `MainWindow::WorkspaceScope` |
+
+Steps of both project scopes share one stack and are undone in the order they were made. Restoring the
+lettering does not reload the project, restoring the project does not rewind the lettering. The library's
+snapshot carries the overlays, so the Project scope sets them aside while it takes one, and keeps the
+current ones round a restore: an edit to a bubble is not a change of the project, and undoing a page
+reorder cannot rewind every bubble.
+
+**What follows from the state is made from it after a restore.** The lettering's restore puts the compositions
+back and then rewrites the files of the overlays whose composition the step changed (one it only moved keeps
+its file), and refreshes what in the project dock shows the lettering (the workflow map, the outputs'
+staleness; `Project::refreshLetteringViews()`), not the whole dock; a file that cannot be written is
+reported to the artist (`Project::warnUnwritten()`), not skipped in silence, as is one that a commit could
+not write.
+
+**Which scope a step covers is decided by what the operation changes**, not by which window triggered it:
 *Clear text & bubbles* is a button on the project dock and records a lettering step.
 
 Two properties then hold for free:
@@ -129,7 +150,7 @@ selection at all.
 
 **The objects are found by diffing the two overlay states**, in `Project::restoreOverlayState()`, rather
 than being tracked per operation. So every kind of edit reports what it moved without any of them being
-taught to, and a kind added later reports correctly on the day it is added. Records are compared
+taught to, and a kind added later reports correctly on the day it is added. Compositions are compared
 alongside placements: a text edit rewrites a bubble's asset, and reading that as "changed" through the
 placement alone would rest on the hash having settled.
 
@@ -170,6 +191,8 @@ is recognisable rather than merely surprising.
 | 10 | Move a balloon → scroll three pages away → **undo** | the strip scrolls back to it, and it is selected in the canvas and in the object stack |
 | 11 | Place a balloon → **undo** | it is gone and nothing is selected — not a ghost row, not the previous selection |
 | 12 | Edit a balloon's text → **undo** | the balloon is selected; OBJECT STATE shows the restored text |
+| 13 | Remove a page that carries a balloon, choosing to delete it → **undo** once | the page and the balloon both come back, the balloon anchored to the page |
+| 14 | Edit a canvas profile from the project dock → bring the Workspace panel forward → **undo** | the profile edit is undone there: profiles are shared, so their steps are the workspace's |
 
 Rows 3 and 4 are the ones that demonstrate the single history: everything undoes in the order it was
 done. Rows 5 and 6 demonstrate the attention rule, and 6 is the one that fails loudest if the "already
