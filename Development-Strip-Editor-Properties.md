@@ -63,7 +63,8 @@ struct TailProperties  { int index; Tail tail; };   // one tail, the group of a 
 A composition's elements hold them (`composition.hpp`): a balloon's `BalloonStyle` the line, the fill, the
 texture, the effects and the next tail's look; each body its shape; the words their lettering. Every group has
 `from(const Composition&)` and `applyTo(Composition&)`, which address the balloon, its first body and the first
-words; a balloon's group writes nothing to an object with no balloon.
+words; the Shape and Tails groups also take a body, the picked bubble of a joined balloon. A balloon's group writes
+nothing to an object with no balloon.
 
 **Two properties belong to no group**, which is what stops a preset copying them: the size, which belongs
 to the object rather than to its look, and the seed, minted the first time a balloon is styled (`topUpStyleSeed()`)

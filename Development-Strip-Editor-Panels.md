@@ -191,6 +191,9 @@ showing overlapping truths, which is the duplicated-panel mistake one level up.
 - **Top-level rows are z-ordered**, front at the top, and drag-reorderable. Composite order *is*
   z-order, in the GUI and in the library alike.
 - **Nesting is structural and is not reorderable** — words and a tail belong to their balloon.
+- **A joined balloon is listed in reading order** (`Chain::order()`): its row, then its bubbles and bridges in
+  turn, each bubble with its words and tails under it, a bridge with a glyph of its own. A balloon of one bubble
+  has no bubble level: its words and tails sit directly under its row.
 - **Everything is collapsed by default** and expands manually. Forty pages under the strip would
   otherwise be forty rows of noise.
 - **The Grade tool's TOOL OPTIONS page is an image editor's colour menu**: the adjustments listed, the chosen one's controls
@@ -330,6 +333,9 @@ selection and always agree.
   what the object looks like — *Apply preset ▸*, **Blend ▸** — then where it sits in the stack —
   **Bring forward**, **Send back** — then what happens to it whole: **Convert to ▸**, *Re-anchor to ▸*,
   *Duplicate*, *Delete*, and *Import artwork…* which needs no selection at all.
+  - **A joined balloon's entries** ([[Joined balloons|Development-Strip-Editor-Objects#joined-balloons]]): *Join*
+    with two balloons selected, *Add bubble* on a bubble, and *Delete* on a picked bubble or bridge, which splits
+    the chain when it cuts one.
   - **Blend is a property of every kind, so it is in OBJECT STATE as well as on the menu.** `BlendEditor`
     (`properties/`) is the one row a balloon, a piece of lettering and imported artwork all show —
     deliberately **not** a `PropertyGroupEditor`, because blend lives on `StripOverlay` rather than on

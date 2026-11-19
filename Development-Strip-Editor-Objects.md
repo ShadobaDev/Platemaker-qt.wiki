@@ -64,8 +64,13 @@ imported artwork.
   on every repaint. Seated lettering is clipped to its frame at the sides only: lines it has no room for go on
   past it, up or down, and are never cut.
 - **Tails are a list.** Each is a tip (in balloon coordinates, and free to fall *outside* the balloon), a
-  base width and a bend. The base is found by casting a ray from the balloon's centre and binary-searching
-  for where it crosses the silhouette with `QPainterPath::contains()` — shape-agnostic, so every shape
+  base width and a bend, and leaves from its **anchor** (`Tail::anchor`, a fraction of its body's box, the middle
+  unless the author moved it; its handle shows on a picked tail, a double-click puts it back). The tail's line is
+  cast from the anchor to the tip, binary-searching for where it crosses the silhouette with
+  `QPainterPath::contains()`, and the base is found inside the bubble along that line, walked back until both its
+  ends are inside (`baseAlong()`), so it never notches the outline. An anchor too near the edge for the way the tail
+  runs is drawn moved towards the middle until the base fits (`Geometry::fittedTail()`); the anchor set is never
+  changed, and its drag stops at that limit — shape-agnostic, so every shape
   grew a working tail for free and a tail may leave any edge. `Geometry::bounds()` therefore computes what
   the composition actually covers; a body's `size` is the balloon alone.
 - **Each tail is an object of its own.** It shares nothing with its siblings: its width and bend are its
@@ -99,6 +104,44 @@ imported artwork.
     balloon is the parent, and a balloon and its own tail are not selected together.
   - With **Ctrl**, a tail joins a selection instead of replacing it
     ([[Selection|Development-Strip-Editor-Panels#selection]]).
+
+## Joined balloons
+
+- **A balloon is a chain of bubbles.** `Balloon::bodies` are its bubbles, each with its own place, shape, size,
+  tails and words. A **bridge** is a `BalloonTail` whose far end is a body (`BalloonTail::to`, with its own anchor
+  `toAnchor`) instead of a tip: a tail's width, bend and breaks, no tip. The rules are pure functions on a
+  composition in `composition/chain.*` (namespace `Chain`): every two bubbles are joined through bridges, a bubble
+  has at most `k_maxBridgesPerBody` (two), no ring is closed. An edit that would break them is refused with a
+  `ChainError`, the composition as it was; one that cuts the chain hands back its `pieces()`.
+- **One style, one outline, one SVG.** The bubbles wear the balloon's style, seed and preset; a bridge is drawn
+  between the two bodies' edges, its ends pulled inside (`bridgePath()`), and bubbles and bridges are one outline.
+  A fading fill is laid across the whole chain (`fillBox()`).
+- **The reading order is the chain's** (`Chain::order()`): from the first end listed in `bodies`, along the
+  bridges. `Chain::wordsInOrder()` reads the words by it, each bubble's in their list order.
+- **Picking goes through, one level at a time.** The first click picks the balloon: its frame is round every
+  bubble, with no grips (`frameBox()`, `isChain()`), and a drag moves it all. A click in a bubble of the balloon
+  already selected picks that bubble (`Subject::Body`): its grips resize it alone (`Chain::resizeBody()`), shape
+  editing and *Fit to text* act on it, and the Shape and Tails sections are its own. A further click picks its
+  words. Esc steps back a level (`leaveElement()`); the canvas takes it by `ShortcutOverride` in
+  `ObjectMenu::eventFilter()`, because the main window's *Stop* is Esc too and Qt fires neither of two shortcuts
+  on one key.
+- **Making a chain.** *Add bubble* on a bubble (`Chain::addBody()`): a copy of it below and to the right, bridged,
+  with empty words in its lettering. *Join* in the menu, two balloons selected (`Chain::join()`): bridges the two
+  chain ends nearest each other. Or the **hold-to-join gesture**: a tail's tip held over another balloon's bubble
+  for `k_joinHold` (`ObjectController::aimJoin()`, `joinTargetAt()`) outlines it, red where
+  `Chain::canJoinByTail()` allows the join and grey dashed where not (`BubbleObject::setJoinLight()`); released
+  while lit, `Chain::joinByTail()` reads the held tail's bubble **just before** the one under the tip: the held
+  tail becomes the bridge, and a bridge the insertion cuts moves to the new neighbour. One of the two chains goes
+  in whole, so the tail's bubble must be the last of its chain or the target the first of its own; a middle over a
+  middle is refused. Esc, or moving off, cancels. Joining is never by overlap: two balloons may overlap on purpose.
+- **Whose look and whose overlay.** The menu's *Join* keeps the first picked; the gesture keeps the held tail's
+  overlay, and its style, except that a lone bubble joining a chain takes the chain's style. The words keep their
+  lettering. The other overlay is removed, one undo step (`commitJoin()`).
+- **Splitting.** *Delete* on a middle bubble, or on a bridge (`Chain::withoutBody()`, `Chain::withoutBridge()`),
+  cuts the chain. The piece with the first body keeps the overlay; each other becomes a new overlay, a copy of the
+  record, placed where its drawing lay (`ObjectController::applyPieces()`). The commit of the overlays creates it:
+  an overlay with no uid in `overlaysCommitted` comes with its composition, and `Project::applyOverlays()` mints the
+  uid in the same commit, so the split is one undo step.
 
 ## Every placed thing is an object
 

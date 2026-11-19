@@ -89,6 +89,8 @@ widgets/composition/          outside the editor: the project and the main windo
 ├── fields.hpp                 a group's fields listed once, and the equality that walks them
 ├── geometry.hpp               what a composition is as paths: silhouette, lettering, fit (namespace Geometry)
 ├── handles.*                  edit mode's handles, each its element's: how it is drawn, its owner's drag
+├── chain.*                    a joined balloon's rules and edits: bridges, reading order, joining, splitting
+│                              (namespace Chain)
 ├── shapes.*                   every kind, one table entry each: names, outline; the templates
 ├── styles.*                   every line and texture, one table entry each: names, a line's strokes
 │                              of its own (the flash's ink), a texture's reach
@@ -249,6 +251,7 @@ The dashed pills are the signals or calls that travel along an arrow.
 | I want to… | Look in |
 |---|---|
 | add a kind of object | `objects/` (a subclass of `Object`); its element in `widgets/composition/composition.hpp` |
+| change how balloons join or split | the rule and the edit in `widgets/composition/chain.*` (pure, tested in `test_chain.cpp`); the gesture and the menu in `ObjectController` (`aimJoin()`, `joinByTail()`, `joinSelection()`, `applyPieces()`) |
 | add or change a property | the struct in `widgets/composition/propertygroups.hpp` and one line in its `fields()` list (that saves and compares it), its editor in `properties/`, the group in `properties/propertygroup.hpp` |
 | add a shape | the recipe in [*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#a-shape); a ready-made outline of an existing kind is one row of `shapeTemplates()`, a new kind one entry in `k_shapes` plus a template, both in `widgets/composition/shapes.cpp` |
 | change what is written to a balloon's SVG | `Svg::write()` in `widgets/composition/svg.cpp`, and the map above |
