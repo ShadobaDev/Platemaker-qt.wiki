@@ -127,7 +127,7 @@ imported artwork.
   on one key.
 - **Making a chain.** *Add bubble* on a bubble (`Chain::addBody()`): a copy of it below and to the right, bridged,
   with empty words in its lettering. *Join* in the menu, two balloons selected (`Chain::join()`): bridges the two
-  chain ends nearest each other. Or the **hold-to-join gesture**: a tail's tip held over another balloon's bubble
+  chain ends nearest each other, the first picked chain keeping its reading direction. Or the **hold-to-join gesture**: a tail's tip held over another balloon's bubble
   for `k_joinHold` (`ObjectController::aimJoin()`, `joinTargetAt()`) outlines it, red where
   `Chain::canJoinByTail()` allows the join and grey dashed where not (`BubbleObject::setJoinLight()`); released
   while lit, `Chain::joinByTail()` reads the held tail's bubble **just before** the one under the tip: the held
