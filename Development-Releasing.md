@@ -55,7 +55,7 @@ Releasing is driven by a GitHub Actions workflow (`.github/workflows/release.yml
 bare version tag** (`1.4.0` — no `v` prefix; that is the tag pattern `*.*.*`) builds and publishes
 the release end to end on a Windows runner:
 
-1. Builds the Windows installer (Qt 6.11.1 MinGW + Inno Setup), pulling `libplatemaker` from its
+1. Builds the Windows installer (Qt 6.12.0 MSVC 2022 + Inno Setup), pulling `libplatemaker` from its
    own GitHub Release.
 2. Attaches a **build-provenance attestation**.
 3. Publishes a **GitHub Release** with `Platemaker-<version>-Setup.exe` and its
