@@ -29,6 +29,7 @@ If you are new, read these three in order:
 | [Canvas profiles](Manual-Canvas-Profiles) | Canvas dimensions, margins, assignment |
 | [Templates](Manual-Templates) | Generating margin-guide PNGs to draw on |
 | [Output profiles](Manual-Output-Profiles) | Slice size, format, encoding options |
+| [Lettering](Manual-Lettering) | Line spacing, letter spacing and kerning in the strip editor's Text panel |
 | [Rendering](Manual-Rendering) | Running, stopping and re-running the pipeline |
 | [File statuses](Manual-File-Statuses) | What each tile badge means |
 | [Menu reference](Manual-Menu-Reference) | Every menu action and keyboard shortcut |

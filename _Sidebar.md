@@ -19,6 +19,7 @@
 - [[Canvas profiles|Manual-Canvas-Profiles]]
 - [[Templates|Manual-Templates]]
 - [[Output profiles|Manual-Output-Profiles]]
+- [[Lettering|Manual-Lettering]]
 - [[Rendering|Manual-Rendering]]
 - [[File statuses|Manual-File-Statuses]]
 - [[Menu reference|Manual-Menu-Reference]]
