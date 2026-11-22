@@ -46,7 +46,8 @@ struct RoughParams     { qreal frequency; int octaves; qreal displacement, blur;
 struct Shadow           { bool on; qreal spread, x, y, softness; };   // a sub-group, its Paint beside it
 struct EffectProperties { Shadow shadow; Paint shadowFill; };
 struct TextProperties  { QString body, family; int pixelSize; bool bold, italic; int align, valign; Paint fill;
-                         int lineSpacing; Paint outline; qreal outlineWidth;
+                         int lineSpacing, letterSpacing; bool kerning, vertical, columnsLeft;
+                         QList<ShapeNode> warp; Paint outline; qreal outlineWidth;
                          Shadow shadow; Paint shadowFill;
                          QList<TextRun> runs; };   // not a field: the words' own, like the body
 struct TailLook        { enum class Style { Plain, Circles }; Style style; CirclesParams circles;

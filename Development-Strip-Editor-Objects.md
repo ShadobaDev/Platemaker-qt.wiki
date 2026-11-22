@@ -28,7 +28,14 @@ imported artwork.
   are the author's line breaks, and the box width only places each line by its alignment. The layout
   therefore does not depend on the box. `TextProperties::lineSpacing` (percent, default 100) sets a
   proportional line height; at 100 the block format is left alone, because a proportional 100 is not the
-  same arithmetic as Qt's default single height.
+  same arithmetic as Qt's default single height. `letterSpacing` (thousandths of an em, on each `QFont`) and
+  `kerning` are set there too, so measuring follows them.
+- **Vertical text and the warp are laid out after the document.** `TextProperties::vertical` sets each line
+  as a column (`columnsLeft` the other way), its letters one em of their font apart plus the letter spacing,
+  laid out by `lettering.cpp` itself: Qt's layout has no vertical mode. `TextProperties::warp`, an open
+  Bézier in fractions of the flat block, bends the outlines of either along it; the frame, *Fit to text* and
+  the overflow measure the bent block. Its nodes are edited on the strip through the `Bezier` engine
+  (`bezier.*`, `k_warpRules`: open, two nodes the fewest), the one the Curve shape uses.
 - **Fitting is geometry.** Because the layout does not depend on the box, `Geometry::textBlockSize()`
   measures each words' lettering once (`textBlocks()`, one block per words), and everything else is a
   comparison of each block against its own words' `Geometry::textArea()`: `fits()` (half a pixel of slack, so
