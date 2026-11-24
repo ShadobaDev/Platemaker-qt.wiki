@@ -33,7 +33,7 @@ These five words are used precisely throughout this section.
 | **Property** | none — a field | `fill`, `pixelSize`, `bend` |
 | **Property group** | a name and a struct | `SkinProperties`, `TextProperties`, `TailProperties` |
 | **Role** | a name, matched across kinds | *position*, *text colour*, *typeface* |
-| **Tool** | one rail entry; **stateless**, so it is a row in a table rather than a class | Select, Pan, Colour correction, Bucket paint, Colour picker, Speech bubble, Artwork, Text |
+| **Tool** | one rail entry; **stateless**, so it is a row in a table rather than a class | Select, Pan, Colour correction, Bucket paint, Colour picker, Speech bubble, Artwork, Text, Mask brush |
 | **Mode** | none — a state, not an entry | the default select/move state; view panning |
 | **Advisory** | a key | *“3 objects unanchored”* |
 

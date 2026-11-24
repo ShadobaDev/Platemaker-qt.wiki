@@ -150,6 +150,91 @@ imported artwork.
   an overlay with no uid in `overlaysCommitted` comes with its composition, and `Project::applyOverlays()` mints the
   uid in the same commit, so the split is one undo step.
 
+## An object's own mask
+
+- **Regions that hide part of their object.** `Composition::mask` (`Mask`, `composition.hpp`): an id of its own
+  (what selects it) and its `regions`, each a `Body` (an id from `nextId`, a place, a size and a balloon shape) in
+  the composition's frame, lying apart, as few as can be. `Geometry::maskOutline()` is all of them,
+  `Geometry::maskBox()` the box round them. One `feather` (a Gaussian's deviation, in pixels) and one fade over all
+  of them, two things apart: the fade's **shape** (`shape`: None hides the regions
+  evenly; Linear along `fade`, a line in fractions of `maskBox()`, hidden wholly at its start and not at all
+  at its end; Rectangle and Ellipse by **the fill's cross** on `maskBox()`, the `fade…` fields of its `tone`,
+  `fadeTone()`: hidden wholly at the centre, not at all past the arms' ends, the corners square or on ellipses,
+  turned over by *From the centre*) and **how** it fades (`tone`'s kind: Solid smoothly; a pattern, Dots, Lines,
+  Grid, with its `spacing` and `angle`, breaking what the mask leaves into its marks). Any shape with any of the
+  two. `maskCover()` is how much it hides at a point. Kept inside (`keepInside`), it works the other way round: the region is what shows and
+  the rest of the object is hidden, as a balloon tucked into a panel keeps what is inside the panel's frame. It
+  cuts everything the object draws: every bubble of a chain, bridges, tails,
+  words, a picture. It is in the composition's JSON, so it moves, duplicates, undoes and is written with its object;
+  `resize()` scales its regions with the grips' box from that box's corner, its own grips together
+  (`resizeMask()`). A bubble moved alone in a chain leaves it where
+  it is.
+- **Written as the SVG's mask.** `maskDefs()` (`svg.cpp`) defines a luminance `<mask>` over the whole viewBox in
+  user space: white, and smoothly its **shades** (`Geometry::maskShades()`: the region black, or a `linearGradient`
+  along its line; by the cross, quarter by quarter round its centre, a quarter with one arm fading a linear gradient
+  along it, a Rectangle's quarter with both split along the line through the arms' starts and ends into two linear
+  gradients, exact, an Ellipse's a `radialGradient` on the ends' ellipse, exact when both arms start at the same
+  fraction of their ends), blurred by an `feGaussianBlur` for the feather; the content goes in a `<g mask>`
+  (`contentGroup()`). The shades are drawn `crispEdges` and the whole cut to the region (`clipPath`), smoothed:
+  where two meet their tone is the same, and two smoothed edges would leave a seam. A pattern is `Geometry::maskMarks()`: the region
+  black where the cross hides anything (`fadeExtent()`: inside its ends, or outside its starts when turned over),
+  the marks white over it (`halftoneMarks()`, their tone mapped by `maskTone()` so each pattern covers as much as a
+  smooth fade would at each place); nothing is hidden past the arms' ends, where marks that meet would leave
+  seams. The library renders it as any SVG, and needs no
+  change for it.
+- **Cut on screen the same way.** `Painter::paintCut()` draws the object into a layer and takes the region away
+  (`DestinationOut`, or `DestinationIn` to keep inside, the whole layer's image drawn so what lies outside goes
+  too), so the object's blend mode still applies to what is left. A patterned
+  transition is drawn into an image of its own first, the marks cleared out of it as a fill's marks are drawn
+  (`fillMarks()`: dots stamped, bars in pieces), and that image taken away. Smooth shades are drawn unsmoothed
+  into an image, which then fills the region, smoothed, as the SVG cuts them. The painter
+  draws no blur: a feathered mask makes `Geometry::hasFilter()` true, and the object is shown at rest from the
+  library's raster, as a blurred shadow is.
+- **Picked like a bubble** (`Subject::Mask`, `SelectionModel::selectMask()`): by its row *Mask* under the object,
+  the last of its rows, or by a click going through, as into a bubble of a chain: on the one object selected, a
+  click where the mask hides it picks the mask, and a drag from there moves it (`onObjectPressed()`). *Where it
+  hides* is what the eye sees (`Geometry::maskHidesAt()`): at least half hidden by the smooth fade or the cross's
+  tone (`k_maskPickCover`; between a halftone's dots counts too) and something of the object drawn there (`partAt()`,
+  or its picture). There it comes before a bubble and words, which cannot be seen. In the object it is the picked body (`Object::setPickedBody()` with the mask's id,
+  `pickedMask()`): its box (`maskBox()`) is the chrome's, the grips resize it, a press inside it moves it, and shape
+  editing offers its handles alone (`Geometry::handlesOf()`: every region's outline's under that region's id, a
+  polygon's "+", and the line's two ends or the cross, the fill's `fadeHandles()` on `maskBox()`, under the mask's;
+  `dragMask()`, `dragMaskFade()`, `dragMaskCross()`); Delete on picked nodes, *Point type*, *Add handles* and
+  *Convert to curve* act on the outline of the region whose nodes are picked, or of the one region, as on a body's
+  (`outlinePicked()`, `outlineRect()` in `shapeeditmode.cpp`; `maskRegion()`), so a Curve can be traced along a
+  panel's frame. A press on its grips or handles keeps it picked (`onObjectPressed()`), as it keeps
+  a picked bubble. OBJECT STATE shows its Shape section while it has one region (`ShapeProperties::from()` and
+  `applyTo()` reach it by the mask's id, any region by its own) and the Mask section (`MaskEditor`: Keep inside, Feather, Transition (Smooth, Halftone, Hatch,
+  Cross-hatch), a pattern's Spacing and Angle, Fade (None, Linear, Rectangle, Ellipse), and with a cross the fill's
+  *Cross at* and *From the centre*, `FadeRows`), and *Delete mask*. *Cross at* puts the cross's centre on the
+  middle, a side or a corner of `maskBox()` (Custom, shown and not picked, once dragged elsewhere); the fill's
+  Fill section has the same row. The centre can always be dragged as well: `fadeHandles()` draws a dot nearer it
+  than the handles' clearance that far out along its arm (dragged, the dot goes where it is drawn), and an arm
+  with no length, the centre on its side, offers no dots.
+- **Made and removed.** *Add mask* (the object menu, `ObjectController::addMask()`, `Edits::addMask()`): a plain
+  rectangle over the right third of the frame, reaching past its top, bottom and right so a feather shows nothing
+  back there, hidden from the frame's right edge and shown at its left: the end of a line broken off. An object has
+  one mask. Delete with the mask picked removes it (`Edits::removeMask()`).
+- **A mask object** is a composition holding a mask and nothing else (`isMaskObject()`): its frame and size are the
+  box round its regions (`frameOf()`, `sizeOf()`, `resize()` scales them), and what it draws reaches as far as its
+  feather blurs (`maskReach()` in `bounds()`). Its file (`Svg::write()`) draws what it covers, black as opaque as it
+  hides: its own mask's definition with black and white swapped (`maskDefs()`, so the fade, the pattern and the
+  feather are the object mask's), laid on a black rect, in a group of the library's `k_maskCoverageClass` at
+  `opacity="0"`. Anything but the library's mask role sees a transparent image. The project writes its overlay's
+  `role` as `Mask` (`Project`'s `roleOf()`), and the library cuts it out of every overlay below it.
+- **Painted with the Mask brush** (`ToolKind::Paint`, `MaskBrush`, its options *Brush* / *Eraser* and the size in
+  strip pixels; its cursor is a ring that size, drawn on the strip, with no pointer of the system's). It paints the one object selected, or an element of it
+  (`ObjectController::canPaintMask()`); with none, a press selects as under Select. While the pointer moves the
+  stroke is only drawn, see-through: its track stroked to the size (`QPainterPathStroker`, round). On release
+  `Edits::paintMask()`: the brush hides and the eraser shows, so with Keep inside the brush takes from the regions
+  and the eraser adds. The regions the stroke meets are united with it (or it is taken from them) and split into
+  the pieces that lie apart, their holes filled; each piece a region, its box the whole pixels round it, its nodes a
+  Curve fitted within half a screen pixel (`Bezier::fitted()`). The regions it does not meet keep their nodes; one
+  wholly inside a region adds nothing (or, erasing, only a hole) and is no edit. The line and the cross stay where
+  they were on the object (`crossMoved()`). An object with no mask gets one from its first stroke; erased to
+  nothing, the mask goes. One history step, *Paint mask* or *Erase mask*, and the mask picked. A stroke leaves
+  shape editing, whose picked nodes would be another region's.
+
 ## Every placed thing is an object
 
 - **Every placed thing is a `StripEdit::Object`.** One `QGraphicsObject` per overlay, and everything an

@@ -40,6 +40,7 @@ widgets/stripeditor/
 │   ├── tooloptionsstack.*       one page per tool, and the page for tools with none
 │   ├── bubbletooloptions.*      Speech bubble and Text
 │   ├── picturetooloptions.*     Artwork: which picture the next placement puts down
+│   ├── maskbrushtooloptions.*   Mask brush: brush or eraser, and its size
 │   └── gradetooloptions.*/.ui   Colour correction
 ├── canvas/                    CENTRE: the strip and what a press on it does
 │   ├── stripitem.*              draws every page as one seam-free item
@@ -53,6 +54,7 @@ widgets/stripeditor/
 │   ├── pictureobject.*          imported artwork, raster or vector
 │   ├── objectcontroller.*       the objects, the selection, the drag, and every operation
 │   ├── placement.*              a Create tool's drag: the rubber band and what it places
+│   ├── maskbrush.*              the Mask brush's drag: its ring, the stroke drawn, the area it paints
 │   ├── resize.*                 the eight grips' resize maths, a pure function
 │   ├── selection.*              what is selected (SelectionModel): objects, tails by element id, words, the strip, a page
 │   ├── shapeeditmode.*          shape editing: which object, its input on the strip, its operations
@@ -69,6 +71,8 @@ widgets/stripeditor/
 │   ├── shapeeditor.* skineditor.* styleeditor.* texteditor.*
 │   ├── regularpolygondialog.*   *Regular polygon / star…*: a Polygon's nodes from a few numbers (a .ui)
 │   ├── taileditor.* taillisteditor.* nexttaileditor.*
+│   ├── maskeditor.*             an object's own mask: keep or hide, its feather, smooth or a pattern
+│   ├── faderows.hpp             where a fade's cross stands, its shape, its turning over: the fill's and a mask's
 │   ├── blendeditor.*            the one property every kind carries
 │   └── colouradjustment.*       one named part of the grade
 ├── objectstate/               RIGHT, TOP: what the selected thing is
@@ -94,6 +98,8 @@ widgets/composition/          outside the editor: the project and the main windo
 ├── shapes.*                   every kind, one table entry each: names, outline; the templates
 ├── styles.*                   every line and texture, one table entry each: names, a line's strokes
 │                              of its own (the flash's ink), a texture's reach
+├── bezier.*                   a path of Bézier nodes, open or closed, and its edits (namespace Bezier); a closed
+│                              polygon fitted with as few nodes as keep within a tolerance (fitted())
 ├── edgewalk.*                 a closed edge walked by arc length: a point and its direction (EdgeWalk)
 ├── outline.*                  the outline a line takes: rings, corners, what covers a part, the tails' ends
 ├── silhouette.cpp             the outline with its tails, what it covers, what a point lands on
@@ -121,6 +127,8 @@ Svg::write(composition)             svg.cpp
    ├── <pm:content>                   a copy of the content (contentOf()), which Import reads (Svg::read)
    ├── <defs>                         patterns, and filters from the kinds: textureInfo().filter
    │                                  (roughFilter()), lineInfo().outlineFilter (dryInkFilter())  styles.cpp
+   │                                  and the object's own mask (maskDefs()): everything below is then
+   │                                  drawn in a <g mask> (contentGroup())
    ├── <g filter>                     the balloon, the texture's filter on it
    │   ├── Geometry::silhouette() ──► <path>  the outline with the tails united into it silhouette.cpp
    │   │      └── shapeInfo(kind).outline     one table entry per shape: cloudPath(), …   shapes.cpp

@@ -212,9 +212,12 @@ selection and always agree.
   Every row points at an object the editor already has — an overlay by uid, a page by input uid, words or a
   tail by its object's uid and its element id — and holds nothing else. Overlays are top level, front-most
   first, each bubble with a *Words N* row per words and a *Tail N* row per tail (a lettered picture with its
-  words' rows); **the strip is pinned last with its pages nested under it**, collapsed until opened.
+  words' rows), and last an object's *Mask*, its glyph the mask as a layer mask is shown (`maskGlyph()`: the
+  frame white, hidden black, grey where it fades); **the strip is pinned last with its pages nested under it**,
+  collapsed until opened.
   - **The strip and its pages are selectable subjects, not overlays.** `ObjectController::Subject` says
-    which kind of thing is selected — none, an overlay, a tail, words, the strip or a page — and selecting one lets go of
+    which kind of thing is selected — none, an overlay, a tail, words, a bubble of a chain, an object's mask, the
+    strip or a page — and selecting one lets go of
     every overlay through the same path an empty click takes. OBJECT STATE is a stack of two panels chosen by that
     subject: `ObjectState` for overlays, `StripState` for the strip and its pages.
   - **The strip** shows its page count, how many pages its grade skips, and the adjustments that grade
@@ -336,6 +339,9 @@ selection and always agree.
   - **A joined balloon's entries** ([[Joined balloons|Development-Strip-Editor-Objects#joined-balloons]]): *Join*
     with two balloons selected, *Add bubble* on a bubble, and *Delete* on a picked bubble or bridge, which splits
     the chain when it cuts one.
+  - ***Add mask*** on an object with none, or on an element of it
+    ([[An object's own mask|Development-Strip-Editor-Objects#an-objects-own-mask]]); *Delete* on the picked mask
+    removes it.
   - **Blend is a property of every kind, so it is in OBJECT STATE as well as on the menu.** `BlendEditor`
     (`properties/`) is the one row a balloon, a piece of lettering and imported artwork all show —
     deliberately **not** a `PropertyGroupEditor`, because blend lives on `StripOverlay` rather than on

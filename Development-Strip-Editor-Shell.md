@@ -135,7 +135,7 @@ how it ended up a sliver).
   tool.
   Tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
   **Pan** (a drag scrolls), **Colour correction** (the grade), **Bucket paint**, **Colour picker**,
-  **Speech bubble**, **Artwork**, **Text**. **A row is a kind of object, not a value of one of its
+  **Speech bubble**, **Artwork**, **Text**, **Mask brush**. **A row is a kind of object, not a value of one of its
   properties**: Speech bubble and Text author the same composition and differ in the one thing that is
   structural — whether the object has a silhouette. So there is no Caption tool: a caption is one of
   the shape tiles, picked like every other, and a preset places one in a click.
@@ -146,7 +146,7 @@ how it ended up a sliver).
   than by the view, because Qt's hand-drag is the left button's. A tool decides what a *placement* creates; selecting, moving and resizing what is
   already there is available under every one of them ([[selection|Development-Strip-Editor-Panels]]).
 - **The rail is built from a table, and a tool is a composition.** `StripEdit::tools()` holds one `Tool` per
-  rail entry — id, icon, tooltip, `ToolKind` (`Select`, `Pan`, `Create`, `Grade`, `Sample`, `Apply`), the shape a `Create` tool
+  rail entry — id, icon, tooltip, `ToolKind` (`Select`, `Pan`, `Create`, `Grade`, `Sample`, `Apply`, `Paint`), the shape a `Create` tool
   places, and which options page it shows — and the rail, the options stack, the drag mode and the cursor
   are all read off it. **A tool that reuses an existing `ToolKind` and options page is a row there and
   nothing else**; a new options page or `ToolKind` reaches the editor itself ([*Extending the strip editor*](https://github.com/ShadobaDev/Platemaker-qt/blob/main/docs/SPECIFICATION.md#extending-the-strip-editor)). A tool is stateless, so it needs
@@ -162,7 +162,10 @@ how it ended up a sliver).
   hand and a move cross, the authoring tools a crosshair, and a new tool still costs one row.
   - **The two resize corners and a tail tip are the canvas's**, whatever the tool: every object is movable
     and resizable under every one of them. Because the cursor promises that, Bucket paint lets a press
-    on a grip through to the canvas rather than painting.
+    on a grip through to the canvas rather than painting. The Mask brush is the exception: it paints wherever
+    it is pressed, a grip included, so `cursorFor()` answers its own cursor over every target: none
+    (`CursorStyle::None`), as its ring on the strip is the cursor, put where the pointer is whenever the cursor is
+    decided.
   - **The view's drag mode still writes a cursor of its own** (`ScrollHandDrag`, under Pan). Rather than
     taking it away — its documented rule, *"only affects mouse clicks that are not handled by any item"*,
     is worth keeping — `cursorFor()` answers the same open hand in that state, so the two agree instead of
