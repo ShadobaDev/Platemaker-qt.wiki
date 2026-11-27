@@ -40,7 +40,7 @@ widgets/stripeditor/
 │   ├── tooloptionsstack.*       one page per tool, and the page for tools with none
 │   ├── bubbletooloptions.*      Speech bubble and Text
 │   ├── picturetooloptions.*     Artwork: which picture the next placement puts down
-│   ├── maskbrushtooloptions.*   Mask brush: brush or eraser, and its size
+│   ├── masktooloptions.*        the mask tools: Add or Subtract, each tool's own, why it paints nothing
 │   └── gradetooloptions.*/.ui   Colour correction
 ├── canvas/                    CENTRE: the strip and what a press on it does
 │   ├── stripitem.*              draws every page as one seam-free item
@@ -54,7 +54,8 @@ widgets/stripeditor/
 │   ├── pictureobject.*          imported artwork, raster or vector
 │   ├── objectcontroller.*       the objects, the selection, the drag, and every operation
 │   ├── placement.*              a Create tool's drag: the rubber band and what it places
-│   ├── maskbrush.*              the Mask brush's drag: its ring, the stroke drawn, the area it paints
+│   ├── maskgesture.*            a mask tool's gesture: the brush's ring, the area drawn, then painted
+│   ├── maskarea.*               the area a mask tool draws from its points, a pure function
 │   ├── resize.*                 the eight grips' resize maths, a pure function
 │   ├── selection.*              what is selected (SelectionModel): objects, tails by element id, words, the strip, a page
 │   ├── shapeeditmode.*          shape editing: which object, its input on the strip, its operations
@@ -71,7 +72,7 @@ widgets/stripeditor/
 │   ├── shapeeditor.* skineditor.* styleeditor.* texteditor.*
 │   ├── regularpolygondialog.*   *Regular polygon / star…*: a Polygon's nodes from a few numbers (a .ui)
 │   ├── taileditor.* taillisteditor.* nexttaileditor.*
-│   ├── maskeditor.*             an object's own mask: keep or hide, its feather, smooth or a pattern
+│   ├── maskeditor.*             a mask: keep or hide, where it fades and how, its view
 │   ├── faderows.hpp             where a fade's cross stands, its shape, its turning over: the fill's and a mask's
 │   ├── blendeditor.*            the one property every kind carries
 │   └── colouradjustment.*       one named part of the grade

@@ -339,7 +339,7 @@ selection and always agree.
   - **A joined balloon's entries** ([[Joined balloons|Development-Strip-Editor-Objects#joined-balloons]]): *Join*
     with two balloons selected, *Add bubble* on a bubble, and *Delete* on a picked bubble or bridge, which splits
     the chain when it cuts one.
-  - ***Add mask*** on an object with none, or on an element of it
+  - ***Add mask to object*** on an object with none, or on an element of it
     ([[An object's own mask|Development-Strip-Editor-Objects#an-objects-own-mask]]); *Delete* on the picked mask
     removes it.
   - **Blend is a property of every kind, so it is in OBJECT STATE as well as on the menu.** `BlendEditor`
