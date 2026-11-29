@@ -119,9 +119,12 @@ how it ended up a sliver).
     the panel asks for 324 and stops needing a horizontal scroll bar at 332; `k_rightColumnPx` is 340,
     leaving room for the vertical one.
 - **The tools are never negotiable.** A flow layout's minimum is one tile, so a splitter was free to
-  shorten the rail until its last row of tools was simply not drawn. The rail's minimum height is
+  shorten the rail until its last row of tools was simply not drawn. Each rail's minimum height is
   whatever its own wrapping needs at its current width, recomputed whenever that width changes, and the
   tool options keep a floor of their own; no column can be collapsed out of existence by a drag.
+- **The tool column's default split is in rows of tiles:** the common rail 3.5, the specialized 2.5
+  (`ToolRail::heightOfRows()`), TOOL OPTIONS the rest. Set once the column has its real height, as a splitter
+  scales the sizes it is given to the height it has; the artist's own split, once dragged, is kept instead.
 - **The handles are visible and 6 points wide.** Neither the native style nor Fusion paints anything on
   a splitter handle, so the default one was an invisible 1-point target. The seam is filled from the
   palette — `Midlight` on a dark window, `Mid` on a light one — chosen the way `widgets/badge/` chooses
@@ -129,14 +132,22 @@ how it ended up a sliver).
 
 ## The tool rail and the pointer
 
-- **Tool rail** (left) — square checkable `QToolButton`s in an exclusive `QButtonGroup`, laid out by
-  `FlowLayout` so they reflow to the rail's width (a flow layout cannot be expressed in a `.ui`). The
-  colour pair sits in **its own row underneath**, not in the flow: in the grid it would read as another
-  tool.
-  Tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
+- **Two rails** (left), one above the other: **COMMON TOOLS** and, under it and above TOOL OPTIONS,
+  **SPECIALIZED TOOLS**. Square checkable `QToolButton`s in one exclusive `QButtonGroup` across both, so
+  one tool is armed, laid out by `FlowLayout` so they reflow to the rail's width (a flow layout cannot be
+  expressed in a `.ui`). The colour pair sits in **its own row under the common tiles**, not in the flow:
+  in the grid it would read as another tool.
+  Common tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
   **Pan** (a drag scrolls), **Colour correction** (the grade), **Bucket paint**, **Colour picker**,
-  **Speech bubble**, **Artwork**, **Text**, **Add mask object**, **Mask brush**, **Mask shape**, **Mask lasso**,
-  **Magic wand**.
+  **Speech bubble**, **Artwork**, **Text**, **Add mask object**, **Censor**: each acts with nothing
+  selected, or creates.
+  **Specialized tools** are those of a `ToolSet` other than `Common`, shown while the selection calls for
+  their set: **Mask brush**, **Mask shape**, **Mask lasso**, **Magic wand** (`ToolSet::Mask`) while one mask
+  is selected (`ObjectController::canPaintMask()`: a mask object, or an object's own mask picked). A
+  multi-selection calls for none. Selecting a mask arms nothing; one of them armed when the mask stops
+  being selected falls back to Select. **The specialized rail never hides**: with nothing to show it says
+  *Select a mask to paint it.*, at least a row of tiles tall, so TOOL OPTIONS under it does not move on a
+  click on the strip.
   **A row is a kind of object, not a value of one of its
   properties**: Speech bubble and Text author the same composition and differ in the one thing that is
   structural — whether the object has a silhouette. So there is no Caption tool: a caption is one of
@@ -168,8 +179,7 @@ how it ended up a sliver).
     always theirs, drawing wherever it is pressed, a grip included, so `cursorFor()` answers their own cursor over
     every target: a crosshair for Mask shape, Mask lasso and Magic wand, none for the brush (`CursorStyle::None`), as its ring
     on the strip is the cursor, put where the pointer is whenever the cursor is
-    decided. With no mask selected it has nothing to paint, and `CanvasInput` shows the
-    pointer instead.
+    decided. One is armed only while a mask is selected, so there is always a mask to draw on.
   - **The view's drag mode still writes a cursor of its own** (`ScrollHandDrag`, under Pan). Rather than
     taking it away — its documented rule, *"only affects mouse clicks that are not handled by any item"*,
     is worth keeping — `cursorFor()` answers the same open hand in that state, so the two agree instead of

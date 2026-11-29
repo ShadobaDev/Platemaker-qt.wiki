@@ -11,9 +11,9 @@ Every folder under `widgets/stripeditor/` is one region of the editor, named as 
 
 ```
 ┌───────────────┬──────────────────────────────────┬───────────────────────┐
-│ TOOL RAIL     │                                  │ OBJECT STATE          │
-│ toolrail/     │                                  │ objectstate/          │
-│               │          CANVAS                  │                       │
+│ COMMON TOOLS  │                                  │ OBJECT STATE          │
+│ SPECIALIZED   │                                  │ objectstate/          │
+│ toolrail/     │          CANVAS                  │                       │
 ├───────────────┤          canvas/                 ├───────────────────────┤
 │ TOOL OPTIONS  │                                  │ OBJECT STACK          │
 │ tooloptions/  │   what is drawn on it: objects/  │ objectstack/          │
@@ -33,7 +33,7 @@ widgets/stripeditor/
 ├── scrolledpage.hpp           wraps a panel page in a scroll area
 ├── toolrail/                  LEFT, TOP
 │   ├── toolregistry.*           the tool table: one row per tool, what it does to the canvas
-│   ├── toolrail.*               a tile per row, and the colour pair under them
+│   ├── toolrail.*               both rails: the common tiles and the colour pair; the specialized tiles
 │   ├── colourpair.*             primary/secondary colours: furniture, not a tool
 │   └── cursors.*                which cursor, from the tool and what is under the pointer
 ├── tooloptions/               LEFT, BOTTOM: what the next object will be

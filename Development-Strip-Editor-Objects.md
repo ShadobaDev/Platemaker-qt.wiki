@@ -279,10 +279,9 @@ imported artwork.
   on, never a balloon over it (`PageReader`, which the editor gives the gesture, as the objects may not read the
   pages); between two pages, or on a page still showing its proxy, a click takes nothing (the page is asked for,
   as the colour picker does). It cannot take screentone or shading, which are not one colour; its options say so. Each paints the one
-  mask selected, a mask object or an object's own mask picked (`ObjectController::canPaintMask()`). With none,
-  its cursor is the pointer, its options say why, and a click picks a mask and nothing else
-  (`ObjectController::pickMaskAt()`): the topmost mask object whose regions cover the point, or an object's own mask
-  where it hides it (`maskHidesAt()`). Under it no press moves, resizes or aims an object. While it is drawn the
+  mask selected, a mask object or an object's own mask picked (`ObjectController::canPaintMask()`); the mask tools
+  are on the specialized rail only while there is one ([[Shell|Development-Strip-Editor-Shell]]), so one armed
+  always has a mask to draw on. Under it no press moves, resizes or aims an object. While it is drawn the
   area is only shown, see-through (the brush's track stroked to the size, `QPainterPathStroker`, round). Once drawn
   `Edits::paintMask()`: Add hides and Subtract shows, so with Keep inside Add takes from the regions
   and Subtract adds. The regions the area meets, with the holes in them and the islands in those, are united

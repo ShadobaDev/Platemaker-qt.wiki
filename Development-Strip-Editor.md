@@ -33,7 +33,7 @@ These five words are used precisely throughout this section.
 | **Property** | none — a field | `fill`, `pixelSize`, `bend` |
 | **Property group** | a name and a struct | `SkinProperties`, `TextProperties`, `TailProperties` |
 | **Role** | a name, matched across kinds | *position*, *text colour*, *typeface* |
-| **Tool** | one rail entry; **stateless**, so it is a row in a table rather than a class | Select, Pan, Colour correction, Bucket paint, Colour picker, Speech bubble, Artwork, Text, Add mask object, Mask brush, Mask shape, Mask lasso, Magic wand |
+| **Tool** | one rail entry; **stateless**, so it is a row in a table rather than a class | Select, Pan, Colour correction, Bucket paint, Colour picker, Speech bubble, Artwork, Text, Add mask object, Censor; while a mask is selected, Mask brush, Mask shape, Mask lasso, Magic wand |
 | **Mode** | none — a state, not an entry | the default select/move state; view panning |
 | **Advisory** | a key | *“3 objects unanchored”* |
 
@@ -76,12 +76,15 @@ L1 stays free of `QWidget` for a second reason: it makes the ownership tests pla
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  TOP BAR — document & view: seams, zoom, fit, render preview, undo       │
 ├───────────────┬──────────────────────────────────┬───────────────────────┤
-│ TOOL RAIL     │                                  │ OBJECT STATE          │
+│ COMMON TOOLS  │                                  │ OBJECT STATE          │
 │ ▣ ▣ ▣ ▣     │                                  │  bubble#7             │
 │ ▣ ▣          │          CANVAS                  │  ▸ Placement          │
 │ ■/□ colours   │                                  │  ▾ Skin      [Shout]  │
 ├───────────────┤    selection chrome, handles,    │     [fill] [stroke]   │
-│ TOOL OPTIONS  │    placement ghost               ├───────────────────────┤
+│ SPECIALIZED   │    placement ghost               │                       │
+│ ▣ ▣ ▣ ▣     │                                  │                       │
+├───────────────┤                                  │                       │
+│ TOOL OPTIONS  │                                  ├───────────────────────┤
 │  preset ▾     │                                  │ OBJECT STACK (tree)   │
 │  [the groups  │                                  │  ▸ 🗨 "Text…"         │
 │   it fills]   │                                  │  ▪ logo.svg           │
@@ -94,7 +97,8 @@ L1 stays free of `QWidget` for a second reason: it makes the ownership tests pla
 | Region | Subject | Empty when | Code |
 |---|---|---|---|
 | Top bar | the document and the view | never | `editor.ui` |
-| Tool rail | — | never | `toolrail/` |
+| Common tools | — | never | `toolrail/` |
+| Specialized tools | the tools the selection calls for: the mask tools while one mask is selected | no such selection (it says what would fill it) | `toolrail/` |
 | Canvas | the strip | never | `canvas/`, and what is on it in `objects/` |
 | **Object state** | **the selection** | nothing selected, or the selection has nothing in common | `objectstate/` |
 | **Tool options** | **the active tool's options** | the tool has none | `tooloptions/` |
@@ -123,7 +127,7 @@ tool, one property group, two bindings.
 
 | Surface | A tool contributes | A property group contributes | An object contributes |
 |---|---|---|---|
-| Tool rail | its icon, always | — | — |
+| Tool rail | its icon: always (common), or while the selection calls for its set (specialized) | — | — |
 | Tool options | its options page while active | the groups a preset fills, and the preset badge | — |
 | Object state | its editor face, bound to the selection | its section | which groups exist; the breadcrumb |
 | Object stack | — | reporting badges (blend, unanchored, preset) | a row each, nested |
