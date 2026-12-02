@@ -450,7 +450,10 @@ imported artwork.
     back only to the objects it was bound from, so the union is what shows and nothing is written to an
     object that has no place for it.
   - **The document holds the state; the objects only show it.** `Document` (`objects/document.*`) is the one
-    place an object lives: its overlay and its composition. Every edit is written there first and then
+    place an object lives: its overlay and its composition, and the groups the overlays are gathered in. A group is
+    the reach of the masks in it and can be muted, as the render reads it (`Document::reaches()`, `isShown()`);
+    every operation that changes membership keeps a group's members together in the stack, gathering them where
+    needed, while a file written elsewhere is shown as it is. Every edit is written there first and then
     shown (`ObjectController::applyCompositions()`); an edit made on the canvas — a tail aimed, a grip, a node — is
     offered by the object (`Object::compositionEdited`), taken by the document, and shown back, so an object
     never changes what it is by itself and cannot drift from what is saved. `compositionOf()` reads the document,

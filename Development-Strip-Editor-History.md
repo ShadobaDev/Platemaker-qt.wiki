@@ -111,14 +111,14 @@ and the workspace's one:
 
 | Scope | Holds | Owner |
 |---|---|---|
-| `History::k_project` | the library's project snapshot **without the overlays**: pages, links, outputs, the grade | `Project::ProjectScope` |
-| `History::k_lettering` | `OverlayState`: `stripOverlays` and the compositions, typed rather than serialised; an overlay says which file renders, its composition what that file contains, so the two are never split | `Project::LetteringScope` |
+| `History::k_project` | the library's project snapshot **without the overlays and their groups**: pages, links, outputs, the grade | `Project::ProjectScope` |
+| `History::k_lettering` | `OverlayState`: `stripOverlays`, `overlayGroups` and the compositions, typed rather than serialised; an overlay says which file renders, its composition what that file contains, so the two are never split | `Project::LetteringScope` |
 | `History::k_workspace` | `WorkspaceEditor::snapshotMeta()`: profiles, templates, project names | `MainWindow::WorkspaceScope` |
 
 Steps of both project scopes share one stack and are undone in the order they were made. Restoring the
 lettering does not reload the project, restoring the project does not rewind the lettering. The library's
-snapshot carries the overlays, so the Project scope sets them aside while it takes one, and keeps the
-current ones round a restore: an edit to a bubble is not a change of the project, and undoing a page
+snapshot carries the overlays and their groups, so the Project scope sets them aside while it takes one, and
+keeps the current ones round a restore: an edit to a bubble is not a change of the project, and undoing a page
 reorder cannot rewind every bubble.
 
 **What follows from the state is made from it after a restore.** The lettering's restore puts the compositions

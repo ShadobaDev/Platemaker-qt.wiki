@@ -161,8 +161,8 @@ workspace ([[Workspace folder ownership|Development-Workspace-Ownership]]). Deli
 `.platemaker-cache/`, which is regenerable and safe to delete. Each `Project` holds its own slice and
 pushes changes back via `Project::compositionsChanged`.
 
-**Undo covers both halves.** A lettering step records `OverlayState` — the project's `stripOverlays` *and*
-these authoring compositions, together — so undoing a text edit restores what a bubble said and not merely
+**Undo covers both halves.** A lettering step records `OverlayState` — the project's `stripOverlays`, the
+`overlayGroups` they are gathered in, *and* these authoring compositions, together — so undoing a text edit restores what a bubble said and not merely
 where it sat. Without it the composition would come back pointing at the *new* file, and the strip would show
 text the render does not bake. A project step (the Project scope) is the other kind and leaves both alone;
 see [[History and undo|Development-Strip-Editor-History]].
