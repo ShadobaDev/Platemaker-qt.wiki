@@ -378,15 +378,22 @@ selection and always agree.
       so this menu and OBJECT STATE's shape tiles cannot come to call them different names. The tiles
       are the templates; a tile is current while the shape equals its template, and picking one is
       what the tails follow (`ShapeEditor::picked()`), not editing a parameter.
-  - **Bring forward / Send back** move one object one place through `stripOverlays`, which *is* the
-    composite order — the list has always shown it, reversed, and a drag has always committed it. They
-    stay single-object: moving several needs a rule about their order among themselves.
+  - **Bring forward / Send back** (and *to front / to back*) move the selection through `stripOverlays`, which
+    *is* the composite order — the list has always shown it, reversed, and a drag has always committed it. They
+    move rows of the stack, not places in the vector (`Document::move()`): a member moves among its group's
+    members and stops at the group's edge; an object in none, or a whole group, passes an object in none or a
+    whole group in one jump. Several picked rows each pass the next row not picked, keeping their order; a block
+    at the end holds. An entry is greyed where nothing can move (`Document::canMove()`). No move splits a group.
   - **Group** (Ctrl+G) makes the selected objects a group named "Group N", gathered next to the topmost of
     them, its name then opened for editing in the stack; **Add to group ▸** gathers them to a group;
     **Remove from group** takes them out (one from between members moves just above them, so a group is never
     split); **Ungroup** (Ctrl+Shift+G) and **Rename group** act on groups all of whose members are selected —
     which is what picking a group's row does. Each is one undo step (`Document`'s operations, in
     `ObjectController`).
+  - **Delete** with a whole group picked is *Delete group with its objects*: the editor asks first, naming the
+    groups and listing the objects that go (`ObjectController::groupDeleteRequested()`), wherever Delete came
+    from; Yes removes them and the groups in one undo step. An empty group's row picks the group itself, which
+    Delete removes at once and Rename names.
 
 ## The rule that has to hold
 

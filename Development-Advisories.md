@@ -31,11 +31,14 @@ stray click away.
 unanchored — **show them**”* is help. An advisory that cannot say what to do about itself is usually not
 worth raising.
 
-> **Two conditions stand today.** *N objects unanchored*, an Error: an overlay whose anchor names no
+> **Among the conditions standing today:** *N objects unanchored*, an Error: an overlay whose anchor names no
 > page, or a page not in the input list; its action opens the strip editor with them picked out, its
 > resolution deletes them. *N fonts missing*, a Warning: lettering in a family this computer does not
 > have, in any words of an object or any run of them (`Geometry::fontFallback()`). The render is unaffected — the words are outlines in the file — but an edit would set them in a
-> stand-in; its action shows the objects, and it has no resolution. A third candidate — *a grade is
+> stand-in; its action shows the objects, and it has no resolution. *N groups missing*, a Warning: objects
+> naming a group the chapter does not have (a file written elsewhere, or by hand), drawn by the render, and
+> shown in the stack, as in no group; its action asks whether to restore the groups, and recreates their
+> records under the uids named, as *Restored group N*, in one undo step. A further candidate — *a grade is
 > set but its render step is off* — was raised, built, and then **designed out**: the library dropped
 > `ColourCorrection::enabled`, so a grade that is not neutral always runs and a neutral one is no grade.
 > There is no state in between for anyone to be warned about. A warning deleted by making its condition

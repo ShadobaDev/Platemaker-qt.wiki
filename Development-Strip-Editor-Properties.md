@@ -23,12 +23,12 @@ there is exactly one and it can be emptied but not removed.
 ```cpp
 struct ShapeProperties { enum class Kind { None, Box, … }; Kind kind; CornerParams corner;
                          QList<ShapeNode> nodes; CloudParams cloud; BowParams bow;
-                         enum class Edge { None, Zigzag, Wave, Scallop, Spike }; Edge edge;
+                         enum class Edge { None, Zigzag, Wave, Scallop, Spike, Torn }; Edge edge;
                          EdgeParams teeth; };   // sections: a family reads its own
 struct CornerParams    { qreal radius; };                  // key cornerRadius
 struct CloudParams     { int lobes, lobeSize; };           // keys lobes, lobeSize
 struct BowParams       { int depth, irregularity; };       // keys bow, bowIrregularity
-struct EdgeParams      { qreal pitch, depth; int irregularity; };   // keys edgePitch, …
+struct EdgeParams      { qreal pitch, depth; int irregularity; bool tails; };   // keys edgePitch, …
 struct Paint           { QColor colour; enum class Kind { Solid, Dots, Lines, Grid }; Kind kind;
                          QColor second; qreal spacing, size; int angle;
                          qreal fadeLeftFrom, fadeLeftTo, …, fadeBottomTo;

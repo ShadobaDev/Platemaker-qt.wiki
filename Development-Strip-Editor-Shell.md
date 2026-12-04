@@ -249,11 +249,14 @@ how it ended up a sliver).
   reads bottom-up is a surprise in every tool that has one, and the reversal belongs at the view rather
   than in a model the render shares. A **group** is a folder row (its name, a mute box, an arrow) with its
   members under it, where they stand: members a file keeps apart make a row of the group per run, so the rows
-  stay the render's order, and a group with no member stands at the top. A row dragged among a group's members
+  stay the render's order. A group with no member has no place in the file: it keeps its row's place while the
+  stack lives (emptied, it stays where it was) and stands at the top when a file opens. A row dragged among a group's members
   joins it and one dragged out leaves it (`commitOrder()` hands the order *and* the groups); a group row moves
   with its members; a group dropped into a group goes back. A folded group opens under a row held over it for
   `k_springOpenMs` (`QTreeView::autoExpandDelay`) and folds again if the drag moves on, staying open if the row
-  is dropped into it. The fold is kept with the workspace but is no undo step and no change to save:
+  is dropped into it. An object picked on the strip opens its folded group the same way, as the pick's and not the
+  artist's (`m_pickOpened`, opened in `revealSelectedRow()` rather than by the view's `scrollTo()`): the group folds
+  again when nothing in it is picked; the arrow or a drop into it makes it the artist's. The fold is kept with the workspace but is no undo step and no change to save:
   `overlaysCommitted()` with no undo text, which `Project::applyOverlays()` keeps without a step, and a
   lettering undo leaves the folds as they are. A muted group greys its members' rows; their own boxes keep
   what they say. A group row picked is its members, and shows picked while all of them are.

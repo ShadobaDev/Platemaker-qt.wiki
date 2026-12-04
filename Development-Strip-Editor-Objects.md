@@ -78,7 +78,10 @@ imported artwork.
   ends are inside (`baseAlong()`), so it never notches the outline. An anchor too near the edge for the way the tail
   runs is drawn moved towards the middle until the base fits (`Geometry::fittedTail()`); the anchor set is never
   changed, and its drag stops at that limit — shape-agnostic, so every shape
-  grew a working tail for free and a tail may leave any edge. `Geometry::bounds()` therefore computes what
+  grew a working tail for free and a tail may leave any edge. A body's edge (zigzag, torn…) is laid on the bare
+  outline before its tails are united into it, so a tail stays smooth; with *Include tails*
+  (`EdgeParams::tails`) each of its tails and bridges wears the edge on its own outline, dealt from the seed and
+  the tail's id (`tailShapeOf()`), so moving a tail leaves the body's edge as it was. `Geometry::bounds()` therefore computes what
   the composition actually covers; a body's `size` is the balloon alone.
 - **Each tail is an object of its own.** It shares nothing with its siblings: its width and bend are its
   own, and *Add tail* only seeds a new tail's starting values from the last one. It is selected in the
@@ -161,11 +164,11 @@ imported artwork.
   `fadeTone()`: hidden wholly at the centre, not at all past the arms' ends, the corners square or on ellipses,
   turned over by *From the centre*; Edge inwards from the regions' outline, as deep as `edgeWidth`) and **how** it
   fades (`transition`: Smooth; Halftone, Hatch, Cross-hatch, with `tone`'s `spacing` and `angle`, breaking what the
-  mask leaves into their marks; Zigzag, teeth). Any shape with any transition; with no fade a transition shows
+  mask leaves into their marks; Zigzag, teeth; Torn, a rip). Any shape with any transition; with no fade a transition shows
   nothing, and the Mask section hides it. A Smooth Edge is a blur (`maskBlur()`, a Gaussian of a quarter of the
   width, centred on the outline, so it hides a little outside the region and reaches `maskReach()` past it); the
-  others by an Edge go inwards only, their tone the depth over the width (`edgeCover()`), the zigzag's teeth the
-  Shape section's zigzag edge pushed in as deep as the width. `maskCover()` is how much it hides at a point. Kept inside (`keepInside`), it works the other way round: the region is what shows and
+  others by an Edge go inwards only, their tone the depth over the width (`edgeCover()`), the zigzag's teeth (or
+  the rip) the Shape section's zigzag (or torn) edge pushed in as deep as the width. `maskCover()` is how much it hides at a point. Kept inside (`keepInside`), it works the other way round: the region is what shows and
   the rest of the object is hidden, as a balloon tucked into a panel keeps what is inside the panel's frame. It
   cuts everything the object draws: every bubble of a chain, bridges, tails,
   words, a picture. It is in the composition's JSON, so it moves, duplicates, undoes and is written with its object;
@@ -188,8 +191,12 @@ imported artwork.
   smooth fade would at each place); nothing is hidden past the arms' ends, where marks that meet would leave
   seams. A **Zigzag** is `maskMarks()` too, with no marks: what each shade hides, cut off by teeth across its front
   (`zigzagAlong()` across a linear shade, `zigzagRound()` round a radial one), from where it hides wholly to where it
-  hides nothing, so the fade's handles set where the teeth start and end; black in the mask, the rest white. Which of
-  these is `Mask::transition` (Smooth, Halftone, Hatch, CrossHatch, Zigzag; written by name when not Smooth); `tone`
+  hides nothing, so the fade's handles set where the teeth start and end; black in the mask, the rest white. A
+  **Torn** front is the same with a ragged line for the teeth (`tornAlong()`, `tornRound()`): points a quarter of
+  the spacing apart, each as deep into the fade as `tornDepth()` deals from the object's seed (a wobble one spacing
+  long, a finer jag on it), so it stays put while the mask is edited and *Re-roll* tears it anew. Geometry, not a
+  noise filter, so the strip and the render agree during a drag too. Which of
+  these is `Mask::transition` (Smooth, Halftone, Hatch, CrossHatch, Zigzag, Torn; written by name when not Smooth); `tone`
   carries only the cell's spacing and angle and the cross. The library renders it as any SVG, and needs no
   change for it.
 - **Cut on screen the same way.** `Painter::paintCut()` draws the object into a layer and takes the region away
@@ -220,8 +227,8 @@ imported artwork.
   panel's frame. A press on its grips or handles keeps it picked (`onObjectPressed()`), as it keeps
   a picked bubble. OBJECT STATE shows no Shape section for a mask: its regions are the mask tools', edited
   by their nodes. It shows the Mask section, the same for a mask object, (`MaskEditor`: Keep inside, Fade (None, Linear, Rectangle, Ellipse, Edge), an Edge's
-  Width, Transition (Smooth, Halftone, Hatch, Cross-hatch, Zigzag; hidden with no fade), a pattern's Spacing and
-  Angle (a zigzag's Spacing alone), and with a cross the fill's
+  Width, Transition (Smooth, Halftone, Hatch, Cross-hatch, Zigzag, Torn; hidden with no fade), a pattern's Spacing
+  and Angle (a zigzag's or a rip's Spacing alone), and with a cross the fill's
   *Cross at* and *From the centre*, `FadeRows`), and *Delete mask*. *Cross at* puts the cross's centre on the
   middle, a side or a corner of `maskBox()` (Custom, shown and not picked, once dragged elsewhere); the fill's
   Fill section has the same row. The centre can always be dragged as well: `fadeHandles()` draws a dot nearer it
