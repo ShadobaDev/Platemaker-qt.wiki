@@ -150,9 +150,15 @@ touched. The one exception is an unanchored object, which is not on the strip an
 selected on.
 
 Nested objects carry an **element id**, never a workspace uid — uids belong to the library and a tail is
-not independently addressable there. The id is the composition's own (`Composition::nextId`), so it survives
-the other tails or words being added or removed; a selection whose element is gone after an undo or a feed
-moves up to its object.
+not independently addressable there. An `ElementId` (`composition/elementid.hpp`) is a random positive 63-bit
+number, minted by `ElementId::mint()` and only compared, never ordered or read for meaning. It is unique in its
+project and kept for the element's life: through the other tails or words being added or removed, a chain's join
+or split, an undo. `reissueIds()` keeps it unique where compositions come in — the workspace read (the first on
+the strip keeps an id; the files of the others are rewritten once the folder is held), an object created (a
+duplicate holds its original's ids), a file imported, a split's new pieces — and gives a fresh id only to an
+element whose id is taken, the references to it (a words' seat, a tail's root, a bridge's far body) following.
+A tail's edge is dealt from its `stream`, not from its id, so a new id never changes how it draws. A selection
+whose element is gone after an undo or a feed moves up to its object.
 
 ## Pages in this section
 

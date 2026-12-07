@@ -13,7 +13,10 @@ part of the project list and choose **New**.
 ![Right-clicking empty space in the Workspace panel](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_New_Project.png)
 
 The project name is purely a label. It does not affect output filenames, folder names or
-anything else downstream, so name chapters however helps you find them.
+anything else downstream, so name chapters however helps you find them. Two projects cannot
+share a name: if the one you type is taken, Platemaker says so and asks again. A workspace that
+already has two projects of one name renames the later one to `<name> (2)` when it is opened,
+and tells you.
 
 <!-- TODO: confirm whether New prompts for a name or creates an untitled project to rename -->
 

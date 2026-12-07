@@ -156,7 +156,7 @@ imported artwork.
 ## An object's own mask
 
 - **Regions that hide part of their object.** `Composition::mask` (`Mask`, `composition.hpp`): an id of its own
-  (what selects it) and its `regions`, each a `Body` (an id from `nextId`, a place, a size and a balloon shape) in
+  (what selects it) and its `regions`, each a `Body` (an id of its own, a place, a size and a balloon shape) in
   the composition's frame, lying apart, as few as can be. `Geometry::maskOutline()` is all of them,
   `Geometry::maskBox()` the box round them. One fade over all of them, two things apart: the fade's **shape** (`shape`: None hides the regions
   evenly; Linear along `fade`, a line in fractions of `maskBox()`, hidden wholly at its start and not at all

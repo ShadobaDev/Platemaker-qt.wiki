@@ -113,6 +113,7 @@ and the workspace's one:
 |---|---|---|
 | `History::k_project` | the library's project snapshot **without the overlays and their groups**: pages, links, outputs, the grade | `Project::ProjectScope` |
 | `History::k_lettering` | `OverlayState`: `stripOverlays`, `overlayGroups` and the compositions, typed rather than serialised; an overlay says which file renders, its composition what that file contains, so the two are never split | `Project::LetteringScope` |
+| `History::k_script` | the project's manuscript as a `Script::Document` (on the project's stack, so an arrow that changes strip and script is one step; a script read again from disk is a step) | `MainWindow::ScriptScope` |
 | `History::k_workspace` | `WorkspaceEditor::snapshotMeta()`: profiles, templates, project names | `MainWindow::WorkspaceScope` |
 
 Steps of both project scopes share one stack and are undone in the order they were made. Restoring the

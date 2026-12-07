@@ -88,6 +88,7 @@ widgets/stripeditor/
 widgets/composition/          outside the editor: the project and the main window use it too
 ├── composition.*              what an object is: a balloon (bodies, tails) or a picture, and words; making
 │                              and converting one, and the content's JSON
+├── elementid.*                an element's id (ElementId): random, unique in its project, minted in one place
 ├── names.*                    what each kind of shape, fill, edge, line and texture is called, in a file and on screen
 ├── propertygroups.hpp         the groups an element is made of: Shape, Skin (fill), Style (line), Texture,
 │                              Effects, Text, Tails; and Paint, a sub-group the fill, line and shadow hold
@@ -110,6 +111,26 @@ widgets/composition/          outside the editor: the project and the main windo
 ├── renderlist.*               what a balloon and words draw, in order, once: items and definitions (namespace Render)
 ├── svg.*                      a composition as SVG and back (namespace Svg)
 └── compositionstore.*         every open project's compositions, by project uid
+
+widgets/script/               the chapter's manuscript, outside the editor
+├── scriptfile.*               its file read and written: page-boxes, text-boxes, their metadata (namespace
+│                              Script); pure, tested in test_script.cpp
+├── stripdiff.*                the script against the strip: page-boxes bound, waiting or lined up, each
+│                              text-box's state by its id, the arrows, the script made to follow the strip's pages
+├── importdiff.*               an imported file against the project's script: pairs by id, text and order, and
+│                              what the project takes, in the import's order, or copies anywhere
+├── lcs.hpp                    the longest common subsequence, of characters (retext) or of text-boxes (importdiff)
+├── scriptstore.*              every project's script and its file, `scripts/<name> [<uid>].pmscript.txt`: read,
+│                              saved when changed or renamed, a change on disk told from our own save; tested in
+│                              test_script.cpp. The main window holds it (mainwindow/scripts.cpp: load, save,
+│                              Save As, the history scope, the watcher)
+└── retext.*                   a text given to words, their lettering kept where its characters are (what →
+                               does); the three tested in test_script_engine.cpp
+
+widgets/scripteditor/         the script editor, a tab of the main window (mainwindow/scripts.cpp opens it)
+└── scripteditor.*             page-boxes headed by the strip page they stand for, text-boxes edited in place
+                               (namespace ScriptEdit); says each pause in typing as one edit; boxes added
+                               and deleted from their menu, dragged by their grip (Script::movePage/moveText)
 ```
 
 ## How an overlay's SVG is made
