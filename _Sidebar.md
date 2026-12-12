@@ -20,6 +20,7 @@
 - [[Templates|Manual-Templates]]
 - [[Output profiles|Manual-Output-Profiles]]
 - [[Lettering|Manual-Lettering]]
+- [[Script|Manual-Script]]
 - [[Rendering|Manual-Rendering]]
 - [[File statuses|Manual-File-Statuses]]
 - [[Menu reference|Manual-Menu-Reference]]

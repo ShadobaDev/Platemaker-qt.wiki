@@ -116,21 +116,50 @@ widgets/script/               the chapter's manuscript, outside the editor
 ├── scriptfile.*               its file read and written: page-boxes, text-boxes, their metadata (namespace
 │                              Script); pure, tested in test_script.cpp
 ├── stripdiff.*                the script against the strip: page-boxes bound, waiting or lined up, each
-│                              text-box's state by its id, the arrows, the script made to follow the strip's pages
-├── importdiff.*               an imported file against the project's script: pairs by id, text and order, and
-│                              what the project takes, in the import's order, or copies anywhere
+│                              text-box's state by its id, the arrows, the script made to follow the strip's pages;
+│                              wordsOf(): the strip's words in reading order, from its objects; allToScript(),
+│                              allToStrip(): every arrow one way; bind(): a free page-box bound by the author
+├── importdiff.*               an imported file against the project's script: texts pair by id, text and order,
+│                              page-boxes by page-id or by their texts; what the project takes, in the import's
+│                              order (a text, a whole page-box, or all), or copies anywhere
 ├── lcs.hpp                    the longest common subsequence, of characters (retext) or of text-boxes (importdiff)
 ├── scriptstore.*              every project's script and its file, `scripts/<name> [<uid>].pmscript.txt`: read,
 │                              saved when changed or renamed, a change on disk told from our own save; tested in
 │                              test_script.cpp. The main window holds it (mainwindow/scripts.cpp: load, save,
 │                              Save As, the history scope, the watcher)
 └── retext.*                   a text given to words, their lettering kept where its characters are (what →
-                               does); the three tested in test_script_engine.cpp
+                               does); changedWords(): where two texts differ, word by word (what a text-box
+                               highlights when its text differs); the three tested in test_script_engine.cpp
 
 widgets/scripteditor/         the script editor, a tab of the main window (mainwindow/scripts.cpp opens it)
 └── scripteditor.*             page-boxes headed by the strip page they stand for, text-boxes edited in place
-                               (namespace ScriptEdit); says each pause in typing as one edit; boxes added
+                               (namespace ScriptEdit); says each pause in typing as one edit; what it is given
+                               is laid against what it shows page-box by page-box (only a page-box that
+                               changed is built again, a text typed in never is; the place in view kept); boxes added
                                and deleted from their menu, dragged by their grip (Script::movePage/moveText)
+                               Import… and Export a copy… are signals: mainwindow/scripts.cpp asks, reads and
+                               writes (Script::divide, asText, labelled). In a diff, read only on the file's
+                               side: marks and arrows, a grip to drag a text-box onto the script, Copy to…;
+                               in both sides the words that differ highlighted (Mark::changed, in the gutter's
+                               blue: Diff::View::Link::colourOf)
+                               Beside the strip: an arrow each way on a text-box (each points at the side it
+                               changes), and the strip's words no text-box has, greyed where they would stand;
+                               each page-box at least as tall as its strip page, each box in it level with its
+                               object where the boxes above leave room (setLevels, LevelLayout); a text typed in
+                               selects its words on the strip (textFocused), and what is picked there frames its
+                               text-boxes (setSelected, Script::pickedTexts); nothing scrolls. ← on a text-box
+                               with no words makes its balloon, and All ← one for each such text
+                               (MainWindow::giveToStrip: Script::balloonPage, Editor::balloonSaying from the
+                               Balloon tool's prototype, placed by StripLayout::freePlace, Script::setId), one step
+widgets/diffview/             the diff view: a side alone, or two side by side under a bar (Scroll together,
+│                             Differences only, Previous / Next, and for an import All ←, Apply / Cancel)
+├── diffview.*                 Diff::View; the script dock's widget, around the script editor, and the strip
+│                              editor's, around its canvas (its *Script* toggle lends it the script's editor, the
+│                              panels moved to the left, the tool rail and TOOL OPTIONS hidden); the splitter's
+│                              handle is the gutter joining each page pair and each text to its span on the other side
+└── scrollsync.hpp             two sides scrolled together page by page (level at each pair's tops and ends, in
+                               proportion between), the differences Next and Previous stop at, and boxes stacked
+                               level with what they stand for (levelled) (pure)
 ```
 
 ## How an overlay's SVG is made

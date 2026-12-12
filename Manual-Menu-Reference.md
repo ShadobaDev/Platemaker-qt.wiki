@@ -47,6 +47,9 @@ or delete canvas and output profiles; generate or delete templates).
 |---|---|
 | Workspace panel | Brings the left dock back if it has been closed |
 | Action panel | Brings the Action dock back if it has been closed |
+| Strip editor — *project* (**Ctrl+E**) | Opens the current project's strip editor |
+| Strip editors | Lists every project, to open its strip editor |
+| Script editor — *project* (**Ctrl+Shift+E**) | Opens the current project's script → [[Script|Manual-Script]] |
 
 ## Canvas
 
