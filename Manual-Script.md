@@ -43,7 +43,8 @@ The script lives next to the workspace, in `scripts/<project name> [<project id>
 and is saved with the workspace. Edit it in another program and Platemaker reads it again; if you
 had changed the script here too, it asks which one to keep, and saves the other beside it as a copy.
 
-The file is plain UTF-8 text (Notepad, TextEdit and a Google Docs `.txt` export all work):
+The file is plain text (Notepad, TextEdit and a Google Docs `.txt` export all work). As Platemaker
+writes it, with its pages bound and its texts given balloons:
 
 ```
 # chapter: Chapter 3
@@ -64,17 +65,9 @@ It is Wednesday, my dude.
 Or Thursday?
 ```
 
-- A line of five or more `#` starts a page; a line `+---…---+` starts a text.
-- The lines right after a separator, up to the first blank line, are its details: `# key: value` for
-  the chapter, `## key: value` for a page, `+ key: value` for a text. Everything after the blank line
-  is the text, line breaks kept.
-- `page-id` binds a page-box to its page and `id` binds a text-box to its words. Leave them as they
-  are: they are how Platemaker knows which balloon a text belongs to. `page` and `file` are written
-  for you to read; changing them changes nothing.
-- `speaker` is shown as a badge and never placed on the strip. `script: no` is what *Keep out of the
-  script* writes. Any other key you add is kept, so the file can carry your own notes
-  (`+ todo: check the name`), and so can `[[a comment]]` on a detail line.
-- A text line that would read as a separator, or a detail, is written with `%t:` before it.
+`page-id` binds a page-box to its page and `id` binds a text-box to its words: leave them as they
+are, they are how Platemaker knows which balloon a text belongs to. Every line and key, and how to
+write a script by hand or with a language model, is in [[The script file format|Manual-Script-Format]].
 
 **Export a copy…** writes the script to a file of your choice, for another program or another
 person.
@@ -92,6 +85,8 @@ Texts pair by their `id`, then by being the same or one rewritten, then by order
 their `page-id`, then by sharing most of their texts. A page of the file with no page in the
 project is placed only when you place it: **←** on its header puts it after the page its previous
 page went to (so a whole chapter lands at the end, in order), or drag it between two page-boxes.
+To merge it into a page the project has, drag one of its texts by ≡ onto that page-box: the two
+pages then pair by that text, and the rest of its texts get their **←**.
 
 **Apply** makes all you took one step of the project's undo history; **Cancel** leaves the script
 as it was.
@@ -123,7 +118,10 @@ what is in step; **Previous** and **Next** (**Alt+↑**, **Alt+↓**) go from on
 next and pick it: its text-box is framed and its balloon selected. A difference already in view is
 only picked; one out of view is brought to the middle, both sides following. With none picked yet,
 **Alt+↓** goes to the first difference and **Alt+↑** to the last.
-With **Scroll together** on, scrolling one side scrolls the other page by page.
+With **Scroll together** on, the sides stand level, page by page, and scrolling one scrolls the
+other. Off, each side stands as its texts make it and scrolls alone: in an import, scroll a page
+only the file has beside the script's page it belongs to, then drag its texts across. The gutter
+still joins what goes together.
 
 ## The arrows
 

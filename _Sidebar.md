@@ -21,6 +21,7 @@
 - [[Output profiles|Manual-Output-Profiles]]
 - [[Lettering|Manual-Lettering]]
 - [[Script|Manual-Script]]
+- [[Script file format|Manual-Script-Format]]
 - [[Rendering|Manual-Rendering]]
 - [[File statuses|Manual-File-Statuses]]
 - [[Menu reference|Manual-Menu-Reference]]

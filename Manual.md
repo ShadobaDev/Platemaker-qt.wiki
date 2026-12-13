@@ -31,6 +31,7 @@ If you are new, read these three in order:
 | [Output profiles](Manual-Output-Profiles) | Slice size, format, encoding options |
 | [Lettering](Manual-Lettering) | Line spacing, letter spacing, kerning, vertical text and a warp in the strip editor's Text panel |
 | [Script](Manual-Script) | The chapter's text beside the strip: its file, importing, comparing, arrows and balloons made from it |
+| [Script file format](Manual-Script-Format) | Every line and key of a script file, and how to write one by hand or with a language model |
 | [Rendering](Manual-Rendering) | Running, stopping and re-running the pipeline |
 | [File statuses](Manual-File-Statuses) | What each tile badge means |
 | [Menu reference](Manual-Menu-Reference) | Every menu action and keyboard shortcut |

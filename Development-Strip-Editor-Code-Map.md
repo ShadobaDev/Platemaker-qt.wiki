@@ -114,7 +114,8 @@ widgets/composition/          outside the editor: the project and the main windo
 
 widgets/script/               the chapter's manuscript, outside the editor
 ├── scriptfile.*               its file read and written: page-boxes, text-boxes, their metadata (namespace
-│                              Script); pure, tested in test_script.cpp
+│                              Script); pure, tested in test_script.cpp, which also reads the format's example,
+│                              docs/script-format.pmscript.txt (see Manual-Script-Format)
 ├── stripdiff.*                the script against the strip: page-boxes bound, waiting or lined up, each
 │                              text-box's state by its id, the arrows, the script made to follow the strip's pages;
 │                              wordsOf(): the strip's words in reading order, from its objects; allToScript(),
