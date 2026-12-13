@@ -144,6 +144,8 @@ editor's own tool options) is offered in all of them. See
 | `F5` / `Ctrl+R` | Render current project |
 | `F6` | Refresh all projects |
 | `Esc` | Stop |
+| `Alt+↓` / `Alt+↑` | In a diff: next / previous difference |
+| `Alt+←` / `Alt+→` | In a diff: the arrows of the difference gone to |
 
 ## Actions outside the menu bar
 

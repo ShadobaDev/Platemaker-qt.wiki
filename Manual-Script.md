@@ -119,12 +119,16 @@ each pair of pages and each pair of texts:
 | red | in an import: only the file has it, and taking it brings it in |
 
 Each text-box carries its state as a badge and the arrows it allows. **Differences only** hides
-what is in step; **Previous** and **Next** go from one difference to the next, both sides following.
+what is in step; **Previous** and **Next** (**Alt+↑**, **Alt+↓**) go from one difference to the
+next and pick it: its text-box is framed and its balloon selected. A difference already in view is
+only picked; one out of view is brought to the middle, both sides following. With none picked yet,
+**Alt+↓** goes to the first difference and **Alt+↑** to the last.
 With **Scroll together** on, scrolling one side scrolls the other page by page.
 
 ## The arrows
 
-Every arrow is one undo step.
+Every arrow is one undo step. **Alt+←** and **Alt+→** press the arrows of the difference **Next**
+or **Previous** went to, once.
 
 - **→** takes what the strip (or the file) says into the script. On a strip's words that no
   text-box has, it adds them to the script.
