@@ -153,7 +153,8 @@ widgets/scripteditor/         the script editor, a tab of the main window (mainw
                                (MainWindow::giveToStrip: Script::balloonPage, Editor::balloonSaying from the
                                Balloon tool's prototype, placed by StripLayout::freePlace, Script::setId), one step
 widgets/diffview/             the diff view: a side alone, or two side by side under a bar (Scroll together,
-│                             Differences only, Previous / Next, and for an import All ←, Apply / Cancel)
+│                             Differences only, Previous / Next, and for an import All ←, Apply / Cancel),
+│                             with a difference map (View::Map) at the right edge
 ├── diffview.*                 Diff::View; the script dock's widget, around the script editor, and the strip
 │                              editor's, around its canvas (its *Script* toggle lends it the script's editor, the
 │                              panels moved to the left, the tool rail and TOOL OPTIONS hidden); the splitter's

@@ -118,6 +118,8 @@ what is in step; **Previous** and **Next** (**Alt+↑**, **Alt+↓**) go from on
 next and pick it: its text-box is framed and its balloon selected. A difference already in view is
 only picked; one out of view is brought to the middle, both sides following. With none picked yet,
 **Alt+↓** goes to the first difference and **Alt+↑** to the last.
+The map at the right edge shows both sides whole, a lane each at one scale, with the differences in
+the colours above and the part in view framed: click or drag on a lane to bring that side there.
 With **Scroll together** on, the sides stand level, page by page, and scrolling one scrolls the
 other. Off, each side stands as its texts make it and scrolls alone: in an import, scroll a page
 only the file has beside the script's page it belongs to, then drag its texts across. The gutter
