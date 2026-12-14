@@ -110,19 +110,23 @@ widgets/composition/          outside the editor: the project and the main windo
 ├── painter.*                  draws a composition on a QPainter (namespace Painter)
 ├── renderlist.*               what a balloon and words draw, in order, once: items and definitions (namespace Render)
 ├── svg.*                      a composition as SVG and back (namespace Svg)
+├── typedtext.hpp              a text edit's text as typed: no-break spaces kept, its breaks line feeds (the
+│                              script editor's and the Text panel's)
 └── compositionstore.*         every open project's compositions, by project uid
 
 widgets/script/               the chapter's manuscript, outside the editor
 ├── scriptfile.*               its file read and written: page-boxes, text-boxes, their metadata (namespace
 │                              Script); pure, tested in test_script.cpp, which also reads the format's example,
-│                              docs/script-format.pmscript.txt (see Manual-Script-Format)
+│                              docs/script-format.pmscript.txt (see Manual-Script-Format); setValue() and
+│                              setComment(): a key or a comment set as the editor sets it
 ├── stripdiff.*                the script against the strip: page-boxes bound, waiting or lined up, each
 │                              text-box's state by its id, the arrows, the script made to follow the strip's pages;
 │                              wordsOf(): the strip's words in reading order, from its objects; allToScript(),
 │                              allToStrip(): every arrow one way; bind(): a free page-box bound by the author
 ├── importdiff.*               an imported file against the project's script: texts pair by id, text and order,
 │                              page-boxes by page-id or by their texts; what the project takes, in the import's
-│                              order (a text, a whole page-box, or all), or copies anywhere
+│                              order (a text, a whole page-box, or all it says, what only the project has
+│                              kept), or copies anywhere
 ├── lcs.hpp                    the longest common subsequence, of characters (retext) or of text-boxes (importdiff)
 ├── scriptstore.*              every project's script and its file, `scripts/<name> [<uid>].pmscript.txt`: read,
 │                              saved when changed or renamed, a change on disk told from our own save; tested in
@@ -136,11 +140,15 @@ widgets/scripteditor/         the script editor, a tab of the main window (mainw
 └── scripteditor.*             page-boxes headed by the strip page they stand for, text-boxes edited in place
                                (namespace ScriptEdit); says each pause in typing as one edit; what it is given
                                is laid against what it shows page-box by page-box (only a page-box that
-                               changed is built again, a text typed in never is; the place in view kept); boxes added
-                               and deleted from their menu, dragged by their grip (Script::movePage/moveText)
+                               changed is built again, a text typed in never is; the place in view kept); boxes added,
+                               deleted and stepped from their menu and the buttons beside it (Buttons;
+                               Script::stepText), dragged from anywhere on them, a click arming a text (DragStart;
+                               Script::movePage/moveText); who speaks as a chip coloured by its place among the
+                               chapter's speakers, edited in place (editSpeaker); comments as notes under their
+                               box (NoteEdit; Script::setComment); the keys of a text typed in (keyPressed)
                                Import… and Export a copy… are signals: mainwindow/scripts.cpp asks, reads and
                                writes (Script::divide, asText, labelled). In a diff, read only on the file's
-                               side: marks and arrows, a grip to drag a text-box onto the script, Copy to…;
+                               side: marks and arrows, a text-box dragged onto the script, Copy to…;
                                in both sides the words that differ highlighted (Mark::changed, in the gutter's
                                blue: Diff::View::Link::colourOf)
                                Beside the strip: an arrow each way on a text-box (each points at the side it
@@ -152,9 +160,9 @@ widgets/scripteditor/         the script editor, a tab of the main window (mainw
                                with no words makes its balloon, and All ← one for each such text
                                (MainWindow::giveToStrip: Script::balloonPage, Editor::balloonSaying from the
                                Balloon tool's prototype, placed by StripLayout::freePlace, Script::setId), one step
-widgets/diffview/             the diff view: a side alone, or two side by side under a bar (Scroll together,
-│                             Differences only, Previous / Next, and for an import All ←, Apply / Cancel),
-│                             with a difference map (View::Map) at the right edge
+widgets/diffview/             the diff view: a side alone, or two side by side under a bar of icon buttons
+│                             (Scroll together, Differences only, Previous / Next, and for an import All ←,
+│                             Apply / Cancel; icons/diff/), with a difference map (View::Map) at the right edge
 ├── diffview.*                 Diff::View; the script dock's widget, around the script editor, and the strip
 │                              editor's, around its canvas (its *Script* toggle lends it the script's editor, the
 │                              panels moved to the left, the tool rail and TOOL OPTIONS hidden); the splitter's

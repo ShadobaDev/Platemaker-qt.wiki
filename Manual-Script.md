@@ -23,17 +23,30 @@ The script is a column of **page-boxes**, one for each page, each headed by the 
 (*Page 3 — 03_short_crowded.png*). A page-box holds **text-boxes**, one for each words: a balloon
 with two text areas is two text-boxes.
 
-Type in a text-box to change its text; each pause in typing is one step of **Edit → Undo**. A
-page-box's or text-box's **⋮** menu (or a right-click) adds, deletes and moves them; the **≡** grip
-drags one to another place.
+Click a text-box to type in it (its left edge takes the highlight colour); each pause in typing is one
+step of **Edit → Undo**. A page-box's or text-box's **⋮** menu (or a right-click) adds, deletes and
+moves them; the buttons beside it, shown on the box under the mouse or typed in, do the most used of
+these at one click. Pressed and moved, a box is dragged to another place (a text-box being typed in
+selects its words instead). Held near the top or bottom of the view, a drag scrolls it.
 
 - A page-box **bound** to a page follows it: add, remove or reorder the project's pages and the
   script follows. A page removed from the strip leaves its page-box *waiting* until the page comes
   back or you delete the page-box.
 - A **free** page-box has no page yet: a script written ahead of the art, or pages imported from a
   file. It says which page it is *lined up with*, only as a hint. Bind it with **Bind to page** in
-  its menu, or **Bind a script page** in an empty page-box's menu, or by dragging it by its grip onto a
+  its menu, or **Bind a script page** in an empty page-box's menu, or by dragging it onto a
   page of the strip (in *Sync strip*) or onto the middle of an empty page-box.
+- **Who speaks** shows as a chip at the top of a text-box, each of the chapter's speakers in a colour of
+  their own. Click it, or **Set speaker…** in the text-box's menu, to type a name or pick one the
+  chapter already has; empty it to remove it. It is written as `speaker:` in the file and never reaches
+  the strip.
+- **Comments** are notes for the script only, in grey slanted letters beside a grey bar, as a quote:
+  under a text, under a page-box's header, or above the first page-box for the whole chapter. Add one
+  with **Add comment** in a text-box's or page-box's menu, or **Add chapter comment** at the top; edit
+  it in place, and empty it to remove it. Each is written as a `[[…]]` line in the file and never reaches the strip.
+- **Keys while writing** in a text: **Ctrl+Enter** adds a text-box after it, **Ctrl+Shift+Enter** a
+  page-box after its page-box with one text-box to write in, **Tab** / **Shift+Tab** go to the next /
+  previous text, **Esc** stops typing (a press then drags the box again), **F2** edits who speaks.
 - **Keep out of the script** marks words the script leaves out on purpose: a sign in the art, a
   sound effect. They are never shown as a difference.
 
@@ -85,8 +98,9 @@ Texts pair by their `id`, then by being the same or one rewritten, then by order
 their `page-id`, then by sharing most of their texts. A page of the file with no page in the
 project is placed only when you place it: **←** on its header puts it after the page its previous
 page went to (so a whole chapter lands at the end, in order), or drag it between two page-boxes.
-To merge it into a page the project has, drag one of its texts by ≡ onto that page-box: the two
-pages then pair by that text, and the rest of its texts get their **←**.
+To merge it into a page the project has, drag one of its texts onto that page-box: the two
+pages then pair by that text, and the rest of its texts get their **←**. A file with no pages
+stands beside the whole script, each of its texts level with its pair or with where it would land.
 
 **Apply** makes all you took one step of the project's undo history; **Cancel** leaves the script
 as it was.
@@ -114,7 +128,8 @@ each pair of pages and each pair of texts:
 | red | in an import: only the file has it, and taking it brings it in |
 
 Each text-box carries its state as a badge and the arrows it allows. **Differences only** hides
-what is in step; **Previous** and **Next** (**Alt+↑**, **Alt+↓**) go from one difference to the
+what is in step; **Previous** and **Next**, the up and down arrows on the bar (**Alt+↑**,
+**Alt+↓**), go from one difference to the
 next and pick it: its text-box is framed and its balloon selected. A difference already in view is
 only picked; one out of view is brought to the middle, both sides following. With none picked yet,
 **Alt+↓** goes to the first difference and **Alt+↑** to the last.
@@ -138,12 +153,14 @@ or **Previous** went to, once.
   current look, fitted to the text and selected. It stands level with its text-box, below or beside
   the balloons already there so each is easy to grab, and never off the page. A text-box on a free
   page-box has no ← until its page-box is bound.
-- **All ←** and **All →** do every difference at once. **All ←** also makes the balloons of every
-  text only in the script, one after another by the same rule.
+- **All ←** and **All →**, the bar's **All** with an arrow pointing to the side that takes, do every
+  difference at once. In an import, **All ←** only adds: a text only the script has stays, for its
+  own **←** to remove. In Sync strip, **All ←** also makes the balloons of every text only in the
+  script, one after another by the same rule.
 
 ## Dragging a text onto the strip
 
-In Sync strip, drag a text-box that has no balloon by its **≡** grip onto the strip. Only its own
+In Sync strip, drag a text-box that has no balloon onto the strip. Only its own
 page lights, and only there can it land:
 
 - let go: a new balloon, centred where you let go;
