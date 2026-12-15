@@ -106,9 +106,11 @@ imported artwork.
     OBJECT STATE shows them as a tail is shown (`boundToWords()`, `ObjectState::setWords()`): the Text section
     alone, bound to those words (`TextEditor::setWords()`), and *Delete words*. Delete
     removes them (`Edits::removeWords()`, never the last); *Add words* (`ObjectController::addWords()`,
-    `Edits::addWords()`) adds words in the seat's lower half and picks them. A script's text-box dropped on a bubble
-    held under it for `k_joinHold` (`ObjectController::aimDrop()`, lit as a join is) is said there by
-    `Edits::sayOn()`: in the bubble's empty words, or in words added on it.
+    `Edits::addWords()`) adds words last on their seat and picks them, the seat's words then sharing its text area
+    in equal bands, top to bottom, the body grown first (`growSide()`, top left corner kept) when a band cannot
+    hold the tallest text or the area the widest. A script's text-box dropped on a bubble held under it for `k_joinHold`
+    (`ObjectController::aimDrop()`, lit as a join is) is said there by `Edits::sayOn()`: in the bubble's empty
+    words, or in words added on it, the bubble's words then in the script's order (`Edits::orderSeat()`).
   - **Several tails and no whole object** (Ctrl on the strip, or the list) bind OBJECT STATE to the tail's
     section for all of them (`boundToTails()`): a value they share shows, one they do not reads *Mixed*,
     and an edit writes only what was moved to each tail (`TailEditor::applyEditedToTail()`), one history
