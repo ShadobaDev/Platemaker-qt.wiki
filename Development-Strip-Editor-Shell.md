@@ -6,7 +6,7 @@ rendering and page memory, and the grade.
 ## The dock — `StripEdit::Editor`
 
 A per-project **page of the project's tab** (`widgets/stripeditor/`, a `.ui`-defined `QWidget` inside a
-`QDockWidget` with no dock features, hosted by `Project::addView()`), opened from the Output tab's
+`QDockWidget` with no dock features, hosted by `Project::addView()`), opened from the Pages tab's
 *View strip* button, a Workflow-map card or *View → Strip editor*, via `MainWindow::openStripEditorDock()`.
 It is the authoring surface for the pipeline's two optional steps —
 colour correction and text/bubble overlays — and it shows the chapter as one continuous strip.
@@ -284,7 +284,7 @@ mapping layer.
   render would skip (missing / unreadable) are dropped here exactly as the render drops them, or every
   page below would sit at the wrong strip offset.
 - **Two tiers, both off the UI thread** ([[threads|Development-Main-Window]]):
-  - **Proxy** — the input page's thumbnail from the lib `ThumbnailCache` the Input tab already warms
+  - **Proxy** — the input page's thumbnail from the lib `ThumbnailCache` the Pages tab already warms
     (reused, not reinvented), drawn instantly so a page is never blank.
   - **Sharp** — `decodePageToRgba()` on `QtConcurrent` for pages in view plus a one-page prefetch margin,
     into a byte-capped LRU `QCache`. Off-screen pages are evicted, so RAM tracks the viewport, not the

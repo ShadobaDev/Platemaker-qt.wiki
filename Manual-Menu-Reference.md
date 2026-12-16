@@ -114,7 +114,7 @@ editor's own tool options) is offered in all of them. See
 > those. Swap a shared page (a new title page, say) into every chapter and one press brings
 > the whole workspace up to date.
 >
-> Do not confuse it with the per-project **Refresh** button on the Output tab, which only
+> Do not confuse it with the per-project **Refresh** button in the output Toolbox, which only
 > re-scans files and repaints statuses — it renders nothing. Same word, very different weight.
 
 → [[Rendering|Manual-Rendering]], [[File statuses|Manual-File-Statuses]]
@@ -155,7 +155,7 @@ set. These live elsewhere:
 - **New**, **Rename**, **Delete** project — right-click menu in the Workspace panel
   (see [[Projects|Manual-Projects]])
 - **Open input directory**, **Open output directory**, **Set output directory** — buttons on
-  the project's Input and Output tabs
+  the project's Pages tab
 
 <!-- TODO: confirm the exact placement of the three directory buttons on the Input/Output
      tabs -->

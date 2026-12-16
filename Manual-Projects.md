@@ -53,9 +53,9 @@ It exists for the multi-publisher case: two projects over the same pages that di
 output profile — one Webtoon Standard, one Tapas, say. See
 [[Comic production|Comic-Production]] and [[Output profiles|Manual-Output-Profiles]].
 
-## The Input tab
+## The Pages tab: input
 
-The **Input** tab is where a chapter's pages live. The **Panels** list in the centre shows
+The left half of the **Pages** tab is where a chapter's pages live. The **Input** list shows
 one tile per input image — thumbnail, filename and status badge — displayed top to bottom in
 **strip order**, which is the order they will be joined and sliced. The **Toolbox** on the left
 adds, sorts and clears them.
@@ -148,17 +148,16 @@ changing output settings.
 It does not mark the workspace as modified, and — unlike **Refresh all projects** (`F6`) — it
 does **not** render anything.
 
-> Today this button is on the Output tab and is aimed at output statuses; there is no separate
-> refresh on the Input tab yet.
+> Today this button is in the output Toolbox and is aimed at output statuses; there is no separate
+> refresh for the input yet.
 
 → [[File statuses|Manual-File-Statuses]], [[Output profiles|Manual-Output-Profiles]], [[Rendering|Manual-Rendering]]
 
-## Moving between the tabs
+## One view for input and output
 
-Two buttons cross between the project's tabs:
-
-- **Go to rendering** — at the bottom of the Input Toolbox, switches to the **Output** tab.
-- **Go to input settings** — at the bottom of the Output Toolbox, switches back to **Input**.
+The **Pages** tab shows both halves of a project side by side: the input Toolbox and the input
+list on the left, the output list and the output Toolbox on the right. Nothing needs switching to
+go from adding pages to rendering them.
 
 See [[Output profiles|Manual-Output-Profiles]] and [[Rendering|Manual-Rendering]].
 

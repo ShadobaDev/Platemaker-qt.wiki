@@ -22,7 +22,7 @@ drops its history. A step names the scopes it restores by id and finds them on i
 so a step whose scope's owner has gone does nothing, and one whose owner came back restores it.
 
 **Why not one history per window.** Because the obvious argument for splitting — *Ctrl+Z must show its
-own effect; pressing it in the Output tab should not quietly rewind a balloon three screens away* —
+own effect; pressing it in the Pages tab should not quietly rewind a balloon three screens away* —
 buys that at a worse price. Reorder the pages, move a balloon, press Ctrl+Z in the project dock: with
 two histories the **reorder** is undone, not the balloon. The artist has just undone the second-to-last
 thing they did. That is harder to explain than "Ctrl+Z undid something in the other window", and no
@@ -47,8 +47,8 @@ half.
 *which half*: a colour grade is a project step, but only the strip editor edits it, so undoing one stays in
 the strip editor rather than bringing the project dock forward.
 
-**In the project dock the scope names the part.** A dock step records the box it changed: the Input tab's
-file list or *Canvas Profiles* box, the Output tab's output profile or output directory.
+**In the project dock the scope names the part.** A dock step records the box it changed: the Pages tab's
+input list or *Canvas Profiles* box, its output profile or output directory.
 `Project::showStep()` brings that tab to the front and outlines the box with `showPartAttention()` —
 **always**, as a row is: the dock may be the one in front while the tab or the box is not.
 

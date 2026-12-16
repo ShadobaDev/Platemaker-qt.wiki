@@ -163,7 +163,7 @@ open strip editors show the new margins, and the pages it reaches turn **Out of 
 
 ## Assigning profiles to a project
 
-Use the **Assign Canvas Profiles** button on the Input tab. A project may have several
+Use the **Assign Canvas Profiles** button on the Pages tab. A project may have several
 assigned, and each assigned profile appears in the list with an × to unassign it.
 
 Because a project can hold more than one profile, a single chapter can mix page sizes freely:

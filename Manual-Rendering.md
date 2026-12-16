@@ -15,7 +15,7 @@ Running the pipeline: turning your ordered input images into upload-ready slices
 
 ## Render current project
 
-<!-- TODO: the Render button on the Output tab, or Render → Render current project (F5) -->
+<!-- TODO: the Render button in the output Toolbox, or Render → Render current project (F5) -->
 
 <!-- TODO: describe what gets locked during a render — output profile, output directory and image options are disabled until it finishes -->
 
@@ -39,7 +39,7 @@ You are asked to confirm any configuration change **once** for the whole sweep r
 per project. The run is sequential — one project at a time, never in parallel — and finishes
 with a summary: *N rendered, M skipped, K failed*.
 
-> Do not confuse this with the per-project **Refresh** button on the Output tab. That one
+> Do not confuse this with the per-project **Refresh** button in the output Toolbox. That one
 > only re-scans files and repaints statuses; it renders nothing. See
 > [[File statuses|Manual-File-Statuses]].
 

@@ -303,7 +303,7 @@ again.
 libplatemaker) is reported in the Action log and the status bar — informational, renders may differ
 slightly, nothing is blocked; a package whose manifest says it is not fully editable (a CLI export, a
 font that could not be packed) says so; missing pages arrive declared at their place in `inputs/`, so
-the Input tab shows them missing and *Replace file…* — or dropping the file there — fixes them; and
+the Pages tab shows them missing and *Replace file…* — or dropping the file there — fixes them; and
 fonts the package brought that
 are not installed on this machine are named, with an offer straight into *Tools → Fonts…* to
 install them.

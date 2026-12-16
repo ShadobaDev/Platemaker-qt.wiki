@@ -27,11 +27,11 @@ chapter or episode; name it after the chapter. See [[Projects|Manual-Projects]].
 
 ## 3. Add your input images
 
-On the **Input** tab, use **Add inputs from directory** to take a whole folder, or
+On the **Pages** tab, use **Add inputs from directory** to take a whole folder, or
 **Add input files** to pick individually. Both are additive, so you can do one and then the
 other.
 
-<!-- IMAGE: images/manual-quick-start/inputs-added.png — the Input tab with several tiles loaded -->
+<!-- IMAGE: images/manual-quick-start/inputs-added.png — the Pages tab with several tiles loaded -->
 
 ## 4. Check the order
 
@@ -44,7 +44,7 @@ each tile. See [[Projects|Manual-Projects]].
 
 ## 5. Choose an output profile and directory
 
-Switch to the **Output** tab and select **Webtoon Standard** from the profile list. It ships
+In the output Toolbox on the right of the **Pages** tab, select **Webtoon Standard** from the profile list. It ships
 with every workspace and needs no setup: 800 px wide, 1280 px slices.
 
 Then set the output directory — this is where your finished panels will be written.
@@ -62,7 +62,7 @@ written. See [[Rendering|Manual-Rendering]].
 
 ## 7. Find your slices
 
-On the **Output** tab, press **Open output directory**. Your panels are there, numbered in
+In the output Toolbox, press **Open output directory**. Your panels are there, numbered in
 order — `output_001`, `output_002`, and so on — so that sorting by filename gives you the
 upload order.
 

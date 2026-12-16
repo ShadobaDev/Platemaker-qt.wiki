@@ -118,7 +118,7 @@ Import the exported pages:
 <!-- images/manual-quick-start/Import_Inputs.mp4 -->
 https://github.com/user-attachments/assets/4eeb89e5-e4a6-4e25-8035-3f22a6bf0958
 
-Switch to the Output tab and choose the output profile — the built-in preset is enough:
+In the output Toolbox of the Pages tab, choose the output profile — the built-in preset is enough:
 
 <!-- images/manual-quick-start/Select_Output_Profile.mp4 -->
 https://github.com/user-attachments/assets/3527155b-2ca1-4233-9f70-4e6427775700

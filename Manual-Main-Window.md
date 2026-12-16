@@ -12,7 +12,7 @@ The window has three regions plus the menu bar across the top.
 |---|---|
 | Menu bar | Workspace · Canvas Profiles · Output · Process · Templates · About |
 | Left dock | The **Workspace** panel — a tile per project |
-| Centre | The open project, with its Input and Output tabs |
+| Centre | The open project, with its Pages and Workflow tabs |
 | Right dock | The **Action** panel and the **Project Status** panel |
 
 The workspace's filename sits in the window title bar, with a trailing `*` while there are
@@ -42,9 +42,9 @@ Right-click empty space for **New**; right-click a project for **Rename**, **Del
 
 ## Project area
 
-Each open project is one tab. Inside it, the project's own pages, **Input**, **Workflow** and
-**Output**, come first; its **Strip** and **Script** join them as further pages once opened. Switching
-projects in the workspace panel switches what this area shows.
+Each open project is one tab. Inside it, the project's own pages, **Pages** (input and output
+side by side) and **Workflow**, come first; its **Strip** and **Script** join them as further
+pages once opened. Switching projects in the workspace panel switches what this area shows.
 
 → [[Projects|Manual-Projects]]
 
