@@ -9,8 +9,8 @@ Dock-based host window. Holds:
 
 | Area | Widget | Purpose |
 |---|---|---|
-| Workspace panel | Left dock | Lists projects in the open workspace, profile buttons |
-| Project docks | `QDockWidget` per open project | Each holds a `Project` widget, tabbed with the workspace panel (opened via `openProjectDock()`) |
+| Workspace panel | Left dock | A grid of `ProjectTile`s (`widgets/projecttile/`), one per project, each an item widget of the project list; `refreshProjectTiles()` re-reads their facts after every project edit, workspace edit and render |
+| Project docks | `QDockWidget` per open project | Each holds a `Project` widget, tabbed with the workspace panel (opened via `openProjectDock()`); the project's strip and script are pages of it |
 | Action dock | Right column | Pipeline log, project status, progress bar, *Stop* |
 | Menu bar | File / Edit / View / Canvas / Output / Tools / Render / Help | All application actions (below) |
 | Status bar | — | Advisories ([[Advisories|Development-Advisories]]) and short notices |
@@ -48,17 +48,19 @@ not the chapter: they live in the application's settings, and opening or closing
 touch them. Importing and exporting a pack moves a file, so it is in *Tools*, not in the editor's panel,
 whose `⋯` holds only *Delete preset*.
 
-Every dock — Workspace, project, strip **and Action** — wears the same **custom title bar**, the
+Every dock — Workspace, project **and Action** — wears the same **custom title bar**, the
 reusable `DockTitleBar` widget (`widgets/docktitlebar/`), installed via
 `MainWindow::installDockTitleBar()` (`setTitleBarWidget`): a live title label plus **minimise**,
 **maximise** and **close** buttons styled after the native window controls. `DockTitleBar` handles
 **maximise ⇄ restore** (fill the screen) itself — identical for every dock — and leaves the
 dock-specific actions to the owner via signals: **minimise** toggles dock ⇄ detach (docking tabs it
 beside the Workspace, except the Workspace anchor and the Right-only Action column, which just re-dock),
-**close** routes to `closeDock()` (Workspace / Action / strip hide — reopened via the *Show … panel*
-menu items / *View strip*; a project dock is destroyed). Qt hides a dock's title bar while it is
-tabified, so those buttons show only while a dock floats or is docked alone; a tabified dock is detached
-by double-clicking its tab. The Action dock keeps its fixed-width grip content underneath the bar. See
+**close** routes to `closeDock()` (Workspace / Action close — reopened via the *Show … panel* menu
+items; a project dock hides, reopened from the project list). **Only a floating dock wears the bar**: docked,
+`installDockTitleBar()` swaps in an empty title widget, so no dock repeats the window's own buttons and
+its tab names it. Tabs sit on top (`setTabPosition(…, North)`); a docked dock is detached by
+double-clicking its tab. The Action dock is the exception and always keeps the bar, which holds its
+collapse button; its fixed-width grip content sits underneath. See
 [[the strip editor's shell|Development-Strip-Editor-Shell]] for the shared dock tab-bar handling.
 
 ## The project view — `Project`

@@ -10,7 +10,7 @@ A script is optional. A chapter lettered straight on the strip never needs one.
 
 ## Opening it
 
-- **View → Script editor** (**Ctrl+Shift+E**) opens the current project's script in a tab.
+- **View → Script editor** (**Ctrl+Shift+E**) opens the current project's script as the project's **Script** page.
 - The **Script** card on a project's Workflow map opens it too.
 
 A project with no script shows **Create script**: it makes one empty page-box for each page of the

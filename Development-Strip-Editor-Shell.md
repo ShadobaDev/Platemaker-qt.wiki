@@ -5,8 +5,8 @@ rendering and page memory, and the grade.
 
 ## The dock — `StripEdit::Editor`
 
-A per-project **dock** (`widgets/stripeditor/`, a `.ui`-defined `QWidget` inside a `QDockWidget`),
-opened as a tab beside the Workspace — free to float or split out from there — from the Output tab's
+A per-project **page of the project's tab** (`widgets/stripeditor/`, a `.ui`-defined `QWidget` inside a
+`QDockWidget` with no dock features, hosted by `Project::addView()`), opened from the Output tab's
 *View strip* button, a Workflow-map card or *View → Strip editor*, via `MainWindow::openStripEditorDock()`.
 It is the authoring surface for the pipeline's two optional steps —
 colour correction and text/bubble overlays — and it shows the chapter as one continuous strip.
@@ -29,14 +29,20 @@ Output *slices* are deliberately absent: they are a publishing artifact. What th
 the slice **grid**, which the seam guides draw at every `sliceHeight` down the strip — the line a bubble
 must not be split by.
 
-- **Placement.** A `QDockWidget` allowed Left/Top/Bottom and **never** tab-combined with the Action right
-  column; it defaults to floating and wears the shared custom title bar ([[Main window|Development-Main-Window]]). It opens sized to the
-  **strip width + 100px each side** (× 80% of the screen height), centred, and is tracked in
-  `m_openStripDocks` (keyed by a `projectIndex` property), reindexed/closed with its project.
-  `MainWindow::refreshStripEditor()` re-feeds it on every `Project::projectModified`.
-- **Shared dock tab bar.** The Workspace, project and strip docks can occupy one tab group, so their tab
-  bar's close / double-click are resolved by `dockForTabBarTab()` (tab → dock **by window title**) rather
-  than a raw index into any one list. `wireDockTabBars()` (re)applies this whenever a dock joins a group.
+- **Placement.** The `QDockWidget` stays as the handle the window keys by its `projectUid` property, but
+  it is not docked: it has no features, an empty title widget and no object name (`restoreState()` finds
+  docks by name among all descendants, and would pull it back into the dock area), and it is a page of the project's tab
+  after Input, Workflow and Output (the script editor likewise). `MainWindow::showView()` brings it
+  forward (its project's tab first), `hideView()` hides its page, `isViewOpen()` asks whether it shows.
+  Tracked in `m_openStripDocks`, closed with its project. `MainWindow::refreshStripEditor()` re-feeds it
+  on every `Project::projectModified`. Floating the project's tab floats its strip with it, and only
+  then does the strip show its own advisories.
+- **Undo target.** A page in front claims Ctrl+Z for its history: the strip and the project's own pages
+  the project's, the script the script's. The project's own pages claim it through
+  `Project::ownPageShown()`, a hosted view through its dock's `visibilityChanged`.
+- **Shared dock tab bar.** The Workspace and project docks occupy one tab group, so its tab bar's close
+  / double-click are resolved by `dockForTabBarTab()` (tab → dock **by window title**) rather than a raw
+  index into any one list. `wireDockTabBars()` (re)applies this whenever a dock joins a group.
 
 ## The two columns
 

@@ -11,7 +11,7 @@ The window has three regions plus the menu bar across the top.
 | Region | Contains |
 |---|---|
 | Menu bar | Workspace · Canvas Profiles · Output · Process · Templates · About |
-| Left dock | The **Workspace** panel — the list of projects |
+| Left dock | The **Workspace** panel — a tile per project |
 | Centre | The open project, with its Input and Output tabs |
 | Right dock | The **Action** panel and the **Project Status** panel |
 
@@ -26,8 +26,11 @@ unreadable.
 
 ## Workspace panel
 
-The left dock, titled **Workspace**, lists the projects in the open workspace. Double-click a
-project to open it in the centre.
+The left dock, titled **Workspace**, shows a tile for each project in the open workspace: its first
+three pages fanned out like printed sheets, its name, and what is true of it — the page count and
+whether it has a script, its canvas profiles, its output profile (**No output profile** in amber: the
+project cannot render until one is chosen), and whether it is rendered, not rendered or out of date.
+Double-click a tile to open the project in the centre.
 
 This is also where projects are managed — there is no project menu on the menu bar.
 Right-click empty space for **New**; right-click a project for **Rename**, **Delete** and
@@ -39,8 +42,9 @@ Right-click empty space for **New**; right-click a project for **Rename**, **Del
 
 ## Project area
 
-The centre shows the open project as **Input** and **Output** tabs. Switching projects in the
-workspace panel switches what this area shows.
+Each open project is one tab. Inside it, the project's own pages, **Input**, **Workflow** and
+**Output**, come first; its **Strip** and **Script** join them as further pages once opened. Switching
+projects in the workspace panel switches what this area shows.
 
 → [[Projects|Manual-Projects]]
 
@@ -48,12 +52,12 @@ workspace panel switches what this area shows.
 
 The right dock holds two groups:
 
-- **Action** — a status line ("No job is currently done" when idle), a progress bar showing
+- **Action** — a status line ("No job running" when idle), a progress bar showing
   percent complete (red if a render fails or is stopped), and a scrolling log that fills with
   per-slice detail, any warnings, and a summary when the render finishes. Right-click the log for
   copy / save / clear and to open the output or log folder.
-- **Project Status** — a one-line status for the open project ("No project is loaded" when
-  none is), and the **Stop** button, which is enabled only while a render is running.
+- **Project Status** — a one-line status for the open project ("Ready" when
+  there is nothing to report), and the **Stop** button, which is enabled only while a render is running.
 
 ![The Action and Project Status panels after a render](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/Action_Dock.png)
 
@@ -71,9 +75,9 @@ the title bar.
 
 **Workspace panel** in the View menu brings the left dock back if you have closed it.
 
-A workspace reopens the way you left it: the project panels and strip editors that were open come
-back, docked, tabbed or floating where they were. This is remembered on this computer for each
-workspace file, for your recent workspaces; a workspace that was moved or renamed opens with the
+A workspace reopens the way you left it: the projects that were open come back, each with its strip
+and script pages if they were open, docked, tabbed or floating where they were. This is remembered on
+this computer for each workspace file, for your recent workspaces; a workspace that was moved or renamed opens with the
 default layout. **Save As** carries the layout to the new file.
 
 The main window opens at the size and place you left it, whichever workspace you open in it. It
