@@ -91,7 +91,7 @@ settings against the current ones.
 
 ## Refresh files
 
-The **Refresh files** button (in the output Toolbox) re-checks the **output** files against disk and
+The **Refresh files** button (in the Output control box) re-checks the **output** files against disk and
 re-applies the out-of-sync overlay. It does not touch input statuses — those belong to the last
 render — so a page the render marked Skipped or cyan survives a refresh. It does not modify the
 workspace and it does not render.

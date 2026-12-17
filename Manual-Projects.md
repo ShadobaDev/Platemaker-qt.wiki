@@ -57,7 +57,7 @@ output profile — one Webtoon Standard, one Tapas, say. See
 
 The left half of the **Pages** tab is where a chapter's pages live. The **Input** list shows
 one tile per input image — thumbnail, filename and status badge — displayed top to bottom in
-**strip order**, which is the order they will be joined and sliced. The **Toolbox** on the left
+**strip order**, which is the order they will be joined and sliced. The **Input control** box on the left
 adds, sorts and clears them.
 
 → [[File statuses|Manual-File-Statuses]]
@@ -105,7 +105,7 @@ rewrites the order to match. Name sorting is numeric-aware, so `page2` comes bef
 
 ### Auto-sort rules
 
-The Toolbox also has an **Auto-sort rules** box — a file-name convention, plus prepended and
+Input control also has an **Auto-sort rules** box — a file-name convention, plus prepended and
 appended file lists. It is not implemented yet and, since 1.3.0, is **greyed out with a "Coming
 soon" label** so it no longer looks usable. Order your pages with **Sort By** and drag-and-drop
 for now.
@@ -148,15 +148,15 @@ changing output settings.
 It does not mark the workspace as modified, and — unlike **Refresh all projects** (`F6`) — it
 does **not** render anything.
 
-> Today this button is in the output Toolbox and is aimed at output statuses; there is no separate
+> Today this button is in the Output control box and is aimed at output statuses; there is no separate
 > refresh for the input yet.
 
 → [[File statuses|Manual-File-Statuses]], [[Output profiles|Manual-Output-Profiles]], [[Rendering|Manual-Rendering]]
 
 ## One view for input and output
 
-The **Pages** tab shows both halves of a project side by side: the input Toolbox and the input
-list on the left, the output list and the output Toolbox on the right. Nothing needs switching to
+The **Pages** tab shows both halves of a project side by side: the Input control box and the input
+list on the left, the output list and the Output control box on the right. Nothing needs switching to
 go from adding pages to rendering them.
 
 See [[Output profiles|Manual-Output-Profiles]] and [[Rendering|Manual-Rendering]].

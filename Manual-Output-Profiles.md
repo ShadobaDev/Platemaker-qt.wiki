@@ -161,7 +161,7 @@ re-render. See [[Rendering|Manual-Rendering]].
 
 ## Setting the output directory
 
-The output directory is set per project, in the **Output directory** box in the output Toolbox:
+The output directory is set per project, in the **Output directory** box in the Output control box:
 
 - **Select directory** — pick where this project's slices are written; the chosen path is
   shown below the button
@@ -171,9 +171,9 @@ The output directory is set per project, in the **Output directory** box in the 
 <!-- TODO: confirm the last-used directory is remembered as the starting point for the next
      Select (the code reads a "lastOutputDir" setting) -->
 
-## The rest of the output Toolbox
+## The rest of the Output control box
 
-Below Image options the Toolbox has three buttons:
+Below Image options the box has three buttons:
 
 - **Refresh files** — re-scan and repaint statuses (see [[Projects|Manual-Projects]])
 - **Render** — render this project (see [[Rendering|Manual-Rendering]])

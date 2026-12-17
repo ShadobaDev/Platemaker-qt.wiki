@@ -44,7 +44,7 @@ each tile. See [[Projects|Manual-Projects]].
 
 ## 5. Choose an output profile and directory
 
-In the output Toolbox on the right of the **Pages** tab, select **Webtoon Standard** from the profile list. It ships
+In the Output control box on the right of the **Pages** tab, select **Webtoon Standard** from the profile list. It ships
 with every workspace and needs no setup: 800 px wide, 1280 px slices.
 
 Then set the output directory — this is where your finished panels will be written.
@@ -62,7 +62,7 @@ written. See [[Rendering|Manual-Rendering]].
 
 ## 7. Find your slices
 
-In the output Toolbox, press **Open output directory**. Your panels are there, numbered in
+In the Output control box, press **Open output directory**. Your panels are there, numbered in
 order — `output_001`, `output_002`, and so on — so that sorting by filename gives you the
 upload order.
 

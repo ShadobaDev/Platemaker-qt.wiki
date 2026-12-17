@@ -137,9 +137,25 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
   from that scheme; Windows 10 and Linux get **Fusion** with an explicit dark palette, because the
   Windows 10 native style has no dark theme and leaves controls, popups and menus light.
   `PM_FORCE_FUSION` (an environment variable) previews the Fusion path on Windows 11.
-- **New widgets carry no colour stylesheet**: they take their colours from that palette, so they look the
-  same on both paths. Several older dialogs still hardcode a dark stylesheet in their `.ui`; that is
-  the pattern not to copy.
+- **One application stylesheet**, `app/style.qss`, loaded at start over either style: titles — a group
+  box's, and a label with the property `heading` (a project tile's name, the inspector's subject, a
+  workflow step) — are Alegreya Sans SC bold, a small-caps font bundled as a resource so it reads the same
+  everywhere (a nested group's a size smaller; its OFL licence ships in `credits/` and the About dialog
+  lists it);
+  buttons have a soft fill, and the default one — or one marked `primary` (the screen's
+  main action, *Render*) — wears the accent; the inspector's open sections are bold with an accent mark. Its
+  colours are palette roles or tints of white.
+- **A group box's frame** is drawn by the application's proxy style (`MenuBarIconTextStyle`,
+  `PE_FrameGroupBox`): a thin rounded box broken by the title, fainter for a group inside another, drawn half a
+  pixel inside its rect so a fractional scale cannot clip a side away. A stylesheet could only fake the break
+  with a patch of background behind the title.
+- **The accent is the system's** (the palette's Highlight / Accent): Windows' own accent colour, on the Fusion
+  path too, judged by WCAG luminance against the window: a dark accent is lifted until a fill of it stands out
+  (3:1), a glaring one dimmed, its hue kept. The text on it (HighlightedText) is white while white reads there
+  (4.5:1), black otherwise, so a cyan or yellow accent gets black text. Only the profile lists select in a fixed
+  calm blue instead.
+- **A widget's own stylesheet only adds** what is its alone (a danger button, a preview's backdrop); it repeats
+  nothing of the application's, and takes its colours from the palette as well.
 - Dialog buttons: standard `QDialogButtonBox` with Ok / Cancel.
 - Destructive actions (delete profile, remove project): require a `QMessageBox::question` confirmation.
 - Errors from libplatemaker (pipeline, serialiser): shown as `QMessageBox::critical`.

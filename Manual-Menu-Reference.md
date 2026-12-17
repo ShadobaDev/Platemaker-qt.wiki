@@ -108,7 +108,7 @@ editor's own tool options) is offered in all of them. See
 > those. Swap a shared page (a new title page, say) into every chapter and one press brings
 > the whole workspace up to date.
 >
-> Do not confuse it with the per-project **Refresh** button in the output Toolbox, which only
+> Do not confuse it with the per-project **Refresh** button in the Output control box, which only
 > re-scans files and repaints statuses — it renders nothing. Same word, very different weight.
 
 → [[Rendering|Manual-Rendering]], [[File statuses|Manual-File-Statuses]]
