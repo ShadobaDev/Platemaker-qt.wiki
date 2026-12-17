@@ -4,16 +4,18 @@ A tour of the application shell — what each panel is for and how to rearrange 
 
 ## Layout overview
 
-The window has three regions plus the menu bar across the top.
+The window has a row of tabs under the menu bar, the Action panel on the right and a status bar
+along the bottom.
 
 <!-- IMAGE: images/manual-main-window/layout.png — the full window with a project open, all panels populated, ideally annotated with callouts -->
 
 | Region | Contains |
 |---|---|
 | Menu bar | File · Edit · View · Profiles · Tools · Render · Help |
-| Left dock | The **Workspace** panel — a tile per project |
-| Centre | The open project, with its Pages and Workflow tabs |
-| Right dock | The **Action** panel and the **Project Status** panel |
+| Tab row | **Workspace** first, then one tab per open project, named after it |
+| Centre | What the selected tab shows: the project tiles, or a project with its own row of pages |
+| Right | The **Action** panel and the **Project Status** panel, which fold into a narrow column |
+| Status bar | Short notices, and the open chapter's warnings |
 
 The workspace's filename sits in the window title bar, with a trailing `*` while there are
 unsaved changes.
@@ -24,13 +26,13 @@ unreadable.
 
 ![The title bar with the unsaved-changes asterisk](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_Dirty.png)
 
-## Workspace panel
+## Workspace tab
 
-The left dock, titled **Workspace**, shows a tile for each project in the open workspace: its first
+The **Workspace** tab, the first in the tab row, shows a tile for each project in the open workspace: its first
 three pages fanned out like printed sheets, its name, and what is true of it — the page count and
 whether it has a script, its canvas profiles, its output profile (**No output profile** in amber: the
 project cannot render until one is chosen), and whether it is rendered, not rendered or out of date.
-Double-click a tile to open the project in the centre.
+Double-click a tile to open the project: it gets a tab of its own, which comes to the front.
 
 This is also where projects are managed — there is no project menu on the menu bar.
 Right-click empty space for **New**; right-click a project for **Rename**, **Delete** and
@@ -42,15 +44,16 @@ Right-click empty space for **New**; right-click a project for **Rename**, **Del
 
 ## Project area
 
-Each open project is one tab. Inside it, the project's own pages, **Pages** (input and output
-side by side) and **Workflow**, come first; its **Strip** and **Script** join them as further
-pages once opened. Switching projects in the workspace panel switches what this area shows.
+Each open project is one tab in the tab row. Inside it is a second row of pages: the project's own, **Pages**
+(Input control, the input list, the output list and Output control, side by side) and **Workflow**, come first;
+its **Strip** and **Script** join them once opened (**View → Strip editor**, **View → Script editor**, or *Edit*
+on the Workflow map's **Text & bubbles** or **Script** card). Click a project's tab to switch to it.
 
 → [[Projects|Manual-Projects]]
 
 ## Action and Project Status panels
 
-The right dock holds two groups:
+The panel on the right holds two groups:
 
 - **Action** — a status line ("No job running" when idle), a progress bar showing
   percent complete (red if a render fails or is stopped), and a scrolling log that fills with
@@ -59,24 +62,31 @@ The right dock holds two groups:
 - **Project Status** — a one-line status for the open project ("Ready" when
   there is nothing to report), and the **Stop** button, which is enabled only while a render is running.
 
+The button in the panel's title bar folds it into a narrow column that still shows the job's status,
+its progress, the project status and a stop button; the same button unfolds it. The panel comes back folded
+or not as you left it.
+
 ![The Action and Project Status panels after a render](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-rendering/Action_Dock.png)
 
 → [[Rendering|Manual-Rendering]]
 
-## Unsaved changes
+## Unsaved changes and the status bar
 
-There is no status bar. The only unsaved-changes indicator is the `*` after the filename in
-the title bar.
+The only unsaved-changes indicator is the `*` after the filename in the title bar.
+
+The status bar along the bottom shows short notices (a package exported, fonts added) for a few seconds, and on
+its right the open chapter's warnings, such as a canvas profile that matches no page.
 
 <!-- TODO: confirm the full list of actions that mark a workspace dirty — profile edits,
      reordering inputs, a completed render. -->
 
 ## Panels and session state
 
-**Workspace panel** in the View menu brings the left dock back if you have closed it.
+**View → Workspace panel** and **View → Action panel** bring those panels back if you have closed them.
 
 A workspace reopens the way you left it: the projects that were open come back, each with its strip
-and script pages if they were open, docked, tabbed or floating where they were. This is remembered on
+and script pages if they were open and with the page you left in front, docked, tabbed or floating where
+they were. This is remembered on
 this computer for each workspace file, for your recent workspaces; a workspace that was moved or renamed opens with the
 default layout. **Save As** carries the layout to the new file.
 

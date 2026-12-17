@@ -22,7 +22,7 @@ generate any, are written next to it. See [[Workspaces|Manual-Workspaces]].
 
 ## 2. Create a project
 
-Right-click an empty part of the **Workspace** panel and choose **New**. One project is one
+Right-click an empty part of the **Workspace** tab and choose **New**. One project is one
 chapter or episode; name it after the chapter. See [[Projects|Manual-Projects]].
 
 ## 3. Add your input images

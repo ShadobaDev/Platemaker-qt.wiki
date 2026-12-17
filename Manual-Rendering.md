@@ -50,7 +50,7 @@ with a summary: *N rendered, M skipped, K failed*.
 
 The **Action** panel tracks the run. The progress bar counts **slices**: how many have been
 written against how many the run plans to write, as a percentage. The log records each slice as
-it is saved, along with any warnings from the library, and output tiles appear in the Panels
+it is saved, along with any warnings from the library, and output tiles appear in the Output
 list live rather than all at once at the end.
 
 > The bar measures slices, not total work. Building the strip — loading, cropping and scaling

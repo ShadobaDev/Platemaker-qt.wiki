@@ -245,7 +245,8 @@ selection and always agree.
     Warning tone) when the page it was placed on is not in the strip, the preset it was made from, and the
     blend mode by name whenever it is not `Over` (both neutral).
     They are facts nobody typed and that the row says nowhere else — **muting is deliberately not among
-    them**, because the row's own checkbox already answers it and a chip repeating the control beside it
+    them**, because the row's own eye (its check state, drawn open or closed by the application stylesheet)
+    already answers it, and a chip repeating the control beside it
     is a second voice saying the same thing. The blend mode is lower-cased here and Title Case on the
     menu, also deliberately: a menu entry is a command and a chip is a remark.
     - **The chips win the width.** `layOutBadges()` drops a chip that would cross the row's edge, and
@@ -354,6 +355,8 @@ selection and always agree.
   - **A joined balloon's entries** ([[Joined balloons|Development-Strip-Editor-Objects#joined-balloons]]): *Join*
     with two balloons selected, *Add bubble* on a bubble, and *Delete* on a picked bubble or bridge, which splits
     the chain when it cuts one.
+  - ***Add tail*** on a balloon or a bubble of it (not a censor): one more tail from the picked bubble, placed by
+    `addedTail()`, the rule OBJECT STATE's *Add tail* uses too (`Edits::addTail()`); the new tail is selected.
   - ***Add mask to object*** on an object with none, or on an element of it
     ([[An object's own mask|Development-Strip-Editor-Objects#an-objects-own-mask]]); *Delete* on the picked mask
     removes it.

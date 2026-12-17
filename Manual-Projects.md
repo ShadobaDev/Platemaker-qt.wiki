@@ -7,10 +7,10 @@ where its output goes.
 
 ## Creating a project
 
-Projects are created from the **Workspace** panel, not the menu bar. Right-click an empty
-part of the project list and choose **New**.
+Projects are created from the **Workspace** tab, not the menu bar. Right-click an empty
+part of it, between or beside the project tiles, and choose **New**.
 
-![Right-clicking empty space in the Workspace panel](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_New_Project.png)
+![Right-clicking empty space in the Workspace tab](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_New_Project.png)
 
 The project name is purely a label. It does not affect output filenames, folder names or
 anything else downstream, so name chapters however helps you find them. Two projects cannot
@@ -22,7 +22,7 @@ and tells you.
 
 ## Renaming and deleting
 
-Right-click an **existing** project in the Workspace panel. The menu offers **Rename**,
+Right-click an **existing** project's tile in the Workspace tab. The menu offers **Rename**,
 **Delete** and **New from this…** for the project you clicked, plus **New**.
 
 ![The context menu on an existing project](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Workspace_New_Project_On_Existing.png)
@@ -116,7 +116,7 @@ for now.
 
 Two ways, both live since 1.2.0:
 
-- **Drag** a tile up or down in the Panels list.
+- **Drag** a tile up or down in the Input list.
 - **The ▲ / ▼ buttons** on a tile move it one step.
 
 Below, `002_3.png` sat before `001_2.png`; moving `001_2.png` above it fixes the sequence:

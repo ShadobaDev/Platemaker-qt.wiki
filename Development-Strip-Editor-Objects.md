@@ -84,7 +84,8 @@ imported artwork.
   the tail's id (`tailShapeOf()`), so moving a tail leaves the body's edge as it was. `Geometry::bounds()` therefore computes what
   the composition actually covers; a body's `size` is the balloon alone.
 - **Each tail is an object of its own.** It shares nothing with its siblings: its width and bend are its
-  own, and *Add tail* only seeds a new tail's starting values from the last one. It is selected in the
+  own, and *Add tail* (in OBJECT STATE's Tails, or the object menu) only seeds a new tail's starting values from the
+  last one (`addedTail()`). It is selected in the
   object tree or by pressing its handle on the strip, which leaves the bubble selected there — its handles
   are drawn only on a selected bubble — but hides its box and grips, which stop resizing while a tail is
   the subject; the selected tail's handle is drawn hollow. OBJECT STATE then shows only **Tail** (width, bend) and

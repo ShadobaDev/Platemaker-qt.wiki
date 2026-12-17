@@ -55,8 +55,8 @@ or delete canvas and output profiles; generate or delete templates).
 
 | Action | Does |
 |---|---|
-| Workspace panel | Brings the left dock back if it has been closed |
-| Action panel | Brings the Action dock back if it has been closed |
+| Workspace panel | Brings the Workspace tab back if it has been closed |
+| Action panel | Brings the Action panel back if it has been closed |
 | Strip editor — *project* (**Ctrl+E**) | Opens the current project's strip editor |
 | Strip editors | Lists every project, to open its strip editor |
 | Script editor — *project* (**Ctrl+Shift+E**) | Opens the current project's script → [[Script|Manual-Script]] |
@@ -146,7 +146,7 @@ editor's own tool options) is offered in all of them. See
 Several actions are **not** in the menu bar at all — the eight menus above are the complete
 set. These live elsewhere:
 
-- **New**, **Rename**, **Delete** project — right-click menu in the Workspace panel
+- **New**, **Rename**, **Delete** project — right-click menu in the Workspace tab
   (see [[Projects|Manual-Projects]])
 - **Open input directory**, **Open output directory**, **Set output directory** — buttons on
   the project's Pages tab
