@@ -42,7 +42,7 @@ import the template into it and keep it on its own layer.
 
 ## The template manager
 
-<!-- TODO: Canvas → Templates…; one row per canvas profile in the workspace; the three columns -->
+<!-- TODO: Profiles → Templates…; one row per canvas profile in the workspace; the three columns -->
 
 | Column | Shows |
 |---|---|
@@ -95,7 +95,7 @@ chip's tooltip. The row's status is about the format the profile currently asks 
 ## Generating a template
 
 Select a row and press **Generate**. There is a second way in that skips this dialog
-entirely: **Generate template from selected…** in **Canvas → Manage profiles…** — it writes the
+entirely: **Generate template from selected…** in **Profiles → Manage profiles…** — it writes the
 same file, with the profile's template settings.
 
 <!-- TODO: confirm the exact button label in the template manager and the confirmation message -->

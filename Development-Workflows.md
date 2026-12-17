@@ -31,7 +31,7 @@ File → New workspace…               (Save as… goes through the same folder
   → folder already holds another workspace?  → refused: create a subfolder named after the file,
                                                choose another location, or cancel
   → an empty Workspace — no output profiles of its own; the code-defined presets are always
-    available, and the first one is the active profile
+    available
   → WorkspaceSerializer::save(path)
   → open workspace panel
 ```
@@ -118,7 +118,7 @@ Stop (Esc), or the project's Render button while a render runs
 ## Generate a template
 
 ```
-Canvas → Templates…  (TemplatesDialog)   OR   ManageCanvasProfilesDialog → generate for the selected profile
+Profiles → Templates…  (TemplatesDialog)   OR   ManageCanvasProfilesDialog → generate for the selected profile
   → a profile not saved yet (no id)?  → "save the new profile first"
   → TemplatesDialog::confirmOverwrite()       // an existing template is replaced only on a yes
   → TemplatesDialog::generateTemplate():
@@ -132,12 +132,12 @@ The format combo and empty-layer box under the table write the selected profile'
 `templateSettings` through `WorkspaceEditor::replaceCanvasProfiles()`; the whole dialog is one undo
 step (*Edit templates*).
 
-*Canvas → Open templates folder* opens `templates/`.
+*Profiles → Open templates folder* opens `templates/`.
 
 ## Manage canvas profiles
 
 ```
-Canvas → Manage profiles…
+Profiles → Manage profiles…
   → ManageCanvasProfilesDialog shows workspace.canvasProfiles(); it keeps no draft
   → New / Edit's Save / Duplicate's Save / Delete
       → the change check (confirmCanvasPalette: in the editor on Save, in the manager on Delete)
@@ -149,9 +149,8 @@ Canvas → Manage profiles…
   → Close (or X, Esc) only closes
 ```
 
-Set active is the application's choice, not workspace data: it is no undo step. The output-profile
-equivalent is the same through `replaceOutputProfiles()` (which additionally strips any preset —
-presets are code-defined and never persisted), without the change check.  Single-profile edits (edit-active,
+The output-profile equivalent is the same through `replaceOutputProfiles()` (which additionally strips any preset —
+presets are code-defined and never persisted), without the change check.  Single-profile edits (Edit,
 double-click) use a copy → mutate → replace of the whole palette, since the palette is private and
 cannot be mutated in place.
 

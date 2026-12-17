@@ -107,7 +107,7 @@ differing only in the toggle:
 
 ## Creating a profile
 
-**Canvas → New canvas profile**, or **New…** in the Manage profiles dialog.
+**Profiles → New canvas profile**, or **New…** in the Manage profiles dialog.
 
 ## Canvas dimensions
 
@@ -140,8 +140,7 @@ within the work area. A generated template shows you exactly where that boundary
 
 ## Editing a profile
 
-Double-click an assigned profile in the project, or use **Canvas → Edit active
-profile** / **Manage profiles**.
+Double-click an assigned profile in the project, or use **Profiles → Manage profiles**.
 
 While you edit, a small note under each field you changed gives the value the profile has saved
 (*saved: 300*). **Revert** puts every field back to it, after asking. A duplicate has nothing saved
@@ -184,7 +183,7 @@ and some at another, assign both profiles, and render once.
 
 ## Managing profiles
 
-**Canvas → Manage profiles** opens the workspace-wide list. Each change in it is saved at once, as
+**Profiles → Manage profiles** opens the workspace-wide list. Each change in it is saved at once, as
 its own step: **Ctrl+Z** and **Ctrl+Y** undo and redo it while the list is open, and **Close** only
 closes.
 
@@ -195,11 +194,8 @@ closes.
 | **New…** | Creates a profile |
 | **Edit…** | Opens the selected profile in the Canvas Profile dialog |
 | **Duplicate** | Makes an independent copy, named `… (copy)` |
-| **Set active** | Marks the selected profile as active (★) |
 | **Delete** | Removes the selected profile |
 | **Generate template from selected…** | Generates a template for the selected profile without going through the template manager |
-
-### The active profile
 
 ### Profiles with the same name
 
@@ -208,10 +204,6 @@ shows a chip with what sets it apart — *2000×8080*, *72 dpi* — and the tool
 A profile identical in every setting to another of its name is marked **Duplicate**: a page matches
 either the same way, so one is enough. Saving a profile identical to another asks first; it does not
 refuse.
-
-One profile in the workspace is the **active** one, shown with a ★ and named under the list.
-This is what **Canvas → Edit active profile** acts on, so it is a shortcut rather than
-a setting that affects rendering — matching is always by size, never by which profile is active.
 
 ## Deleting a profile
 

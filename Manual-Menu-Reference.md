@@ -30,6 +30,16 @@ a tour of the window itself see [[Main window|Manual-Main-Window]].
 |---|---|---|
 | Undo | `Ctrl+Z` | Reverses the last edit |
 | Redo | `Ctrl+Y` | Re-applies an undone edit (also `Ctrl+Shift+Z` on Windows) |
+| Preferences… | | How the application works for you, kept on this computer, not in a workspace |
+
+**Preferences** sets the strip canvas's right-click menu:
+- **Form:** buttons around the pointer for the most used actions (*Duplicate* above, *Delete* to the
+  right, *Send to back* to the left, and four that depend on what you clicked), with every other action
+  in a list below; or a plain list.
+- **Choosing:** a click, or also a flick: hold the right button, move towards an action and release.
+  Releasing near where you pressed leaves the menu open.
+- **List size:** Normal, Compact, or Small (no group titles).
+- **Dim the strip behind it:** how dark the strip turns while the menu is open, 0 to 70 %.
 
 Undo / Redo act on **whichever tab is in front** — a project has its own history, and the
 workspace has one of its own; in **Manage profiles** they act on the workspace's. Each takes you
@@ -51,38 +61,22 @@ or delete canvas and output profiles; generate or delete templates).
 | Strip editors | Lists every project, to open its strip editor |
 | Script editor — *project* (**Ctrl+Shift+E**) | Opens the current project's script → [[Script|Manual-Script]] |
 
-## Canvas
-
-![The Canvas Profiles menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_Canvas_Profiles.png)
+## Profiles
 
 | Action | Does |
 |---|---|
-| New profile… | Creates a canvas profile |
-| Edit active profile… | Edits the profile assigned to the open project |
-| Manage profiles… | Opens the workspace-wide list of canvas profiles |
-| Import | Copies canvas profiles from another workspace, a profile bundle, or your library |
-| Export | Saves canvas profiles to a bundle file or your profile library |
+| New canvas profile… | Creates a canvas profile |
+| New output profile… | Creates an output profile |
+| Manage profiles… | Opens the workspace's profiles, a tab for canvas profiles and one for output profiles |
+| Import canvas profiles / Import output profiles | Copies profiles from another workspace, a profile bundle, or your library |
+| Export canvas profiles / Export output profiles | Saves profiles to a bundle file or your profile library |
 | Templates… | Opens the template manager |
 | Open templates folder | Opens the workspace's `templates` folder |
 
 A template belongs here because it is a canvas profile's own file, generated from that profile's
 margins — see [[Templates|Manual-Templates]].
 
-→ [[Canvas profiles|Manual-Canvas-Profiles]]
-
-## Output
-
-![The Output menu](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-main-window/Menu_Output.png)
-
-| Action | Does |
-|---|---|
-| New profile… | Creates an output profile |
-| Edit active profile… | Edits the profile selected for the open project |
-| Manage profiles… | Opens the workspace-wide list of output profiles |
-| Import | Copies output profiles from another workspace, a profile bundle, or your library |
-| Export | Saves output profiles to a bundle file or your profile library |
-
-→ [[Output profiles|Manual-Output-Profiles]]
+→ [[Canvas profiles|Manual-Canvas-Profiles]], [[Output profiles|Manual-Output-Profiles]]
 
 ## Tools
 

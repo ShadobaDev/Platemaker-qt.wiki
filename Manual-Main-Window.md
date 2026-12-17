@@ -10,7 +10,7 @@ The window has three regions plus the menu bar across the top.
 
 | Region | Contains |
 |---|---|
-| Menu bar | Workspace · Canvas Profiles · Output · Process · Templates · About |
+| Menu bar | File · Edit · View · Profiles · Tools · Render · Help |
 | Left dock | The **Workspace** panel — a tile per project |
 | Centre | The open project, with its Pages and Workflow tabs |
 | Right dock | The **Action** panel and the **Project Status** panel |

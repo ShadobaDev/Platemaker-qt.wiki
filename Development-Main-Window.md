@@ -12,7 +12,7 @@ Dock-based host window. Holds:
 | Workspace panel | Left dock | A grid of `ProjectTile`s (`widgets/projecttile/`), one per project, each an item widget of the project list; `refreshProjectTiles()` re-reads their facts after every project edit, workspace edit and render |
 | Project docks | `QDockWidget` per open project | Each holds a `Project` widget, tabbed with the workspace panel (opened via `openProjectDock()`); the project's strip and script are pages of it |
 | Action dock | Right column | Pipeline log, project status, progress bar, *Stop* |
-| Menu bar | File / Edit / View / Canvas / Output / Tools / Render / Help | All application actions (below) |
+| Menu bar | File / Edit / View / Profiles / Tools / Render / Help | All application actions (below) |
 | Status bar | — | Advisories ([[Advisories|Development-Advisories]]) and short notices |
 
 The window title names the workspace file, with an asterisk while it has unsaved changes.
@@ -30,15 +30,17 @@ File    New workspace… · Open workspace… · Open recent ▸ │ Save · Sav
         Close workspace · Exit
 Edit    Undo · Redo
 View    Workspace panel · Action panel
-Canvas  New profile… · Edit active profile… · Manage profiles… │ Import ▸ · Export ▸ │
-        Templates… · Open templates folder
-Output  New profile… · Edit active profile… · Manage profiles… │ Import ▸ · Export ▸
+Profiles  New canvas profile… · New output profile… · Manage profiles… │
+          Import canvas profiles ▸ · Export canvas profiles ▸ · Import output profiles ▸ ·
+          Export output profiles ▸ │ Templates… · Open templates folder
 Tools   Import bubble presets… · Export bubble presets… │ Fonts…
 Render  Render current project (F5) · Refresh all projects (F6) │ Stop (Esc)
 Help    Help │ Authors · Version
 ```
 
-Templates sit under Canvas because a template *is* a canvas profile's file. *Exit* goes through
+Templates sit under Profiles because a template *is* a canvas profile's file. *Manage profiles…* opens one
+window, `MainWindow::manageProfiles()`, whose Canvas and Output tabs are the two managers, each
+`embed()`ded (no frame or Close of its own; Esc closes the window). *Exit* goes through
 `close()`, so it asks about unsaved changes as the title bar does.
 
 **One `PresetStore` for the application.** `MainWindow` owns the bubble presets and hands the same store
@@ -116,8 +118,8 @@ state.
 |---|---|---|
 | `CanvasProfileDialog` | `CanvasProfile` | Add / Edit in ManageCanvasProfilesDialog |
 | `OutputProfileDialog` | `OutputProfile` | Add / Edit in ManageOutputProfilesDialog |
-| `ManageCanvasProfilesDialog` | `Workspace::canvasProfiles()` | *Canvas → Manage profiles…* |
-| `ManageOutputProfilesDialog` | `Workspace::outputProfiles()` | *Output → Manage profiles…* |
+| `ManageCanvasProfilesDialog` | `Workspace::canvasProfiles()` | *Profiles → Manage profiles…*, Canvas tab |
+| `ManageOutputProfilesDialog` | `Workspace::outputProfiles()` | *Profiles → Manage profiles…*, Output tab |
 
 `ManageCanvasProfilesDialog` also emits `generateTemplatesRequested(CanvasProfile)` when the user asks
 for the selected profile's template PNG.

@@ -82,7 +82,8 @@ widgets/stripeditor/
 │   └── stripstate.*             the strip or a page
 └── objectstack/               RIGHT, BOTTOM: every object in composite order
     ├── objectstack.*            the tree: rows, chips, drag to reorder, mute
-    ├── objectmenu.*             the right-click menu, on the stack and the canvas alike
+    ├── objectmenu.*             the right-click menu's entries, on the stack and the canvas alike
+    ├── canvasmenu.*             the canvas's form of it: buttons around the pointer, a list below; its preferences
     └── rowglyph.*               the object drawn small for its row
 
 widgets/composition/          outside the editor: the project and the main window use it too

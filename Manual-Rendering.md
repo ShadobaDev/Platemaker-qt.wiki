@@ -13,6 +13,9 @@ Running the pipeline: turning your ordered input images into upload-ready slices
 - An output profile is selected
 - An output directory is set
 
+Without either, the render does not start: the project's Pages tab comes to the front with the box to
+fill in outlined.
+
 ## Render current project
 
 <!-- TODO: the Render button in the output Toolbox, or Render → Render current project (F5) -->

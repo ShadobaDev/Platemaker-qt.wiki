@@ -8,7 +8,8 @@ in what file format, and with what encoding settings.
 ## What an output profile defines
 
 Output profiles live in the workspace and are shared by every project in it. Each project
-picks one from the **Output Profile** dropdown on its Pages tab.
+picks one from the **Output Profile** dropdown on its Pages tab. A new project starts with the
+workspace's first output profile, or, if the workspace has none of its own, the first built-in preset.
 
 The profile controls the target width, the slice height, the file format and its encoding
 options. The output *directory* is set per project, not stored in the profile — see
@@ -26,7 +27,7 @@ numbers — see *Targeting a different platform* below.
 
 ## The profile dialog
 
-**Output → Manage output profiles → Edit…** opens the profile itself, where everything above
+**Profiles → Manage profiles → Output → Edit…** opens the profile itself, where everything above
 lives in one place:
 
 ![The Output Profile dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit_Profile.png)
@@ -79,10 +80,9 @@ edits whichever profile the project has selected.
 
 ## Managing output profiles
 
-**Output → Manage output profiles** opens the workspace-wide list, with the same
-New / Edit / Duplicate / Set active / Delete controls as canvas profiles, and a ★ marking the
-active profile. As there, each change is saved at once and undone with **Ctrl+Z** while the list is
-open.
+The **Output** tab of **Profiles → Manage profiles** lists the workspace's output profiles, with the
+same New / Edit / Duplicate / Delete controls as canvas profiles. As there, each change is saved at once
+and undone with **Ctrl+Z** while the list is open.
 
 ![The Output Profiles dialog](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-output-profiles/Output_Profiles_Edit.png)
 
@@ -116,9 +116,6 @@ preferred. If you want to push size or quality further, duplicate the preset and
 
 > A preset is shared by every workspace, so it has to mean the same thing everywhere. That is
 > why it cannot be edited.
-
-The same guard applies to the other way in: **Output → Edit active output profile** on a preset
-tells you it is built-in and cannot be edited, rather than opening the dialog.
 
 To get a version you can change, select the preset and press **Duplicate**. The copy is an
 ordinary profile — fully editable, belonging to your workspace, and free to diverge.

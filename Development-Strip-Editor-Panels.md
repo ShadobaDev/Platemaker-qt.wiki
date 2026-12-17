@@ -330,12 +330,27 @@ selection and always agree.
 
 ## The object menu
 
-- **The object's context menu is the widgets' own action list** (`Qt::ActionsContextMenu` on both the
-  canvas and the tree, so the two cannot drift and every entry keeps its shortcut; a right-click selects
-  the object it points at unless that object is already part of the selection), in three sections:
-  what the object looks like — *Apply preset ▸*, **Blend ▸** — then where it sits in the stack —
-  **Bring forward**, **Send back** — then what happens to it whole: **Convert to ▸**, *Re-anchor to ▸*,
-  *Duplicate*, *Delete*, and *Import artwork…* which needs no selection at all.
+- **The object's context menu is the widgets' own action list**, the same `QAction`s on the canvas and
+  the tree, so the two cannot drift and every entry keeps its shortcut; a right-click selects the object
+  it points at unless that object is already part of the selection. The tree shows them as a `QMenu`
+  (`Qt::ActionsContextMenu`); the canvas (`Qt::CustomContextMenu`) as a `CanvasMenu` or the same `QMenu`,
+  as the application's preferences say (`CanvasMenuSettings`, in `QSettings`, set in *Edit →
+  Preferences…*):
+  - **`CanvasMenu`** is a child of the viewport laid over all of it: it dims the strip, a press beside it
+    or Esc closes it, and it moves itself in from an edge. Seven buttons around the pointer —
+    *Duplicate* north, *Delete* east, *Send to back* west, and four diagonals by kind
+    (`ObjectMenu::canvasButtons()`: a balloon, lettering, artwork, a mask object, several objects) — and
+    below them every other visible entry, grouped by the separators, whose text is the group's title. A
+    button whose entry does not apply is greyed, never removed, so a slot keeps its entry for a kind.
+    Nothing selected, or a tail alone: the plain menu.
+  - **The flick** (a preference): the right press opens the menu, the release chooses what the pointer
+    points at; within the dead zone the menu stays open. `ObjectMenu` watches the viewport's press, move
+    and release without taking them, so the press still selects. Its filter is installed before
+    `CanvasInput`'s and so runs after it: the Colour picker, which owns the right button, keeps it.
+  - **The sections** (Look, Arrange, Group, Shape and text, Object): what the object looks like —
+    *Apply preset ▸*, **Blend ▸** — then where it sits in the stack — **Bring forward**, **Send back** — then
+    what happens to it whole: **Convert to ▸**, *Re-anchor to ▸*, *Duplicate*, *Delete*, and *Import
+    artwork…* which needs no selection at all.
   - **A joined balloon's entries** ([[Joined balloons|Development-Strip-Editor-Objects#joined-balloons]]): *Join*
     with two balloons selected, *Add bubble* on a bubble, and *Delete* on a picked bubble or bridge, which splits
     the chain when it cuts one.
