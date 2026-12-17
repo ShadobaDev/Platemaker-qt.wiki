@@ -14,7 +14,7 @@ Building Platemaker from source and contributing to it.
 Platemaker/
 ├── CMakeLists.txt
 ├── Platemaker.iss          Inno Setup installer script
-├── app/                    main.cpp
+├── app/                    main.cpp, the look (AppTheme, Accent), the menu-bar style
 ├── mainwindow/             application shell, split by concern
 ├── widgets/                one folder per widget or dialog
 ├── icons/

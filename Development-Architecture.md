@@ -132,7 +132,7 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
 
 ## UI style
 
-- **The application is dark, whatever the OS is set to.** `app/main.cpp` forces the dark colour scheme
+- **The application is dark, whatever the OS is set to.** `AppTheme` (`app/apptheme/`) forces the dark colour scheme
   (`QStyleHints::setColorScheme`). Windows 11 keeps its native `windows11` style, which renders dark
   from that scheme; Windows 10 and Linux get **Fusion** with an explicit dark palette, because the
   Windows 10 native style has no dark theme and leaves controls, popups and menus light.
@@ -149,11 +149,15 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
   `PE_FrameGroupBox`): a thin rounded box broken by the title, fainter for a group inside another, drawn half a
   pixel inside its rect so a fractional scale cannot clip a side away. A stylesheet could only fake the break
   with a patch of background behind the title.
-- **The accent is the system's** (the palette's Highlight / Accent): Windows' own accent colour, on the Fusion
-  path too, judged by WCAG luminance against the window: a dark accent is lifted until a fill of it stands out
-  (3:1), a glaring one dimmed, its hue kept. The text on it (HighlightedText) is white while white reads there
-  (4.5:1), black otherwise, so a cyan or yellow accent gets black text. Only the profile lists select in a fixed
-  calm blue instead.
+- **Two accents, both from the system's** (Windows' own accent colour, on the Fusion path too):
+  - *Accent* is that colour unchanged. It only breaks the grey and draws a light eye: a workflow step's frame,
+    the inspector's open-section mark, a selected or edited script text-box, a dock's attention flash, a dock
+    separator or a canvas-menu button under the pointer.
+  - *Highlight* is it made to read, judged by WCAG luminance against the window: a dark accent is lifted until a
+    fill of it stands out (3:1), a glaring one dimmed, its hue kept. The text on it (HighlightedText) is white
+    while white reads there (4.5:1), black otherwise. It pulls the eye and contrasts: the primary and default
+    button, a selected row, a page tile's frame, the strip editor's selection chrome and previews.
+  Only the profile lists select in a fixed calm blue instead.
 - **A widget's own stylesheet only adds** what is its alone (a danger button, a preview's backdrop); it repeats
   nothing of the application's, and takes its colours from the palette as well.
 - Dialog buttons: standard `QDialogButtonBox` with Ok / Cancel.
