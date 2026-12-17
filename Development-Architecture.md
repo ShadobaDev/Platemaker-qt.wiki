@@ -134,8 +134,9 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
 
 - **The application is dark, whatever the OS is set to.** `AppTheme` (`app/apptheme/`) forces the dark colour scheme
   (`QStyleHints::setColorScheme`). Windows 11 keeps its native `windows11` style, which renders dark
-  from that scheme; Windows 10 and Linux get **Fusion** with an explicit dark palette, because the
-  Windows 10 native style has no dark theme and leaves controls, popups and menus light.
+  from that scheme; Windows 10 gets **Fusion** with an explicit dark palette, because its native style
+  has no dark theme and leaves controls, popups and menus light. Other platforms keep their default style
+  with the scheme alone (not checked on Linux yet).
   `PM_FORCE_FUSION` (an environment variable) previews the Fusion path on Windows 11.
 - **One application stylesheet**, `app/style.qss`, loaded at start over either style: titles — a group
   box's, and a label with the property `heading` (a project tile's name, the inspector's subject, a
@@ -145,7 +146,7 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
   buttons have a soft fill, and the default one — or one marked `primary` (the screen's
   main action, *Render*) — wears the accent; the inspector's open sections are bold with an accent mark. Its
   colours are palette roles or tints of white.
-- **A group box's frame** is drawn by the application's proxy style (`MenuBarIconTextStyle`,
+- **A group box's frame** is drawn by the application's proxy style (`AppStyle`,
   `PE_FrameGroupBox`): a thin rounded box broken by the title, fainter for a group inside another, drawn half a
   pixel inside its rect so a fractional scale cannot clip a side away. A stylesheet could only fake the break
   with a patch of background behind the title.

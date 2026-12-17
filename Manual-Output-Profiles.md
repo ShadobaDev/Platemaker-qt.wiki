@@ -3,7 +3,7 @@
 An output profile describes what comes out of a render — how wide, how tall each slice,
 in what file format, and with what encoding settings.
 
-![The Output tab](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Output.png)
+![The Pages tab, its Output control on the right](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/Project_Output.png)
 
 ## What an output profile defines
 

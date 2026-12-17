@@ -184,7 +184,7 @@ is recognisable rather than merely surprising.
 | 2 | Delete input 4 → place a balloon → **undo** | the balloon goes, the page list does not move |
 | 3 | Reorder pages → move a balloon → **undo, undo** | the balloon returns to where it was, then the page order does — last edit first, both times |
 | 4 | Delete input 4 → delete the unanchored balloon → **undo, undo** | the balloon returns unanchored, then page 4 comes back and it re-anchors to it |
-| 5 | With the strip editor focused, undo a page reorder | the project dock comes to the front and is outlined, its Input tab in front with the file list outlined |
+| 5 | With the strip editor focused, undo a page reorder | the project dock comes to the front and is outlined, its Pages tab in front with the input list outlined |
 | 6 | With the strip editor focused, undo a balloon move | it undoes in place — **no outline**, because you are already looking at it |
 | 7 | Close the project dock, letter for a while, undo several times | every step is there; the project dock reappears only when a step of its kind is undone |
 | 8 | **Replace file…** on page 4 → undo/redo across it | nothing unanchors in either direction |

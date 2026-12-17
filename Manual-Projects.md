@@ -3,7 +3,7 @@
 A project is one chapter or episode. It holds the input images, the profiles it uses, and
 where its output goes.
 
-![The Input tab](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/input-tab.png)
+![The Pages tab: Input control, the input and output lists, Output control](https://raw.githubusercontent.com/wiki/ShadobaDev/Platemaker-qt/images/manual-projects/input-tab.png)
 
 ## Creating a project
 
