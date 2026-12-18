@@ -11,9 +11,9 @@ along the bottom.
 
 | Region | Contains |
 |---|---|
-| Menu bar | File · Edit · View · Profiles · Tools · Render · Help |
+| Menu bar | File · Edit · View · Profiles · Tools · Render · Help; on its right, the open project's pages |
 | Tab row | **Workspace** first, then one tab per open project, named after it |
-| Centre | What the selected tab shows: the project tiles, or a project with its own row of pages |
+| Centre | What the selected tab shows: the project tiles, or one page of a project |
 | Right | The **Action** panel and the **Project Status** panel, which fold into a narrow column |
 | Status bar | Short notices, and the open chapter's warnings |
 
@@ -44,10 +44,12 @@ Right-click empty space for **New**; right-click a project for **Rename**, **Del
 
 ## Project area
 
-Each open project is one tab in the tab row. Inside it is a second row of pages: the project's own, **Pages**
-(Input control, the input list, the output list and Output control, side by side) and **Workflow**, come first;
-its **Strip** and **Script** join them once opened (**View → Strip editor**, **View → Script editor**, or *Edit*
-on the Workflow map's **Text & bubbles** or **Script** card). Click a project's tab to switch to it.
+Each open project is one tab in the tab row; click it to switch to that project. A project has pages, switched
+from the right end of the menu bar, where the project's name stands before them: **Pages** (Input control, the
+input list, the output list and Output control, side by side), **Workflow**, **Strip** and **Script**. The strip
+and the script open the first time you pick them there, as from **View → Strip editor**, **View → Script editor**
+or the Workflow map's **Text & bubbles** or **Script** card. With the Workspace tab in front the switch is not shown. A project taken
+out into a window of its own (double-click its tab) shows its pages as tabs along its top instead.
 
 → [[Projects|Manual-Projects]]
 

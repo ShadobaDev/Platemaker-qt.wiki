@@ -139,12 +139,12 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
   with the scheme alone (not checked on Linux yet).
   `PM_FORCE_FUSION` (an environment variable) previews the Fusion path on Windows 11.
 - **One application stylesheet**, `app/style.qss`, loaded at start over either style: titles — a group
-  box's, and a label with the property `heading` (a project tile's name, the inspector's subject, a
+  box's, an inspector section's, and a label with the property `heading` (a project tile's name, the inspector's subject, a
   workflow step) — are Alegreya Sans SC bold, a small-caps font bundled as a resource so it reads the same
   everywhere (a nested group's a size smaller; its OFL licence ships in `credits/` and the About dialog
   lists it);
   buttons have a soft fill, and the default one — or one marked `primary` (the screen's
-  main action, *Render*) — wears the accent; the inspector's open sections are bold with an accent mark. Its
+  main action, *Render*) — wears the accent; the inspector's open sections have an accent mark. Its
   colours are palette roles or tints of white.
 - **A group box's frame** is drawn by the application's proxy style (`AppStyle`,
   `PE_FrameGroupBox`): a thin rounded box broken by the title, fainter for a group inside another, drawn half a
