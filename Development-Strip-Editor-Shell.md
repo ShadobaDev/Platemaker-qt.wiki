@@ -116,14 +116,16 @@ how it ended up a sliver).
   columns differ is **who knows the width**.
   - **The tool column asks its panel.** The tool options describe the object that does not exist yet, so
     every control is built with the panel and `minimumSizeHint()` is complete and final. Asking follows
-    the screen, which a number cannot: the same panel measures 330 points at one font and scale and more
-    at another, and a width measured on one machine is a width that clips on the next.
+    the screen, which a number cannot: the same panel measures 222 points at one font and scale and more
+    at another, and a width measured on one machine is a width that clips on the next. The column opens
+    at what the panel would like (`sizeHint()`) and can be dragged down to what it needs; a text row puts
+    its label above its field when the column is too narrow for both.
   - **The right column is told.** The properties panel builds its controls when something is *selected*,
     so at construction it has none and answers 55 — while the width has to be settled before anything is
     selected, and asking again afterwards would be the column widening under the pointer, which is the
-    thing the scroll areas above exist to stop. So it carries a measured constant: with an object in it
-    the panel asks for 324 and stops needing a horizontal scroll bar at 332; `k_rightColumnPx` is 340,
-    leaving room for the vertical one.
+    thing the scroll areas above exist to stop. So it carries a measured constant: with a balloon
+    selected the panel asks for 252; `k_rightColumnPx` is 290, leaving room for the vertical scroll bar
+    and for wider objects.
 - **The tools are never negotiable.** A flow layout's minimum is one tile, so a splitter was free to
   shorten the rail until its last row of tools was simply not drawn. Each rail's minimum height is
   whatever its own wrapping needs at its current width, recomputed whenever that width changes, and the
@@ -131,7 +133,7 @@ how it ended up a sliver).
 - **The tool column's default split is in rows of tiles:** the common rail 3.5, the specialized 2.5
   (`ToolRail::heightOfRows()`), TOOL OPTIONS the rest. Set once the column has its real height, as a splitter
   scales the sizes it is given to the height it has; the artist's own split, once dragged, is kept instead.
-- **The handles are visible and 6 points wide.** Neither the native style nor Fusion paints anything on
+- **The handles are visible and 4 points wide.** Neither the native style nor Fusion paints anything on
   a splitter handle, so the default one was an invisible 1-point target. The seam is filled from the
   palette — `Midlight` on a dark window, `Mid` on a light one — chosen the way `widgets/badge/` chooses
   a chip's lightness rather than named as a colour.
@@ -143,6 +145,10 @@ how it ended up a sliver).
   one tool is armed, laid out by `FlowLayout` so they reflow to the rail's width (a flow layout cannot be
   expressed in a `.ui`). The colour pair sits in **its own row under the common tiles**, not in the flow:
   in the grid it would read as another tool.
+  The tiles, and the bubble shape tiles (`ShapeEditor`), are drawn at the application's tile size
+  (`tilesize.hpp`: Large, Medium or Small, a preference in `QSettings`): every measure of a tile is its
+  Large measure scaled by one factor. *Edit → Preferences…* saves it and calls `applyTileSize()` on every
+  `ToolRail` and `ShapeEditor` already open; one built later reads it itself.
   Common tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
   **Pan** (a drag scrolls), **Colour correction** (the grade), **Bucket paint**, **Colour picker**,
   **Speech bubble**, **Artwork**, **Text**, **Add mask object**, **Censor**: each acts with nothing
