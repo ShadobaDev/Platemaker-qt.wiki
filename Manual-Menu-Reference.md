@@ -39,7 +39,8 @@ a tour of the window itself see [[Main window|Manual-Main-Window]].
   in a list below; or a plain list.
 - **Choosing:** a click, or also a flick: hold the right button, move towards an action and release.
   Releasing near where you pressed leaves the menu open.
-- **List size:** Normal, Compact, or Small (the default; no group titles).
+- **Menu size:** Normal, Compact, or Small (the default): the list, the buttons and how far
+  they sit from the pointer.
 - **Dim the strip behind it:** how dark the strip turns while the menu is open, 0 to 70 %.
 
 Undo / Redo act on **whichever tab is in front** — a project has its own history, and the
