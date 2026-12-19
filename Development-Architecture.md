@@ -174,6 +174,10 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
 - **The cursor announces the action.** It follows the tool and what is under the pointer now, not what
   was last clicked.
 - **Every edit can be undone**, through the project's one undo history.
+- **A scroll stays on what it started on.** `WheelGuard`, installed on the application, treats wheel events less
+  than 400 ms apart (or a touchpad's phases) as one gesture. Begun on a combo box, spin box or slider, it changes
+  that value; begun anywhere else, a control that comes under the pointer is passed over, the scroll area around
+  it scrolls, and the keyboard focus the control took (Qt gives it before any filter runs) goes back.
 - **Nothing blocks the UI thread**: work that takes time runs on a worker and reports back by signal
   (see *Background threads*).
 - When a behaviour is a matter of taste, compare with GIMP, Paint and the editors artists already use.
