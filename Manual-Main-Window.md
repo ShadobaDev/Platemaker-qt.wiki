@@ -87,7 +87,8 @@ its right the open chapter's warnings, such as a canvas profile that matches no 
 **View → Workspace panel** and **View → Action panel** bring those panels back if you have closed them.
 
 A workspace reopens the way you left it: the projects that were open come back, each with its strip
-and script pages if they were open and with the page you left in front, docked, tabbed or floating where
+and script pages if they were open, the strip at the zoom you left it at, and with the page you left in
+front, docked, tabbed or floating where
 they were. This is remembered on
 this computer for each workspace file, for your recent workspaces; a workspace that was moved or renamed opens with the
 default layout. **Save As** carries the layout to the new file.

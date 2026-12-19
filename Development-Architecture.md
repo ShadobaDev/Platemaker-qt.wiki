@@ -78,7 +78,8 @@ project docks, the strip editors and the advisories. There is no second path to 
 [Development-Main-Window](Development-Main-Window), *Keeping open views in sync*, has the details.
 
 **The window's layout is not workspace data.** The workspace file holds the comic only. Which project
-docks and strip editors were open, and `QMainWindow::saveState()`, are kept in QSettings on this
+docks and strip editors were open, each project's page in front, each open strip's zoom, and
+`QMainWindow::saveState()`, are kept in QSettings on this
 computer, per workspace file, under `workspaceLayouts/<SHA-1 of the case-folded absolute path>`, for
 the recent workspaces only (`rememberWorkspaceLayout()` / `restoreWorkspaceLayout()`, in
 `mainwindow/workspace.cpp`). The main window's own geometry is one app-wide key, `windowGeometry`.

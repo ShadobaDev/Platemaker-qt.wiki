@@ -295,8 +295,9 @@ mapping layer.
   - **Sharp** — `decodePageToRgba()` on `QtConcurrent` for pages in view plus a one-page prefetch margin,
     into a byte-capped LRU `QCache`. Off-screen pages are evicted, so RAM tracks the viewport, not the
     chapter. A generation counter drops async results from a superseded rebuild.
-- **Zoom.** 100% default, plus fit-width / 100% / − / + and Ctrl+wheel; the default re-settles on resize
-  until the user takes control.
+- **Zoom.** 100% default, plus fit-width / 100% / − / + and Ctrl+wheel. A new layout of the strip (a page
+  added, a profile changed) keeps the zoom shown, and the workspace's saved layout keeps it between sessions
+  (`zoom()` / `applyZoom()`).
 
 ## The grade (Colour correction tool)
 
