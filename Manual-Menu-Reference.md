@@ -32,14 +32,14 @@ a tour of the window itself see [[Main window|Manual-Main-Window]].
 | Redo | `Ctrl+Y` | Re-applies an undone edit (also `Ctrl+Shift+Z` on Windows) |
 | Preferences… | | How the application works for you, kept on this computer, not in a workspace |
 
-**Preferences** sets how big the strip editor's tool and shape icons are (**Large**, **Medium** or
+**Preferences** sets how big the strip editor's tool and shape icons are (**Large**, **Medium** — the default — or
 **Small**, applied to the open editors on *OK*), and the strip canvas's right-click menu:
 - **Form:** buttons around the pointer for the most used actions (*Duplicate* above, *Delete* to the
   right, *Send to back* to the left, and four that depend on what you clicked), with every other action
   in a list below; or a plain list.
 - **Choosing:** a click, or also a flick: hold the right button, move towards an action and release.
   Releasing near where you pressed leaves the menu open.
-- **List size:** Normal, Compact, or Small (no group titles).
+- **List size:** Normal, Compact, or Small (the default; no group titles).
 - **Dim the strip behind it:** how dark the strip turns while the menu is open, 0 to 70 %.
 
 Undo / Redo act on **whichever tab is in front** — a project has its own history, and the

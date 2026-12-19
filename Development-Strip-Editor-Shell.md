@@ -146,7 +146,7 @@ how it ended up a sliver).
   expressed in a `.ui`). The colour pair sits in **its own row under the common tiles**, not in the flow:
   in the grid it would read as another tool.
   The tiles, and the bubble shape tiles (`ShapeEditor`), are drawn at the application's tile size
-  (`tilesize.hpp`: Large, Medium or Small, a preference in `QSettings`): every measure of a tile is its
+  (`tilesize.hpp`: Large, Medium — the default — or Small, a preference in `QSettings`): every measure of a tile is its
   Large measure scaled by one factor. *Edit → Preferences…* saves it and calls `applyTileSize()` on every
   `ToolRail` and `ShapeEditor` already open; one built later reads it itself.
   Common tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
