@@ -1,7 +1,7 @@
 # Script
 
 A chapter's **script** is its text without the pictures: every balloon's and caption's words, page
-by page, in a plain text file you can also edit in any text editor. Platemaker keeps it beside the
+by page, in an XML file you can also edit in any text editor. Platemaker keeps it beside the
 strip, compares the two, and moves text either way one difference at a time, the way a file
 comparison tool (Meld, WinMerge) moves lines. Nothing is synchronised behind your back: the strip is
 what renders, the script is what you write, and you decide each change.
@@ -54,50 +54,49 @@ selects its words instead). Held near the top or bottom of the view, a drag scro
 
 ## The file
 
-The script lives next to the workspace, in `scripts/<project name> [<project id>].pmscript.txt`,
+The script lives next to the workspace, in `scripts/<project name> [<project id>].pmscript.xml`,
 and is saved with the workspace. Edit it in another program and Platemaker reads it again; if you
 had changed the script here too, it asks which one to keep, and saves the other beside it as a copy.
+If the file you saved is not a script Platemaker can read (an element left open, a `<` written as
+it is), Platemaker says so and keeps the script it had; the Action panel gives the line. The file is
+left as it is until you mend it, or until you change the script here: then it is saved beside as a
+copy before the script is written over it.
 
-The file is plain text (Notepad, TextEdit and a Google Docs `.txt` export all work). As Platemaker
-writes it, with its pages bound and its texts given balloons:
+The file is XML, with a schema an XML editor checks it against. As Platemaker writes it, with its
+pages bound and its texts given balloons:
 
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<script xmlns="https://github.com/ShadobaDev/Platemaker-qt/script"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="…"
+        chapter="Chapter 3">
+
+  <page number="1" file="01_singles.png" id="file-9a2c">
+    <text speaker="Mara" id="3f9c0a5e21d7b4c8">It is Wednesday, my dude.</text>
+    <text>Or Thursday?</text>
+  </page>
+</script>
 ```
-# chapter: Chapter 3
 
-####################################
-## page: 1
-## file: 01_singles.png
-## page-id: file-9a2c
-
-+----------------------------------+
-+ id: 3f9c0a5e21d7b4c8
-+ speaker: Mara
-
-It is Wednesday, my dude.
-
-+----------------------------------+
-
-Or Thursday?
-```
-
-`page-id` binds a page-box to its page and `id` binds a text-box to its words: leave them as they
-are, they are how Platemaker knows which balloon a text belongs to. Every line and key, and how to
-write a script by hand or with a language model, is in [[The script file format|Manual-Script-Format]].
+A page's `id` binds it to its page and a text's `id` binds it to its words: leave them as they are,
+they are how Platemaker knows which balloon a text belongs to. Every element and attribute, and how
+to write a script by hand or with a language model, is in [[The script file format|Manual-Script-Format]].
 
 **Export a copy…** writes the script to a file of your choice, for another program or another
 person.
 
 ## Importing a file
 
-**Import…** reads a script file, or any plain text, and opens it beside the project's script in a
+**Import…** reads a script file and opens it beside the project's script in a
 **diff**: the project's script on the left, the file on the right, read only. The file itself is
 never written.
 
-A text with no separators is divided where you say: at each blank line, at each line, or not at all
-(a page is one text). Lines that could be separators inside a text are asked about first.
+A file that is not a script is not imported. To bring in a manuscript written elsewhere, convert it
+first, by hand or with a language model (see [[The script file format|Manual-Script-Format]]).
 
 Texts pair by their `id`, then by being the same or one rewritten, then by order; pages pair by
-their `page-id`, then by sharing most of their texts. A page of the file with no page in the
+their `id`, then by sharing most of their texts. A page of the file with no page in the
 project is placed only when you place it: **←** on its header puts it after the page its previous
 page went to (so a whole chapter lands at the end, in order), or drag it between two page-boxes.
 To merge it into a page the project has, drag one of its texts onto that page-box: the two

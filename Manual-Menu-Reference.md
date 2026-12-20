@@ -122,6 +122,7 @@ editor's own tool options) is offered in all of them. See
 | Action | Does |
 |---|---|
 | Help | Opens the About dialog on its manual tab, which links to this wiki |
+| Save the Script Schema and an Example… | Writes `script.xsd` and an example script into a folder you choose, for an XML editor or a language model → [[The script file format|Manual-Script-Format]] |
 | Authors | Opens the About dialog on its authors tab |
 | Version | Opens the About dialog on its About tab — component versions and licences, the numbers to quote in a bug report |
 

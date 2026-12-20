@@ -118,21 +118,23 @@ widgets/composition/          outside the editor: the project and the main windo
 └── compositionstore.*         every open project's compositions, by project uid
 
 widgets/script/               the chapter's manuscript, outside the editor
-├── scriptfile.*               its file read and written: page-boxes, text-boxes, their metadata (namespace
+├── scriptfile.*               its file read and written as XML: page-boxes, text-boxes, their metadata (namespace
 │                              Script); pure, tested in test_script.cpp, which also reads the format's example,
-│                              docs/script-format.pmscript.txt (see Manual-Script-Format); setValue() and
+│                              docs/script-format.pmscript.xml, valid against docs/script.xsd (both built into
+│                              the app, app/resources.qrc; see Manual-Script-Format); setValue() and
 │                              setComment(): a key or a comment set as the editor sets it
 ├── stripdiff.*                the script against the strip: page-boxes bound, waiting or lined up, each
 │                              text-box's state by its id, the arrows, the script made to follow the strip's pages;
 │                              wordsOf(): the strip's words in reading order, from its objects; allToScript(),
 │                              allToStrip(): every arrow one way; bind(): a free page-box bound by the author
 ├── importdiff.*               an imported file against the project's script: texts pair by id, text and order,
-│                              page-boxes by page-id or by their texts; what the project takes, in the import's
+│                              page-boxes by their id or by their texts; what the project takes, in the import's
 │                              order (a text, a whole page-box, or all it says, what only the project has
 │                              kept), or copies anywhere
 ├── lcs.hpp                    the longest common subsequence, of characters (retext) or of text-boxes (importdiff)
-├── scriptstore.*              every project's script and its file, `scripts/<name> [<uid>].pmscript.txt`: read,
-│                              saved when changed or renamed, a change on disk told from our own save; tested in
+├── scriptstore.*              every project's script and its file, `scripts/<name> [<uid>].pmscript.xml`: read,
+│                              saved when changed or renamed, a change on disk told from our own save, a file that
+│                              is no script kept until the author changes the script; writeCopy(); tested in
 │                              test_script.cpp. The main window holds it (mainwindow/scripts.cpp: load, save,
 │                              Save As, the history scope, the watcher)
 └── retext.*                   a text given to words, their lettering kept where its characters are (what →
