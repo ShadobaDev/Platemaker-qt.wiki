@@ -79,6 +79,7 @@ widgets/stripeditor/
 ├── objectstate/               RIGHT, TOP: what the selected thing is
 │   ├── objectstatestack.*       which panel shows, from what is selected
 │   ├── objectstate.*            an object, several, a tail or words
+│   ├── categorytabs.*           its sections on thin tabs, from which sections show
 │   └── stripstate.*             the strip or a page
 └── objectstack/               RIGHT, BOTTOM: every object in composite order
     ├── objectstack.*            the tree: rows, chips, drag to reorder, mute

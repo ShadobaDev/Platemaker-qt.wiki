@@ -32,21 +32,37 @@ they mean.
 
 ## Object state
 
-A breadcrumb naming the subject, then one **collapsible section per property group** the selection has.
-No tabs: there is only one kind of thing in this panel, so a tab strip would be navigation without a
-destination. Qt has no collapsible container, so `widgets/collapsiblesection/` supplies one — a
+A breadcrumb naming the subject, then one **collapsible section per property group** the selection has,
+sorted onto **thin tabs**. Qt has no collapsible container, so `widgets/collapsiblesection/` supplies one — a
 disclosure arrow over a content widget, rather than a checkable `QGroupBox`, whose checkbox means
 *enabled* and reads as "turn this off".
 
-- **Under the sections, past one rule:** the shape's parameters (corner radius, lobes, edge —
-  `ShapeEditor::parameters()`, shown with the *Shape* section while its tiles stay in it), then the
-  overlay's own rows (a picture's size, blend), then the actions (*Fit to text*, *Add words* for a balloon
-  or a picture, *Delete* — *Delete tail*, *Delete words* for those).
+- **Three tabs, by the question a group answers:** **Shape** (its form — Shape, Tails, a selected tail, a
+  mask), **Style** (its paint — Fill, Line, Texture, Effects, a censor's Effect) and **Text**. One table,
+  `categoryOf(PropertyGroup)` in `objectstate.cpp`, places every group; it is a `switch` with no `default`,
+  and the build makes an unhandled enumerator an error (`/we4062`, `-Werror=switch`), so a group added later
+  does not build until it has a place. A picture's size and the blend are the table's fourth place,
+  **above the tabs**: every object has them, so they never make a tab.
+- **The tabs never ask what is selected.** Which sections show is decided as before (the subject rules,
+  `carriesGroup()`); `CategoryTabs` reads only the result, from the sections' show and hide events. A
+  category is present while any of its sections shows, and the tab row shows while **two or more** are
+  present: a balloon has Shape · Style · Text, a censor Shape · Style, while a text, a picture, a mask, a tail
+  or words show one page and no tabs.
+- **The tab picked is remembered** across sessions per set of present tabs, so the next balloon opens where
+  the last was left; a set never picked opens on Text if it has it.
+- **A section alone on the page shown is pinned open** (`CollapsibleSection::setPinnedOpen()`): shown expanded and deaf to clicks, its
+  remembered expansion untouched.
+
+- **The shape's parameters** (corner radius, lobes, edge — `ShapeEditor::parameters()`) sit in the *Shape*
+  section under its tiles, as in TOOL OPTIONS.
+- **Under the tabs, past one rule:** the actions (*Fit to text*, *Add words* for a balloon or a picture,
+  *Delete* — *Delete tail*, *Delete words* for those).
 - **One column of fields.** Every form in the panel, in a section or under them, has its labels as wide
   as the widest (less a section's indent, `CollapsibleSection::k_contentIndent`), so every field starts
   at one place whichever rows show (`alignLabels()`, once, after the panel is built).
-- **Collapsed by default.** Expanding is manual and the state persists across selection changes of the
-  same kind, because the editors are updated in place rather than rebuilt.
+- **Collapsed by default** (but for the most edited, and a section pinned open). Expanding is manual and the
+  state persists across selection changes of the same kind, because the editors are updated in place rather
+  than rebuilt.
 - **The header names the subject** — *Bubble*, *Text*, a picture's file, *Tail n*, *Words n*, *N tails* or
   *N objects* — and, after it, the chip of the preset the object was made from.
 - **Empty is a legitimate state.** Nothing selected, or a selection with no roles in common, shows a
