@@ -57,6 +57,15 @@ disclosure arrow over a content widget, rather than a checkable `QGroupBox`, who
   on the Text section's lettering rows for letters selected in the text box that differ. It is
   not a value: setting the control gives that one property to every selected object that has it, and
   the control cannot be put back to `Mixed`. **Undo** brings the differing values back.
+- **Number boxes have a bar.** Every number box in the strip editor, its dialogs included, has **−** on its
+  left, **+** on its right, its value centred, and behind it a bar for where the value sits in its range.
+  Dragging along the box sets the value at the pointer, in whole steps; a click without moving places the
+  text cursor, so typing works as anywhere else. A box whose range reaches far past the values in use ends
+  its bar sooner (text size at 120 px, a picture's size at 400 %): a drag stops there, typing still reaches
+  the maximum. A whole drag is one undo step. The look is the application style's (`AppStyle`), the drag
+  and the centring an application-wide filter (`NumberBox::Filter`); both apply to a spin box under the
+  editor's root, which sets `NumberBox::k_scopeProperty`, and read the bar's end from the box's `barMax`
+  property, set by a field table's `RowSpec::barMax` or where the box is built.
 
 **Which sections exist comes from the selected object's kind**, and nothing else. A shapeless text
 object has no fill to edit and no tail to grow, so Fill, Line, Texture, Effects and Tails are **absent** — not greyed. A

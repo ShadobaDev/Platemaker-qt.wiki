@@ -82,7 +82,9 @@ One step per **settled** edit:
 | `committed()` | the control settled, or a discrete action fired | **one step** |
 
 A per-keystroke or per-mouse-move history is unusable, so geometry is reported on mouse release and text
-edits are debounced. Every editor and panel spells the pair the same way.
+edits are debounced. The debounce waits while a mouse button is down (`commitWaitsForRelease()`), so a drag
+along a number box, or a held **−** or **+**, is one step however long it rests. Every editor and panel spells
+the pair the same way.
 
 A step holds the **whole of each scope it changed** before and after — `OverlayState` for the lettering,
 the library's project snapshot for the project — rather than a description of what changed. Restoring a
