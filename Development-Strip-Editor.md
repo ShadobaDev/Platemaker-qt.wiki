@@ -73,13 +73,11 @@ L1 stays free of `QWidget` for a second reason: it makes the ownership tests pla
 ## The regions
 
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│  TOP BAR — document & view: seams, zoom, fit, render preview, undo       │
-├───────────────┬──────────────────────────────────┬───────────────────────┤
+┌───────────────┬──────────────────────────────────┬───────────────────────┐
 │ COMMON TOOLS  │                                  │ OBJECT STATE          │
 │ ▣ ▣ ▣ ▣     │                                  │  bubble#7             │
 │ ▣ ▣          │          CANVAS                  │  ▸ Placement          │
-│ ■/□ colours   │                                  │  ▾ Skin      [Shout]  │
+│ ■/□ zoom/view │                                  │  ▾ Skin      [Shout]  │
 ├───────────────┤    selection chrome, handles,    │     [fill] [stroke]   │
 │ SPECIALIZED   │    placement ghost               │                       │
 │ ▣ ▣ ▣ ▣     │                                  │                       │
@@ -96,8 +94,7 @@ L1 stays free of `QWidget` for a second reason: it makes the ownership tests pla
 
 | Region | Subject | Empty when | Code |
 |---|---|---|---|
-| Top bar | the document and the view | never | `editor.ui` |
-| Common tools | — | never | `toolrail/` |
+| Common tools | the tools; under the tiles, the colour pair and the view (zoom, *Seams*, *Script*, *Render*) | never | `toolrail/`; the view's controls are the editor's |
 | Specialized tools | the tools the selection calls for: the mask tools while one mask is selected | no such selection (it says what would fill it) | `toolrail/` |
 | Canvas | the strip | never | `canvas/`, and what is on it in `objects/` |
 | **Object state** | **the selection** | nothing selected, or the selection has nothing in common | `objectstate/` |

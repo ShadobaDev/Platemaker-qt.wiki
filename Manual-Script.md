@@ -15,7 +15,7 @@ A script is optional. A chapter lettered straight on the strip never needs one.
 
 A project with no script shows **Create script**: it makes one empty page-box for each page of the
 project (the project needs pages first). Balloons the strip has already are its words *only on the
-strip*: **All →** in Sync strip takes them all into the script.
+strip*: **All to the script** in Sync strip takes them all into the script.
 
 ## Page-boxes and text-boxes
 
@@ -47,8 +47,10 @@ selects its words instead). Held near the top or bottom of the view, a drag scro
 - **Keys while writing** in a text: **Ctrl+Enter** adds a text-box after it, **Ctrl+Shift+Enter** a
   page-box after its page-box with one text-box to write in, **Tab** / **Shift+Tab** go to the next /
   previous text, **Esc** stops typing (a press then drags the box again), **F2** edits who speaks.
-- **Keep out of the script** marks words the script leaves out on purpose: a sign in the art, a
-  sound effect. They are never shown as a difference.
+- **Keep out of the script**, in the **⋮** menu of words only on the strip, marks words the script
+  leaves out on purpose: a credit, a translator's note. They are never shown as a difference, and
+  **All to the script** leaves them out. **Put back**, beside their *kept out of the script* badge,
+  makes them a difference again.
 
 ## The file
 
@@ -107,12 +109,14 @@ as it was.
 
 ## Sync strip: the script beside the strip
 
-The **Script** button on the strip editor's toolbar, or the **Sync strip** card on the Workflow
+The **Script** button in the strip editor's tool rail, or the **Sync strip** card on the Workflow
 map, puts the script beside the strip: the strip on the left, the script on the right, each page
 level with its page-box and each text-box level with its balloon where there is room.
 
 Clicking into a text-box selects its balloon on the strip; selecting balloons frames their
-text-boxes. **Script** again ends the comparison.
+text-boxes. Pointing at a box marks on the strip what the gutter joins it to, in step or not, kept
+out of the script or only on the strip: words hard to see, or with no text, are found this way. Meanwhile the tool rail stands over the object panel on the left with Select, Pan, Bucket paint and the
+Colour picker; **Script** again ends the comparison.
 
 ## Reading a diff
 
@@ -130,7 +134,7 @@ each pair of pages and each pair of texts:
 Each text-box carries its state as a badge and the arrows it allows. **Differences only** hides
 what is in step; **Previous** and **Next**, the up and down arrows on the bar (**Alt+↑**,
 **Alt+↓**), go from one difference to the
-next and pick it: its text-box is framed and its balloon selected. A difference already in view is
+next and pick it, the count beside them saying which of how many (**3 / 12**): its text-box is framed and its balloon selected. A difference already in view is
 only picked; one out of view is brought to the middle, both sides following. With none picked yet,
 **Alt+↓** goes to the first difference and **Alt+↑** to the last.
 The map at the right edge shows both sides whole, a lane each at one scale, with the differences in
@@ -153,10 +157,10 @@ or **Previous** went to, once.
   current look, fitted to the text and selected. It stands level with its text-box, below or beside
   the balloons already there so each is easy to grab, and never off the page. A text-box on a free
   page-box has no ← until its page-box is bound.
-- **All ←** and **All →**, the bar's **All** with an arrow pointing to the side that takes, do every
-  difference at once. In an import, **All ←** only adds: a text only the script has stays, for its
-  own **←** to remove. In Sync strip, **All ←** also makes the balloons of every text only in the
-  script, one after another by the same rule.
+- **All from the script** and **All to the script** (in an import, **All from** the file's name) do
+  every difference at once. In an import, **All from** only adds: a text only the script has stays,
+  for its own **←** to remove. In Sync strip, **All from the script** also makes the balloons of every
+  text only in the script, one after another by the same rule.
 
 ## Dragging a text onto the strip
 

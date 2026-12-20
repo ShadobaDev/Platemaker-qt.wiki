@@ -46,7 +46,7 @@ must not be split by.
 
 ## The two columns
 
-`editor.ui` lays out `[toolbar]` over `[toolColumn | graphicsView | rightPanel]`, with the two side
+`editor.ui` lays out `[toolColumn | graphicsView | rightPanel]`, with the two side
 columns each split vertically:
 
 ```
@@ -143,12 +143,21 @@ how it ended up a sliver).
 - **Two rails** (left), one above the other: **COMMON TOOLS** and, under it and above TOOL OPTIONS,
   **SPECIALIZED TOOLS**. Square checkable `QToolButton`s in one exclusive `QButtonGroup` across both, so
   one tool is armed, laid out by `FlowLayout` so they reflow to the rail's width (a flow layout cannot be
-  expressed in a `.ui`). The colour pair sits in **its own row under the common tiles**, not in the flow:
-  in the grid it would read as another tool.
-  The tiles, and the bubble shape tiles (`ShapeEditor`), are drawn at the application's tile size
+  expressed in a `.ui`). The colour pair sits in **its own row under the common tiles**, after a rule, not in
+  the flow: in the grid it would read as another tool.
+  **The view's controls are furniture too**, built by the Editor and placed with `ToolRail::addFurniture()`, so the
+  rail knows nothing of a zoom: beside the colour pair the zoom (a number box, 2–800 %, − and + by 10 points, its
+  bar ending at 400 %, with *Fit* and *100 %* joined under it), and under the pair *Seams*, *Script* and *Render*
+  joined in a column. Ctrl+wheel steps the zoom by the same 10 points. Joined buttons are made by
+  `joinButtons()` (`barbutton.hpp`; the diff's bar uses it too) and styled by the `segments` / `segment`
+  properties in `style.qss`.
+  **While comparing with the script** the common rail stands over OBJECT STATE, in `rightPanel`, with only the tiles
+  `inBasicRail()` keeps (Select, Pan, Bucket paint, Colour picker: by `ToolKind`), no taller than its rows, a rule
+  under it; *Render* is disabled, and *Script* stays at hand to end the comparison.
+  The tiles, the bubble shape tiles (`ShapeEditor`) and the diff's bar buttons (`Diff::View`) are drawn at the application's tile size
   (`tilesize.hpp`: Large, Medium — the default — or Small, a preference in `QSettings`): every measure of a tile is its
   Large measure scaled by one factor. *Edit → Preferences…* saves it and calls `applyTileSize()` on every
-  `ToolRail` and `ShapeEditor` already open; one built later reads it itself.
+  `ToolRail`, `ShapeEditor` and `Diff::View` already open; one built later reads it itself.
   Common tools, in rail order: **Select** (default — a drag on the bare strip rubber-bands what it covers),
   **Pan** (a drag scrolls), **Colour correction** (the grade), **Bucket paint**, **Colour picker**,
   **Speech bubble**, **Artwork**, **Text**, **Add mask object**, **Censor**: each acts with nothing

@@ -33,7 +33,8 @@ widgets/stripeditor/
 ├── scrolledpage.hpp           wraps a panel page in a scroll area
 ├── toolrail/                  LEFT, TOP
 │   ├── toolregistry.*           the tool table: one row per tool, what it does to the canvas
-│   ├── toolrail.*               both rails: the common tiles and the colour pair; the specialized tiles
+│   ├── toolrail.*               both rails: the common tiles, the colour pair and the furniture round it
+│   │                            (addFurniture()); the specialized tiles
 │   ├── colourpair.*             primary/secondary colours: furniture, not a tool
 │   └── cursors.*                which cursor, from the tool and what is under the pointer
 ├── tooloptions/               LEFT, BOTTOM: what the next object will be
@@ -162,12 +163,14 @@ widgets/scripteditor/         the script editor, a tab of the main window (mainw
                                with no words makes its balloon, and All ← one for each such text
                                (MainWindow::giveToStrip: Script::balloonPage, Editor::balloonSaying from the
                                Balloon tool's prototype, placed by StripLayout::freePlace, Script::setId), one step
-widgets/diffview/             the diff view: a side alone, or two side by side under a bar of icon buttons
-│                             (Scroll together, Differences only, Previous / Next, and for an import All ←,
-│                             Apply / Cancel; icons/diff/), with a difference map (View::Map) at the right edge
+widgets/diffview/             the diff view: a side alone, or two side by side under a bar of joined controls at
+│                             its right end (Scroll together | Differences only, Previous | Next and "3 / 12",
+│                             All ← | All →, and for an import Apply / Cancel; icons/diff/; the sides untitled,
+│                             what a diff says on its bar is View::Labels), with a difference map (View::Map) at
+│                             the right edge
 ├── diffview.*                 Diff::View; the script dock's widget, around the script editor, and the strip
 │                              editor's, around its canvas (its *Script* toggle lends it the script's editor, the
-│                              panels moved to the left, the tool rail and TOOL OPTIONS hidden); the splitter's
+│                              panels moved to the left under the basic rail, TOOL OPTIONS hidden); the splitter's
 │                              handle is the gutter joining each page pair and each text to its span on the other side
 └── scrollsync.hpp             two sides scrolled together page by page (level at each pair's tops and ends, in
                                proportion between), the differences Next and Previous stop at, and boxes stacked
