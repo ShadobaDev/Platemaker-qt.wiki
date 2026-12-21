@@ -52,8 +52,11 @@ cmake --install build/mingw-release
 ## Windows runtime DLLs
 
 A post-build step copies `platemaker.dll` and the whole libvips runtime next to the executable,
-so running from Qt Creator or straight out of the build directory works without any `PATH`
-setup. Nothing to configure.
+so running from Qt Creator works without any `PATH` setup. Nothing to configure.
+
+Qt's own DLLs are not copied: Qt Creator puts Qt on the `PATH` of what it runs. Started any other
+way (from Explorer, or by an AI assistant's MCP client), the build's `Platemaker.exe` needs
+`windeployqt` run once in that build directory: see [[AI assistant (MCP)|Development-AI-Assistant]].
 
 ## Building the installer
 

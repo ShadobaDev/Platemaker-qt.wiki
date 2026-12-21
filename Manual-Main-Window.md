@@ -77,7 +77,8 @@ or not as you left it.
 The only unsaved-changes indicator is the `*` after the filename in the title bar.
 
 The status bar along the bottom shows short notices (a package exported, fonts added) for a few seconds, and on
-its right the open chapter's warnings, such as a canvas profile that matches no page.
+its right the open chapter's warnings, such as a canvas profile that matches no page. **MCP enabled** there means
+an [[AI assistant|Manual-AI-Assistant]] may connect.
 
 <!-- TODO: confirm the full list of actions that mark a workspace dirty — profile edits,
      reordering inputs, a completed render. -->

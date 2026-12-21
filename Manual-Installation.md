@@ -70,7 +70,8 @@ checksum, because you are not trusting a hash *we* published — GitHub is the w
 **3. Malware scan** — each installer is scanned on VirusTotal by the release workflow.
 
 Beyond the binary: the source is public, so you can read exactly what the app does or build it
-yourself, and Platemaker makes no network connections — the only links it contains point at GitHub.
+yourself, and Platemaker makes no network connections — the only links it contains point at GitHub. An
+[[AI assistant|Manual-AI-Assistant]], if you let one in, reaches it through a local pipe on this computer.
 
 Since 1.4.1 the executable and the bundled `libplatemaker.dll` also carry proper Windows version
 metadata, so Explorer's **Details** tab shows a real product name, version and publisher rather

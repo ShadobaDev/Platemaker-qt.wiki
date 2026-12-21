@@ -22,6 +22,7 @@
 - [[Lettering|Manual-Lettering]]
 - [[Script|Manual-Script]]
 - [[Script file format|Manual-Script-Format]]
+- [[AI assistant|Manual-AI-Assistant]]
 - [[Rendering|Manual-Rendering]]
 - [[File statuses|Manual-File-Statuses]]
 - [[Menu reference|Manual-Menu-Reference]]
@@ -47,6 +48,7 @@
 - [[Releasing|Development-Releasing]]
 - [[Contributing|Development-Contributing]]
 - [[Windows hardening|Development-Windows-Hardening]]
+- [[AI assistant (MCP)|Development-AI-Assistant]]
 
 **Strip editor**
 

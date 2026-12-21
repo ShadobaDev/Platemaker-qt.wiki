@@ -44,6 +44,7 @@ Full setup: [[Environment|Development-Environment]].
 | [Releasing](Development-Releasing) | Versioning, installer, publishing a release |
 | [Contributing](Development-Contributing) | Branching, style, pull requests |
 | [Windows hardening](Development-Windows-Hardening) | The DLL search path, and what is deferred |
+| [AI assistant (MCP)](Development-AI-Assistant) | The bridge, the local pipe, the tools, the control session, adding a tool |
 
 ## Strip editor and the tool framework
 
