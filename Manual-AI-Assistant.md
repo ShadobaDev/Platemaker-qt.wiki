@@ -43,6 +43,7 @@ Reading, at any time, even while you work:
 | `project` | One project's outline: its pages in order, and each page's objects (kind, place, text) |
 | `object` | One object whole: a balloon's shape, tails, style and words, a picture, a mask |
 | `view` | Where you are: the chapter in front, its page, and the objects selected on its strip, so *this balloon* means something |
+| `page_picture` | A picture of one page with its objects, over a grid in tenths of the page, for finding where something is drawn (a page of a strip that is open) |
 | `script_read` | A project's script, as its [[file format|Manual-Script-Format]] |
 | `script_schema` | The schema a script follows |
 | `presets` | The presets, yours and the built-in ones, and one preset's look |
@@ -60,7 +61,7 @@ Changing, only while it is in control (below):
 | Group | Tools | Does |
 |---|---|---|
 | Script | `script_write`, `strip_from_script`, `script_from_strip` | Replaces a script; letters the strip from it, or brings it up to the strip, as **Sync strip** does |
-| Balloons and objects | `balloon_add`, `object_move`, `text_set`, `object_order`, `object_delete`, `object_write` | Adds a balloon fitted to its words; moves, rewords, reorders, deletes an object; writes one whole (a tail, a shape, a style) |
+| Balloons and objects | `balloon_add`, `tail_set`, `object_move`, `text_set`, `object_order`, `object_delete`, `object_write` | Adds a balloon fitted to its words; adds, aims or removes its tails; moves, rewords, reorders, deletes an object; writes one whole (a shape, a style) |
 | Styling | `style_set`, `preset_apply` | Changes part of a look on many objects at once; gives objects a preset's look |
 | Presets | `preset_save`, `preset_delete`, `preset_rename`, `preset_pack_import`, `preset_pack_export` | Manages your presets and preset packs |
 | Fonts | `font_add` | Adds font files to the workspace |
@@ -110,5 +111,8 @@ When it is stopped this way and had changed something, Platemaker asks: **Keep t
 - **Call take_control first**: it tried to change something without taking control.
 - **Another assistant … is in control of Platemaker**: one assistant at a time.
 - **Platemaker is busy: a dialog is open**: close the dialog, then ask again.
+- **Opening a workspace** asks you nothing on the assistant's behalf: a file Platemaker cannot read, a folder open
+  in another window or on another computer, or a folder holding several workspaces is refused, with why. Taking a
+  folder over, or choosing which workspace to keep, you do yourself, with **File → Open Workspace…**.
 - **The author is reviewing an import into this script**: finish the [[import|Manual-Script]] first.
 - In **Read only**, the changing tools are not offered at all.

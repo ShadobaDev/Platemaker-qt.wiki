@@ -86,6 +86,8 @@ next write; a modal one can only be the author's, or one a tool raised, which ca
    `McpControl::sessionColour()`, framed for `McpSettings::markSeconds` (`showScriptChange()`).
 6. Write the description for a model that has read nothing else: what it gives, what to call
    first, what it must not write (a script text's `id` is Platemaker's).
+7. Check it in `tests/mcp/check.py` (what it changed, read back), and give it a prompt in
+   `tests/mcp/prompts` when a model has to find it or use it well.
 
 ## Running it from a build directory
 
@@ -103,7 +105,18 @@ windeployqt --release --no-compiler-runtime --no-translations --skip-plugin-type
 
 `PLATEMAKER_MCP_SOCKET` names the socket instead of the per-user default, for the application and
 its bridge alike: a Platemaker started with it listens beside the author's, and an MCP client whose
-server entry sets it in `env` talks to that one only. A test run then starts a fresh build on a
-copy of a workspace, opens it with `workspace_open`, drives it through a client (`claude -p` with
-Platemaker's tools only), and stops it by its process. The tools' own `screenshot` answers carry
-the picture, so a transcript in `stream-json` holds what the window looked like after each change.
+server entry sets it in `env` talks to that one only.
+
+`tests/mcp` uses it. Each run copies the demo (`tests/mcp/demo`: three pages, no objects, never
+rendered; its workspace file is a template whose paths the copy fills in), starts the build given by
+`--exe` (or `PLATEMAKER_EXE`) on it, and stops it by its process at the end. The copy and the
+results go to `--work`, by default `mcp-test` beside the executable.
+
+- **`check.py`**: the tools called as a client calls them, no model, and what they changed read back
+  (placements within a named tolerance). Exits 1 on a failure. Run it after a change to a tool.
+- **`prompts.py`**: the lists in `tests/mcp/prompts` through Claude Code (`claude -p`, Haiku by
+  default) with Platemaker's tools only, on the demo opened and rendered first. Each prompt carries
+  an `Expect:` line for the person reading the result; a model answers differently each time, so it
+  passes or fails nothing. `--deferred` has the model find the tools by a tool search, as a client
+  with many servers does: a tool it cannot find by its description shows up there. The tools'
+  pictures (`screenshot`, `page_picture`) are written beside each transcript.
