@@ -22,6 +22,8 @@ messages to the open window through a local pipe only your Windows account can o
   reads files from anywhere either way.
 - **Frame around its changes** is how long what the assistant changed stays framed in its colour
   (5 s by default; **None** for no frame).
+- **Pause between its changes** is the least time between two of its changes, so you can follow
+  them one by one (**None** by default: as fast as it sends them). It reads and looks without waiting.
 - **Assistant** picks your assistant and shows how to connect it: a command for **PowerShell**, a
   command for **Bash**, and what to put in its **configuration file**, each with **Copy**. Paste one
   of them; you do not need all three. For an assistant not in the list, **Another MCP client** gives
@@ -60,8 +62,8 @@ Changing, only while it is in control (below):
 
 | Group | Tools | Does |
 |---|---|---|
-| Script | `script_write`, `strip_from_script`, `script_from_strip` | Replaces a script; letters the strip from it, or brings it up to the strip, as **Sync strip** does |
-| Balloons and objects | `balloon_add`, `tail_set`, `object_move`, `text_set`, `object_order`, `object_delete`, `object_write` | Adds a balloon fitted to its words; adds, aims or removes its tails; moves, rewords, reorders, deletes an object; writes one whole (a shape, a style) |
+| Script | `script_write`, `strip_from_script`, `script_from_strip`, `script_bind`, `script_place` | Replaces a script; letters the strip from it, or brings it up to the strip, as **Sync strip** does; binds a script page to a strip page, and puts one text on the strip as dragging its text-box does: a balloon of its own where it is asked, or said in a balloon beside its other texts |
+| Balloons and objects | `balloon_add`, `tail_set`, `words_set`, `balloon_fit`, `object_move`, `text_set`, `object_order`, `object_delete`, `object_write` | Adds a balloon fitted to its words; adds, aims or removes its tails; adds, moves, resizes or removes its text areas; fits it to its words; moves, rewords, reorders, deletes an object; writes one whole (a shape, a style) |
 | Styling | `style_set`, `preset_apply` | Changes part of a look on many objects at once; gives objects a preset's look |
 | Presets | `preset_save`, `preset_delete`, `preset_rename`, `preset_pack_import`, `preset_pack_export` | Manages your presets and preset packs |
 | Fonts | `font_add` | Adds font files to the workspace |

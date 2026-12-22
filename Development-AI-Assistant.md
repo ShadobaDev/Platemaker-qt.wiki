@@ -25,7 +25,9 @@ MCP client ──stdio──▶ Platemaker.exe mcp ──LocalPipe──▶ the 
   `$XDG_RUNTIME_DIR` (written, not yet run on Linux).
 - **`McpServer`** listens only while **Preferences → AI assistant** has it on (`McpSettings`, in
   `QSettings` under `assistant/`), one line one message, answered on the GUI thread, so a tool may
-  touch widgets.
+  touch widgets. A connection's lines are queued and answered in order; a Write
+  (`McpTools::changes()`) waits on a timer until `McpSettings::paceMs` has passed since the last one
+  ended, so the window keeps drawing and HALT works meanwhile.
 - **`McpTools`** is the protocol (`initialize`, `ping`, `tools/list`, `tools/call`) and the list of
   tools. It has no widgets and is tested in `tests/gui-unit-tests/test_mcp.cpp`.
 
@@ -42,6 +44,12 @@ a tool is bound to its name (`McpTools::bind()`) by whoever owns what it touches
 `assistant_profiles.cpp` (profiles in the library's bundle form, a project's choice of them, templates). A tool declared with no work
 is not offered; at start-up every mismatch between the manifest and the code is logged, and a debug
 build stops on it.
+
+A place on the strip is told in **fractions of its page**, 0 to 1 across and down, the grid
+`page_picture` draws: the `project` outline, `object_move`, `tail_set`, `script_place`. An object's
+placement is stored in fractions of the strip's width; `MainWindow::assistantPageAreas()` turns
+one into the other, from the render's page sizes (`layoutPagesFromHeaders()`), so no strip has to
+be open. `object` and `object_write` keep the file's own form.
 
 A tool that writes a file names it by a path, a relative one from the workspace's folder
 (`MainWindow::assistantPath()`): read from anywhere, written only inside that folder unless the
