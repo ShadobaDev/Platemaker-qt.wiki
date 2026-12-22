@@ -3,8 +3,9 @@
 How an AI assistant reaches the running application, and how a tool is added. What the author sees
 is in the manual: [[AI assistant|Manual-AI-Assistant]].
 
-> **Status — built:** reading, a picture of a window, writing the script, the control session.
-> Balloons and the rest of the strip are not written yet (`docs/TODO.md`).
+> **Status — built:** reading, a picture of a window, the script, the strip's objects and their
+> styles, presets, fonts, pages, render, profiles, and the control session. Screenshots for the manual
+> and Linux are not (`docs/TODO.md`).
 
 ## The way in
 
@@ -30,14 +31,27 @@ MCP client ──stdio──▶ Platemaker.exe mcp ──LocalPipe──▶ the 
 
 ## The tools, and who owns them
 
-| Where | Tools |
-|---|---|
-| `mcp/mcpcontrol.cpp` | `take_control`, `release_control`, `screenshot` |
-| `mainwindow/assistant.cpp` | `workspace`, `project`, `object`, `script_read`, `script_write`, `script_schema` |
+**`mcp/tools.json`** is everything the assistant is told: the instructions `initialize` gives, and
+each tool's name, title (what the main window's bar says it did), kind, description and arguments, in the
+order `tools/list` gives them. It is a resource of the executable (`:/mcp/tools.json`). The work of
+a tool is bound to its name (`McpTools::bind()`) by whoever owns what it touches: `take_control`,
+`release_control` and `screenshot` by `McpControl`, the rest by `MainWindow`, one file per group:
+`assistant.cpp` (reading, showing, and what the groups share), `assistant_script.cpp`,
+`assistant_objects.cpp`, `assistant_styles.cpp` (styles, presets and fonts), `assistant_pages.cpp`
+(pages and render: a render runs as *Refresh all*'s batch, so nothing stops to ask),
+`assistant_profiles.cpp` (profiles in the library's bundle form, a project's choice of them, templates). A tool declared with no work
+is not offered; at start-up every mismatch between the manifest and the code is logged, and a debug
+build stops on it.
 
-A tool is **Read**, **Write** or **Control** (`McpTools::Kind`). Read-only hides and refuses all but
+A tool that writes a file names it by a path, a relative one from the workspace's folder
+(`MainWindow::assistantPath()`): read from anywhere, written only inside that folder unless the
+author ticks *Let it write files outside the workspace folder* (`McpSettings::writeAnywhere`).
+
+A tool is **read**, **write** or **control** (`McpTools::Kind`). Read-only hides and refuses all but
 Read. A Write runs only where the write gate (`McpControl::refusal()`) lets it: in the asking
-assistant's session, with no modal dialog open.
+assistant's session, with no modal dialog open. The assistant's own windows never count: it opens
+them non-modally (`show()`, not `exec()`), so its answer is not held up and they do not refuse its
+next write; a modal one can only be the author's, or one a tool raised, which carries the bar.
 
 ## The control session
 
@@ -46,8 +60,14 @@ assistant's session, with no modal dialog open.
 - **The lock:** an application-wide event filter swallows input; window-level events pass, so Qt
   keeps working. A Close the system sends (the author's X, Alt+F4) halts; one the application sends
   itself does not.
-- **The frame and the banner:** a `Frame` on each window (`windowsOnScreen()`: by window type, since
-  `Qt::Popup`'s flag holds `Qt::Window`'s bit), the banner with HALT, in the agent's colour.
+- **The frame and the bar:** each window on screen (`windowsOnScreen()`: by window type, since
+  `Qt::Popup`'s flag holds `Qt::Window`'s bit), and each one shown during the session
+  (`QEvent::Show`), is `dress()`ed in the agent's colour: a `Frame` inside it, and a bar
+  (`Agent::describe()`, a ✕ that is HALT) over its title bar. The system draws the title bar, so
+  the bar is a frameless `Qt::Tool` window the window owns, laid over it (`placeBar()`: from
+  `frameGeometry()` to `geometry()`, kept on the screen, as a maximised window's frame starts above
+  it) and moved with it. A window with no title bar has the bar across its top instead. The main
+  window's bar also says what the assistant did last, and how long ago.
 - **One step:** `History::beginGroup()` on every timeline makes the session's changes one undo
   step, *AI: <agent>*. HALT or a dropped connection ends the session first, then asks keep or undo.
 - **Who it is:** only what the assistant tells — the client's name (`initialize`), else the
@@ -55,15 +75,16 @@ assistant's session, with no modal dialog open.
 
 ## Adding a tool
 
-1. Pick the owner: a tool that reads or changes the workspace goes in `mainwindow/assistant.cpp`; one
-   about the windows themselves, in `McpControl`.
-2. Call what a hand edit calls: the same `History::edit`, the same refresh. A tool never writes a
+1. Declare it in `mcp/tools.json`, one argument per line, as the others are.
+2. Bind its work where its owner is: a tool that reads or changes the workspace in its group's
+   `mainwindow/assistant*.cpp`; one about the windows themselves, in `McpControl`.
+3. Call what a hand edit calls: the same `History::edit`, the same refresh. A tool never writes a
    second way into the model.
-3. Answer what the assistant needs, not the whole model: `project` is an outline and `object` one
+4. Answer what the assistant needs, not the whole model: `project` is an outline and `object` one
    object, because a chapter's JSON is about 1 MB, mostly mask geometry.
-4. A Write shows its change: bring its view forward and light up what changed in
+5. A write shows its change: bring its view forward and light up what changed in
    `McpControl::sessionColour()`, framed for `McpSettings::markSeconds` (`showScriptChange()`).
-5. Write the description for a model that has read nothing else: what it gives, what to call
+6. Write the description for a model that has read nothing else: what it gives, what to call
    first, what it must not write (a script text's `id` is Platemaker's).
 
 ## Running it from a build directory
@@ -77,3 +98,12 @@ windeployqt --release --no-compiler-runtime --no-translations --skip-plugin-type
 
 (`--debug` for a Debug build.) While a client or the application runs, the linker cannot replace
 `Platemaker.exe` (LNK1104): close Platemaker; the bridge goes with it.
+
+## A second instance, for a test
+
+`PLATEMAKER_MCP_SOCKET` names the socket instead of the per-user default, for the application and
+its bridge alike: a Platemaker started with it listens beside the author's, and an MCP client whose
+server entry sets it in `env` talks to that one only. A test run then starts a fresh build on a
+copy of a workspace, opens it with `workspace_open`, drives it through a client (`claude -p` with
+Platemaker's tools only), and stops it by its process. The tools' own `screenshot` answers carry
+the picture, so a transcript in `stream-json` holds what the window looked like after each change.
