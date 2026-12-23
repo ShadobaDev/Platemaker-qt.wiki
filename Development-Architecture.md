@@ -122,11 +122,12 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
 
 ## Cross-platform notes
 
-- Tested on Windows 10/11 (MSVC + MSYS2 MinGW) and Ubuntu 22.04.
+- Tested on Windows 10/11 (MSVC + MSYS2 MinGW) and Linux (Ubuntu 24.04 and 26.04, Debian 13).
 - `platemaker.dll` and the libvips runtime DLLs are copied next to the executable by the CMake
   post-build step — no manual PATH setup needed.
 - Linux: the installed binary carries an RPATH (`$ORIGIN`, `$ORIGIN/../lib`), which
-  `qt_standard_project_setup()` adds; no `LD_LIBRARY_PATH` needed after install.
+  `qt_standard_project_setup()` adds; no `LD_LIBRARY_PATH` needed after install. It is a `DT_RPATH`, not the
+  linker's default `DT_RUNPATH`: only that one is searched for the libraries of the bundled libraries too.
 - macOS: not tested yet.
 
 ---
@@ -135,9 +136,9 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
 
 - **The application is dark, whatever the OS is set to.** `AppTheme` (`app/apptheme/`) forces the dark colour scheme
   (`QStyleHints::setColorScheme`). Windows 11 keeps its native `windows11` style, which renders dark
-  from that scheme; Windows 10 gets **Fusion** with an explicit dark palette, because its native style
-  has no dark theme and leaves controls, popups and menus light. Other platforms keep their default style
-  with the scheme alone (not checked on Linux yet).
+  from that scheme; Windows 10 and Linux get **Fusion** with an explicit dark palette: Windows 10's native
+  style has no dark theme and leaves controls, popups and menus light, and on Linux the scheme works only on
+  some desktops. macOS keeps its default style with the scheme alone (not checked).
   `PM_FORCE_FUSION` (an environment variable) previews the Fusion path on Windows 11.
 - **One application stylesheet**, `app/style.qss`, loaded at start over either style: titles — a group
   box's, an inspector section's, and a label with the property `heading` (a project tile's name, the inspector's subject, a
@@ -151,7 +152,8 @@ Connections use the pointer-to-member form (`&Class::signal`), never the string-
   `PE_FrameGroupBox`): a thin rounded box broken by the title, fainter for a group inside another, drawn half a
   pixel inside its rect so a fractional scale cannot clip a side away. A stylesheet could only fake the break
   with a patch of background behind the title.
-- **Two accents, both from the system's** (Windows' own accent colour, on the Fusion path too):
+- **Two accents, both from the system's** (Windows' own accent colour, on the Fusion path too; on Linux the desktop's,
+  asked of its settings portal, `org.freedesktop.portal.Settings`, since Qt does not read it):
   - *Accent* is that colour unchanged. It only breaks the grey and draws a light eye: a workflow step's frame,
     the inspector's open-section mark, a selected or edited script text-box, a dock's attention flash, a dock
     separator or a canvas-menu button under the pointer.

@@ -61,6 +61,7 @@ Render → Render current project (F5)  (or the project's Render button)
       QtConcurrent::mapped(diskCheckRequests(), checkOnDisk)   // file check on the pool; Stop cancels it
   → onPreflightChecked():  applyDiskChecks(results)
   → continueRender(projectIndex):
+      restoreMissingOverlays()   // an object's file gone from the folder is written again from its composition
       detectStaleness() says nothing to render → inform user, skip
       askRenderGate()     // an Error advisory? → its action / its resolution / Render anyway / Cancel
       confirm if the configuration changed since the last render (format/size/canvas)

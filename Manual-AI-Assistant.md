@@ -8,7 +8,7 @@ server; the assistant is its client.
 
 It is off until you turn it on, and it stays on this computer: Platemaker opens no network
 connection. The assistant starts Platemaker with the word `mcp`, and that small process passes its
-messages to the open window through a local pipe only your Windows account can open.
+messages to the open window through a local pipe only your account can open.
 
 ## Turning it on
 
@@ -52,6 +52,7 @@ Reading, at any time, even while you work:
 | `fonts` | The workspace's own fonts, the ones the objects use, and those missing |
 | `profiles` | The canvas and output profiles, and which ones each project uses |
 | `render_status` | Whether a render runs and how far it is, and how the last one ended |
+| `places` | The map of the application: the windows open, or every menu, tab, button and field of one, by the text you see on it |
 | `screenshot` | A picture of the main window, or of another open window named by its title, as it is on screen |
 
 `workspace_open` opens another workspace file, as **File → Open Workspace…** does. It needs no control,
@@ -69,6 +70,7 @@ Changing, only while it is in control (below):
 | Fonts | `font_add` | Adds font files to the workspace |
 | Pages and render | `pages_add`, `pages_remove`, `pages_order`, `render` | Adds, removes and reorders a project's pages; starts a render, which stops to ask nothing |
 | Profiles | `profiles_write`, `profile_delete`, `project_profiles`, `template_generate` | Writes and deletes canvas and output profiles, sets the ones a project uses, generates a template |
+| Going to places | `go_to`, `window` | Opens a menu, a window or a page, or scrolls to a button, to show it to you or to make a picture of it: it presses nothing that changes anything; sizes, maximizes or closes a window |
 | Showing | `show` | Brings a chapter's page forward, points at objects on the strip, or opens **Profiles**, **Manage presets** or **Fonts** |
 
 Presets are Platemaker's, not the workspace's: a change to them is not undone with the assistant's

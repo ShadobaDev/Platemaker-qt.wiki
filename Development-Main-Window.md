@@ -83,8 +83,7 @@ event loop settles). Floating, the dock shows its own tab bar again (`Project::s
 - Drag-and-drop and the ▲/▼ buttons reorder through `Infrastructure::ProjectEditor`
   (`setInputOrder` / `moveInput`), which rewrites only the `order` field — the stored input vector is
   never physically moved. A reorder marks the affected outputs out of sync via the lib's
-  input-composition staleness axis (`detectInputCompositionChange`, surfaced by `sanitize()` at the
-  next Refresh/Render/reopen), and marks the workspace dirty.
+  input-composition staleness axis (derived when asked for, by `ProjectItem::detectStaleness()`), and marks the workspace dirty.
 - A toolbar row above the grid shows: project name, input directory, link/unlink
   canvas profile button, output profile selector.
 - A **Workflow** tab renders the pipeline as a read-only map of `StageCard`s

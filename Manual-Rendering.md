@@ -85,6 +85,18 @@ render's output directory), **Open log folder**, **Save log as…** and **Clear 
 
 → [[Main window|Manual-Main-Window]]
 
+## An object whose file is missing
+
+Each object on the strip has a file in the workspace's `overlays` folder, which the render reads. If one is gone
+(deleted, or not synced yet), Platemaker makes it again from the workspace, when it opens and before a render.
+
+What it cannot make again is a picture, an object drawn elsewhere, or lettering whose font is missing. The status bar
+then shows *object file(s) missing* in red, and **Render** names the objects and asks: **Show them**, **Render
+anyway** (without them) or **Cancel**. Mind a censor: without its file, what it covers is shown. A batch skips the
+chapter and says why.
+
+A file that is there but cannot be read is left out with a warning in the log.
+
 ## Stopping a render
 
 While a render runs, the **Render** button becomes **Stop**; **Render → Stop** and `Esc` do the

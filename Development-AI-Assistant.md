@@ -4,8 +4,7 @@ How an AI assistant reaches the running application, and how a tool is added. Wh
 is in the manual: [[AI assistant|Manual-AI-Assistant]].
 
 > **Status — built:** reading, a picture of a window, the script, the strip's objects and their
-> styles, presets, fonts, pages, render, profiles, and the control session. Screenshots for the manual
-> and Linux are not (`docs/TODO.md`).
+> styles, presets, fonts, pages, render, profiles, and the control session, on Windows and Linux.
 
 ## The way in
 
@@ -22,7 +21,7 @@ MCP client ──stdio──▶ Platemaker.exe mcp ──LocalPipe──▶ the 
 - **`LocalPipe`** (`mcp/localpipe*.cpp`) is the socket, not Qt Network, so the application links
   no network library. Windows: a named pipe whose DACL holds the current user's SID alone,
   `PIPE_REJECT_REMOTE_CLIENTS`, `FILE_FLAG_FIRST_PIPE_INSTANCE`; elsewhere a Unix socket, 0600, in
-  `$XDG_RUNTIME_DIR` (written, not yet run on Linux).
+  `$XDG_RUNTIME_DIR`.
 - **`McpServer`** listens only while **Preferences → AI assistant** has it on (`McpSettings`, in
   `QSettings` under `assistant/`), one line one message, answered on the GUI thread, so a tool may
   touch widgets. A connection's lines are queued and answered in order; a Write
@@ -60,6 +59,24 @@ Read. A Write runs only where the write gate (`McpControl::refusal()`) lets it: 
 assistant's session, with no modal dialog open. The assistant's own windows never count: it opens
 them non-modally (`show()`, not `exec()`), so its answer is not held up and they do not refuse its
 next write; a modal one can only be the author's, or one a tool raised, which carries the bar.
+
+**The map** (`mcp/mcpplaces.*`, the `places` tool) is read from the live widgets, so it is always
+what the application is: each menu entry, tab, button and field by its object name and the text the
+author sees. A layout's own boxes are left out. A name is unique inside the place it stands in:
+**every widget and menu entry made in code gets a `setObjectName()`**, and a part that stands several
+times in a window (a tile, a card, a section) an accessible name too, which makes it a place with its
+own buttons. `tests/mcp/check.py` fails on a place with no name and on a name given twice.
+
+**Going and pressing.** `go_to` brings a place into view and uses it only when its maker marked it
+`goesSomewhere()` (`widgets/placename`): it opens a window or a page of Platemaker's own and changes
+nothing. Mark a new entry so when that is true of it. `press` uses any place, and is `"staged"` in the
+manifest: offered only by a **stage**. A press is made after the tool's answer is sent, since a dialog
+it opens waits in a loop of its own, and passes the lock alone (`McpControl::send()`).
+
+**A stage** is a Platemaker started with `PLATEMAKER_MCP_STAGE` naming a folder: its settings are
+kept there, its own data apart from yours, the assistant's access is on, and Qt's file and colour
+dialogs stand in for the system's, which can be neither pictured nor pressed. Its `screenshot` is drawn
+at twice the logical size, whatever the screen.
 
 ## The control session
 
@@ -115,7 +132,7 @@ windeployqt --release --no-compiler-runtime --no-translations --skip-plugin-type
 its bridge alike: a Platemaker started with it listens beside the author's, and an MCP client whose
 server entry sets it in `env` talks to that one only.
 
-`tests/mcp` uses it. Each run copies the demo (`tests/mcp/demo`: three pages, no objects, never
+`tests/mcp` uses it, as a stage. Each run copies the demo (`tests/mcp/demo`: three pages, no objects, never
 rendered; its workspace file is a template whose paths the copy fills in), starts the build given by
 `--exe` (or `PLATEMAKER_EXE`) on it, and stops it by its process at the end. The copy and the
 results go to `--work`, by default `mcp-test` beside the executable.
@@ -128,3 +145,12 @@ results go to `--work`, by default `mcp-test` beside the executable.
   passes or fails nothing. `--deferred` has the model find the tools by a tool search, as a client
   with many servers does: a tool it cannot find by its description shows up there. The tools'
   pictures (`screenshot`, `page_picture`) are written beside each transcript.
+
+- **`digest.py`**: checksums of the balloon files and slices a fixed set of balloons (`balloons.json`)
+  gives. Run on two systems, the outputs should be the same: a project must not change with where it
+  is edited.
+
+**The manual's pictures** are three of those lists, `manual-windows`, `manual-chapter` and
+`manual-strip`: each prompt asks for one screen by what is written on it, and its `Picture:` line names
+the file its last picture is kept under, in `<work>/<list>/pictures`. `--only NAME` makes one again.
+Which go into the wiki's `images/` is the author's choice: look at each, a model may miss.

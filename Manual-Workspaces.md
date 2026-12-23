@@ -125,8 +125,8 @@ and nowhere else, until you choose to install it.
   it is.
 - **Tools → Fonts…** lists these fonts, whether each is also installed on your machine, and
   separately lists which fonts your lettering uses but your computer does not have. **Add font…**
-  copies a file in and activates it at once; **Show folder** opens `fonts` in Explorer.
-- **Install** copies a selected font into your own Windows account (no administrator rights
+  copies a file in and activates it at once; **Show folder** opens `fonts` in the file manager.
+- **Install** copies a selected font into your own account (no administrator rights
   needed) so other programs — and Platemaker outside this workspace — can use it too. Already-running
   programs, Platemaker included, only see it after a restart; this workspace keeps working with its
   own copy in the meantime.

@@ -7,10 +7,10 @@ How to get Platemaker running on your machine.
 | | |
 |---|---|
 | Windows | 10 or 11, 64-bit |
-| Linux | No package yet — build from source |
+| Linux | Ubuntu 24.04 or newer, Debian 13 or newer, 64-bit — experimental |
 | macOS | Not supported |
 
-Everything the application needs is inside the installer — `libplatemaker`, the libvips
+Everything the application needs is inside the Windows installer — `libplatemaker`, the libvips
 runtime, Qt and its plugins. There is nothing to install separately and no `PATH` to
 configure.
 
@@ -81,13 +81,36 @@ SmartScreen prompt — they are defence-in-depth beneath it.
 
 ## Linux
 
-There is no Linux package. Building from source works — see
-[[Development environment|Development-Environment]] and [[Building|Development-Building]].
+> **Experimental.** The look and behaviour on Linux have had less use than on Windows. One thing is
+> missing: *Export package…* does not pack a font installed only in the system, so add it to the
+> workspace in **Tools → Fonts…** first. Tell us what is off in an [issue](https://github.com/ShadobaDev/Platemaker-qt/issues).
+
+The [Releases page](https://github.com/ShadobaDev/Platemaker-qt/releases) has three packages. On Ubuntu and
+Debian take the `.deb`; elsewhere, or to try Platemaker without installing it, the AppImage.
+
+**`.deb`** — installs the program with an entry in the applications menu; apt adds the libraries it needs:
+
+```bash
+sudo apt install ./platemaker_<version>_amd64.deb
+```
+
+The `./` matters: without it apt looks for a package of that name in its repositories.
+
+**AppImage** — one file, nothing to install. Allow it to run (right-click → **Properties → Executable as
+Program**, or `chmod +x`), then double-click it.
+
+**`.tar.gz`** — unpack it and run `./install.sh` in its folder. It installs for your user, into `~/.local`,
+with a menu entry. If the system lacks a library, it says which package to install and changes nothing.
+
+To verify a download, `sha256sum -c Platemaker-<version>-linux-SHA256SUMS.txt --ignore-missing` in its folder,
+and `gh attestation verify` as on Windows.
 
 ## Updating
 
 Run the new installer. It replaces the existing installation in place and closes Platemaker
 first if it is running; there is no need to uninstall anything beforehand.
+
+On Linux, install the new `.deb` or run the new `install.sh` the same way, or replace the AppImage file.
 
 <!-- TODO: revisit once there is a second release and upgrade behaviour has actually been
      exercised. The intent is that workspaces from older versions keep working and preserve
@@ -96,7 +119,8 @@ first if it is running; there is no need to uninstall anything beforehand.
 
 ## Uninstalling
 
-Uninstall from **Settings → Apps** like any other Windows application.
+Uninstall from **Settings → Apps** like any other Windows application. On Linux: `sudo apt remove platemaker`,
+delete the AppImage, or delete what `install.sh` listed when it finished.
 
 Your workspaces, templates and rendered output are never touched — they live wherever you
 put them, not in the installation directory.

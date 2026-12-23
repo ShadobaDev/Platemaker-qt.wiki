@@ -33,7 +33,10 @@ worth raising.
 
 > **Among the conditions standing today:** *N objects unanchored*, an Error: an overlay whose anchor names no
 > page, or a page not in the input list; its action opens the strip editor with them picked out, its
-> resolution deletes them. *N fonts missing*, a Warning: lettering in a family this computer does not
+> resolution deletes them. *N object files missing*, an Error: an object that is on, whose file is not in the
+> folder and could not be made again from its composition (`restoreMissingOverlays()`, at open and before a render: a
+> picture, something drawn elsewhere, or lettering whose font is missing); it names each object and its file, and says so
+> when a censor is among them, its action shows them, and it has no resolution. *N fonts missing*, a Warning: lettering in a family this computer does not
 > have, in any words of an object or any run of them (`Geometry::fontFallback()`). The render is unaffected — the words are outlines in the file — but an edit would set them in a
 > stand-in; its action shows the objects, and it has no resolution. *N groups missing*, a Warning: objects
 > naming a group the chapter does not have (a file written elsewhere, or by hand), drawn by the render, and

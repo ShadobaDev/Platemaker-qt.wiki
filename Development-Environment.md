@@ -46,14 +46,15 @@ That makes `gcc`, `g++` and `ninja` available in any terminal, not only inside a
 
 ## Linux
 
-Tested on Ubuntu 22.04.
+Tested on Ubuntu 24.04 and 26.04. Ubuntu 24.04 is the oldest that works: libvips has to be 8.15 or newer.
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential cmake ninja-build pkg-config git libvips-dev
+sudo apt install -y build-essential cmake ninja-build pkg-config git libvips-dev \
+    libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0
 ```
 
-Qt comes from the Qt online installer or your distribution's packages.
+Qt comes from the Qt online installer, or from your distribution when it has 6.8 or newer (Ubuntu 24.04 has 6.4).
 
 ## Qt Creator
 

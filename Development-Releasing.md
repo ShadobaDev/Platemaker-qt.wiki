@@ -53,17 +53,20 @@ the commit's.
 
 Releasing is driven by a GitHub Actions workflow (`.github/workflows/release.yml`). **Pushing a
 bare version tag** (`1.4.0` — no `v` prefix; that is the tag pattern `*.*.*`) builds and publishes
-the release end to end on a Windows runner:
+the release end to end:
 
-1. Builds the Windows installer (Qt 6.12.0 MSVC 2022 + Inno Setup), pulling `libplatemaker` from its
-   own GitHub Release.
-2. Attaches a **build-provenance attestation**.
-3. Publishes a **GitHub Release** with `Platemaker-<version>-Setup.exe` and its
-   `SHA256SUMS.txt`.
-4. Scans the installer on **VirusTotal**.
+1. On a Windows runner, builds the installer and the portable ZIP (Qt 6.12.0 MSVC 2022 + Inno Setup).
+2. On an Ubuntu 24.04 runner, builds the program, runs its unit tests, makes the
+   [[Linux packages|Development-Building]], and drives the installed `.deb` and the AppImage through
+   `tests/mcp/check.py`.
+3. Attaches a **build-provenance attestation** to each file.
+4. When both have succeeded, publishes a **GitHub Release** with the files and their `SHA256SUMS.txt`.
+5. Scans the Windows installer on **VirusTotal**.
+
+Both builds take `libplatemaker` from its own GitHub Release.
 
 Running the workflow manually (**workflow_dispatch**) does a validation build and uploads the
-installer as a run artifact, but publishes no Release — the publish/scan steps are tag-only.
+files as run artifacts, but publishes no Release — the publish/scan steps are tag-only.
 
 > Pushing tags and running the workflow are repo-owner actions, so this is not something a
 > contributor performs. It is documented here as the release mechanism.

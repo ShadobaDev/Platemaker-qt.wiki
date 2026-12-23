@@ -66,6 +66,28 @@ cmake --build build/<kit-name> --target installer
 
 Requires Inno Setup, and produces `Platemaker-<version>-Setup.exe` in `installer-output/`.
 
+## Building the Linux packages
+
+```bash
+sudo apt install -y dpkg-dev squashfs-tools desktop-file-utils
+python3 scripts/make_linux.py build/<release-build>
+```
+
+Makes the `.deb`, the AppImage and the `.tar.gz` in `installer-output/` from one Release build. Run it on
+the oldest Ubuntu to be supported (24.04): the packages run there and on newer releases, not on older ones.
+They differ in where the libraries other than Qt and `libplatemaker` come from:
+
+| Package | libvips and what it needs | The rest |
+|---|---|---|
+| `.deb` | apt installs it | apt installs it |
+| `.tar.gz` | bundled | the system's; `linux/install.sh` says what is missing |
+| AppImage | bundled | the system's, but for what Qt needs on X11 and not every desktop has: bundled |
+
+A library that the system's own libraries load must stay the system's (glib does not start with an older
+`libmount` beside the program), and the two halves of `libxkbcommon` must come from one place. The lists are
+at the top of the script. After changing them, try the packages on the newest release, not only on the one
+they were built on.
+
 → [[Releasing|Development-Releasing]]
 
 ## Keeping up with library API changes
