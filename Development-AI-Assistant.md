@@ -48,7 +48,13 @@ A place on the strip is told in **fractions of its page**, 0 to 1 across and dow
 `page_picture` draws: the `project` outline, `object_move`, `tail_set`, `script_place`. An object's
 placement is stored in fractions of the strip's width; `MainWindow::assistantPageAreas()` turns
 one into the other, from the render's page sizes (`layoutPagesFromHeaders()`), so no strip has to
-be open. `object` and `object_write` keep the file's own form.
+be open. `object` and `object_write` keep the file's own form, but for the elements' ids: they are
+told as text in hex (`ElementId::toHex()`, as a script has them), since many clients read JSON's
+numbers as doubles and would round them. `object_write` lays what it is given over the object
+(`Assistant::withParts()`), so a part left out stays.
+
+A file a tool could not write shows the author a message that blocks nothing, and makes the tool's
+answer an error (`Project::filesUnwritten()`, `McpTools::setProblems()`).
 
 A tool that writes a file names it by a path, a relative one from the workspace's folder
 (`MainWindow::assistantPath()`): read from anywhere, written only inside that folder unless the

@@ -64,7 +64,7 @@ Changing, only while it is in control (below):
 | Group | Tools | Does |
 |---|---|---|
 | Script | `script_write`, `strip_from_script`, `script_from_strip`, `script_bind`, `script_place` | Replaces a script; letters the strip from it, or brings it up to the strip, as **Sync strip** does; binds a script page to a strip page, and puts one text on the strip as dragging its text-box does: a balloon of its own where it is asked, or said in a balloon beside its other texts |
-| Balloons and objects | `balloon_add`, `tail_set`, `words_set`, `balloon_fit`, `object_move`, `text_set`, `object_order`, `object_delete`, `object_write` | Adds a balloon fitted to its words; adds, aims or removes its tails; adds, moves, resizes or removes its text areas; fits it to its words; moves, rewords, reorders, deletes an object; writes one whole (a shape, a style) |
+| Balloons and objects | `balloon_add`, `tail_set`, `words_set`, `balloon_fit`, `object_move`, `text_set`, `object_order`, `object_delete`, `object_write` | Adds a balloon fitted to its words; adds, aims or removes its tails; adds, moves, resizes or removes its text areas; fits it to its words, with room to spare if asked; moves, rewords, reorders, deletes an object; writes one whole (a shape, a style) |
 | Styling | `style_set`, `preset_apply` | Changes part of a look on many objects at once; gives objects a preset's look |
 | Presets | `preset_save`, `preset_delete`, `preset_rename`, `preset_pack_import`, `preset_pack_export` | Manages your presets and preset packs |
 | Fonts | `font_add` | Adds font files to the workspace |
