@@ -46,7 +46,7 @@ Right-click empty space for **New**; right-click a project for **Rename**, **Del
 
 Each open project is one tab in the tab row; click it to switch to that project. A project has pages, switched
 from the right end of the menu bar, where the project's name stands before them: **Pages** (Input control, the
-input list, the output list and Output control, side by side), **Workflow**, **Strip** and **Script**. The strip
+input list, the output list and Output control, side by side), **Workflow**, **Strip** and **Script**; **[[Storyboard|Manual-Storyboard]]** comes before them. The strip
 and the script open the first time you pick them there, as from **View → Strip editor**, **View → Script editor**
 or the Workflow map's **Text & bubbles** or **Script** card. With the Workspace tab in front the switch is not shown. A project taken
 out into a window of its own (double-click its tab) shows its pages as tabs along its top instead.

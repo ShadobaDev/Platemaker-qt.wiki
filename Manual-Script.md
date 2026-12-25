@@ -14,7 +14,8 @@ A script is optional. A chapter lettered straight on the strip never needs one.
 - The **Script** card on a project's Workflow map opens it too.
 
 A project with no script shows **Create script**: it makes one empty page-box for each page of the
-project (the project needs pages first). Balloons the strip has already are its words *only on the
+project. In a project with no pages yet, it starts with one page-box and a panel to describe: a script
+written ahead of the art. Balloons the strip has already are its words *only on the
 strip*: **All to the script** in Sync strip takes them all into the script.
 
 ## Page-boxes and text-boxes
@@ -36,6 +37,12 @@ selects its words instead). Held near the top or bottom of the view, a drag scro
   file. It says which page it is *lined up with*, only as a hint. Bind it with **Bind to page** in
   its menu, or **Bind a script page** in an empty page-box's menu, or by dragging it onto a
   page of the strip (in *Sync strip*) or onto the middle of an empty page-box.
+- A **panel** says what one panel of the comic shows: who, where, seen from where. It is for you, and for
+  whoever draws or stages it; it is never lettered. The [[Storyboard|Manual-Storyboard]] page lays the panels out on a strip. The texts under it, down to the next panel, are said in
+  it. Panels are optional and numbered through the chapter. Add one with **Add panel** under a page's texts, or
+  **Start a panel here** in a text's menu. Moved, a panel takes its texts with it; deleted, it leaves
+  them to the panel above. In *Sync strip* nothing is compared with it: on the strip a panel is
+  part of the drawing.
 - **Who speaks** shows as a chip at the top of a text-box, each of the chapter's speakers in a colour of
   their own. Click it, or **Set speaker…** in the text-box's menu, to type a name or pick one the
   chapter already has; empty it to remove it. It is written as `speaker:` in the file and never reaches
@@ -44,7 +51,7 @@ selects its words instead). Held near the top or bottom of the view, a drag scro
   under a text, under a page-box's header, or above the first page-box for the whole chapter. Add one
   with **Add comment** in a text-box's or page-box's menu, or **Add chapter comment** at the top; edit
   it in place, and empty it to remove it. Each is written as a `[[…]]` line in the file and never reaches the strip.
-- **Keys while writing** in a text: **Ctrl+Enter** adds a text-box after it, **Ctrl+Shift+Enter** a
+- **Keys while writing** in a text: **Ctrl+Enter** adds a text-box after it, **Alt+Enter** a panel, **Ctrl+Shift+Enter** a
   page-box after its page-box with one text-box to write in, **Tab** / **Shift+Tab** go to the next /
   previous text, **Esc** stops typing (a press then drags the box again), **F2** edits who speaks.
 - **Keep out of the script**, in the **⋮** menu of words only on the strip, marks words the script

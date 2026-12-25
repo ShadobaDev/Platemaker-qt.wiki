@@ -43,9 +43,12 @@ both into a folder you choose, for an editor or a language model without the int
 ```
 
 - `<script>` holds its notes, then its pages in the strip's order.
-- `<page>` holds its notes, then its texts in reading order.
+- `<page>` holds its notes, then its panels and texts in reading order.
+- `<panel>` holds its notes, then what the comic's panel shows: who, where, seen from where. It is
+  never lettered, and is optional. It stands *before* the texts said in it, not around them: the texts
+  after it belong to it, up to the next `<panel>`.
 - `<text>` holds its notes, then its words: one balloon's or caption's.
-- `<note>` is your comment, on any of the three: shown in Platemaker, never lettered. A reminder of
+- `<note>` is your comment, on any of the four: shown in Platemaker, never lettered. A reminder of
   your own is a note too: `<note>todo: check the name</note>`.
 
 Anything else (another element, another attribute, words between texts) is left out, and
@@ -56,9 +59,14 @@ Anything else (another element, another attribute, words between texts) is left 
 | Element | Attribute | Written by | Meaning |
 |---|---|---|---|
 | `script` | `chapter` | Platemaker | The project's name, for the reader |
+| `script` | `page-size`, `page-margins`, `page-dpi` | Platemaker, or you | The page the chapter is drawn on, set on the [[Storyboard|Manual-Storyboard]] page: `1600x7680` in pixels without the margins; the margins at the top, right, bottom and left, `300 300 300 300`; its resolution, `300`. Left out while it is the project's first canvas profile |
 | `page` | `number` | Platemaker | The page's number in the strip, for the reader |
 | `page` | `file` | Platemaker | The page's image, for the reader |
 | `page` | `id` | Platemaker | The strip page it is bound to |
+| `page` | `cut` | Platemaker | Where the page ends on the [[Storyboard|Manual-Storyboard]] page, once that is cut into pages: below the lowest edge of its panels, in per cent of the strip's width |
+| `page` | `template` | Platemaker | The PSD made of the page to draw on, under the workspace's `templates` folder: `Chapter 02/Chapter 02_003.psd` |
+| `panel` | `gap`, `left`, `width`, `height` | Platemaker, or you | Its frame on the [[Storyboard|Manual-Storyboard]] page, in per cent of the strip's width (`30%`): its top below what is above it (below zero: beside or over it), its left edge, its size. Left out: 30, 5, 90 and 130 % |
+| `panel` | `border` | Platemaker, or you | `no`: no line round its frame |
 | `text` | `speaker` | you | Who says it: shown beside the text, never lettered |
 | `text` | `kept-out` | you | `yes`: words kept out of the script on purpose (a sign, a sound effect) |
 | `text` | `id` | Platemaker | The balloon's words it is bound to, in hex |
@@ -79,12 +87,26 @@ indent the file are not:
 
 ## Writing a new script
 
-- One `<page>` per comic page, one `<text>` per balloon or caption.
+- One `<page>` per comic page, one `<text>` per balloon or caption, and, if you like, one `<panel>` per
+  panel before its texts.
+- Not divided into pages yet? One `<page>` with all its panels and texts.
 - Write no `id`, `number`, `file` or `chapter`. Platemaker writes them when a text gets its balloon
   and a page is bound; an invented `id` binds nothing or the wrong thing.
 - Pages without attributes are lined up with the strip's pages in order; you bind them in Platemaker.
 - Break a text's lines where the lettering should break them.
 - `speaker`, `kept-out` and notes are optional.
+
+```xml
+<page>
+  <panel>Mara at the table, seen from the door. Early morning, low sun.</panel>
+  <text speaker="Mara">It is Wednesday, my dude.</text>
+  <text speaker="Ben">Or Thursday?</text>
+  <panel>Close on the cup.</panel>
+</page>
+```
+
+A Platemaker older than the panels reads the texts of such a file as ever and says it left something out;
+if it saves the file, the panels are gone.
 
 ## Asking a language model
 

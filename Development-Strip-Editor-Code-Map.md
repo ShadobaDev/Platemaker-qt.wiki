@@ -122,7 +122,9 @@ widgets/script/               the chapter's manuscript, outside the editor
 │                              Script); pure, tested in test_script.cpp, which also reads the format's example,
 │                              docs/script-format.pmscript.xml, valid against docs/script.xsd (both built into
 │                              the app, app/resources.qrc; see Manual-Script-Format); setValue() and
-│                              setComment(): a key or a comment set as the editor sets it
+│                              setComment(): a key or a comment set as the editor sets it. A panel is one of a
+│                              page-box's text-boxes (Text::panel): panelSize() its texts, moveText() moves them with
+│                              it; no diff compares it (TextFlag::Panel, settled())
 ├── stripdiff.*                the script against the strip: page-boxes bound, waiting or lined up, each
 │                              text-box's state by its id, the arrows, the script made to follow the strip's pages;
 │                              wordsOf(): the strip's words in reading order, from its objects; allToScript(),

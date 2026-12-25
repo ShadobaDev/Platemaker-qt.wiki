@@ -118,6 +118,9 @@ and the workspace's one:
 | `History::k_script` | the project's manuscript as a `Script::Document` (on the project's stack, so an arrow that changes strip and script is one step; a script read again from disk is a step) | `MainWindow::ScriptScope` |
 | `History::k_workspace` | `WorkspaceEditor::snapshotMeta()`: profiles, templates, project names | `MainWindow::WorkspaceScope` |
 
+What shows a scope's state follows `History::changed()`, not the stack's `indexChanged()`: inside a group (an
+assistant's session) the stack says nothing until the group closes.
+
 Steps of both project scopes share one stack and are undone in the order they were made. Restoring the
 lettering does not reload the project, restoring the project does not rewind the lettering. The library's
 snapshot carries the overlays and their groups, so the Project scope sets them aside while it takes one, and

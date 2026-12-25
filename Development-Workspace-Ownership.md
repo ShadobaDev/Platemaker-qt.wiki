@@ -164,7 +164,7 @@ saved file still points to.
 - **Referenced** (`referencedWorkspaceFiles()`): every overlay's `assetPath`, the picture behind
   every lettered picture, and every canvas profile's template.
 - **Candidates** (`unusedWorkspaceFiles()`): only Platemaker's own names — `overlays/ovl-*.svg`,
-  `overlays/art-*`, and everything under `templates/`. A file the artist placed there by hand,
+  `overlays/art-*`, and the files directly in `templates/` (a storyboard's PSDs, in a folder of their own there, are drawn on and are never swept). A file the artist placed there by hand,
   `fonts/`, the lock and the cache are never touched.
 - Runs only with **both** the folder locked by this process **and** holding exactly this one
   workspace; otherwise it is skipped and the Action log says why.

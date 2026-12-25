@@ -20,6 +20,7 @@
 - [[Templates|Manual-Templates]]
 - [[Output profiles|Manual-Output-Profiles]]
 - [[Lettering|Manual-Lettering]]
+- [[Storyboard|Manual-Storyboard]]
 - [[Script|Manual-Script]]
 - [[Script file format|Manual-Script-Format]]
 - [[AI assistant|Manual-AI-Assistant]]

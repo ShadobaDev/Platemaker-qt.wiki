@@ -69,7 +69,7 @@ collapse button; its fixed-width grip content sits underneath. See
 
 A dock widget, tabbed alongside the workspace panel (one dock per open project). Its pages are a `QTabWidget`
 (`Project::pages()`) whose tab bar is hidden while the dock is docked: the menu bar's corner holds a `PageSwitcher`
-(`widgets/pageswitcher/`), the four pages (the project's own, then Strip and Script, opened or not: a click on one
+(`widgets/pageswitcher/`), the five pages (the project's own: Storyboard, Pages, Workflow, then Strip and Script, opened or not: a click on one
 not opened yet opens it as `openStripEditorDock()` / `openScriptEditorDock()` do) as one segmented switch, kept clear
 of the collapsed Action column (`collapsedActionWidth()`), bound by `MainWindow::refreshPageSwitcher()` to the docked
 project dock in front (its tab group's current tab, from `dockForTabBarTab()`: a dock behind its group's front
@@ -77,6 +77,14 @@ tab still reports itself visible) (on a dock's visibility or float change, or `P
 event loop settles). Floating, the dock shows its own tab bar again (`Project::setPageTabsShown()`). Represents one
 `ProjectItem` — created lazily by `MainWindow::openProjectDock()`, holding a `Workspace&` reference.
 
+- The **Storyboard** page is a `StoryboardPage` (`widgets/storyboard/`) that `MainWindow::addStoryboardPage()` makes and gives the script
+  (`refreshStoryboard()`) whenever it changes and the page is in front: `storyboard.*` (pure, `test_storyboard.cpp`) lays the script's
+  panels out and edits their frames, kept in `Script::Text::meta`; `StoryboardStrip` draws and drags them; beside it a
+  script editor of its own. `cutting.*` (pure, `Cutting.*` in the same test) deals the panels to pages: the cheapest pages by how far each is from the
+  wanted height, how much its gaps change and what a new size costs; a cut is `Script::k_cut` on its page-box. `StoryboardColumn`, on the left, holds the forms and the list of pages and says what a cut would give; the page drawn on (`Storyboard::Shape`) is kept in the script's root.
+  `pagefiles.*` (`PageFiles.*` in the same test) names the pages' PSD files, tells what changed since one was made (`made-from.json` beside them holds what each shows) and draws the guide with `PanelPainter`, as the strip does;
+  `MainWindow::makePageFiles()` (`mainwindow/pagetemplates.cpp`) makes them with the library's `TemplateOptions::layers` on a worker (`behindProgress()`), then adds the canvas profiles and notes each file on its page-box (`Script::k_template`).
+  Its edits go through `editShownScript()`, as the Script page's.
 - Scrollable grid of `ImageTile` widgets, one per `InputFile` in the project.
 - Tiles are ordered by `InputFile::order`, which is also the sequence the render builds the strip in
   (`ProjectItem::inputsInOrder()`).
