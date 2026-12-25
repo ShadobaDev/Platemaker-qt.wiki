@@ -1,6 +1,6 @@
 # Packages
 
-A package is one `<name>.platemaker.zip` holding a whole workspace — pages, lettering, templates
+A package is one `<name>.platemaker.zip` holding a whole workspace — pages, lettering, scripts, templates
 and fonts — so it opens on another machine or for another person with nothing to fix.
 
 It is a different thing from moving or syncing the workspace folder itself (see
@@ -29,6 +29,7 @@ The package contains:
 | The workspace file | with every path rewritten to the package, so it needs no fixing up |
 | Your pages | under `inputs`, each keeping its file name (a second file of the same name gets a suffix) |
 | Overlays | every balloon, picture and piece of text, plus the picture behind a lettered picture |
+| Scripts | every chapter's [[script|Manual-Script]], as it is now, saved or not (since 1.7.1) |
 | Templates | every canvas profile's generated template |
 | Fonts | the workspace's own [[fonts|Manual-Workspaces]], and the installed files of every font a bubble explicitly uses |
 
